@@ -11,13 +11,27 @@ class ProductController {
     /** Seules ces images sont acceptées (liste blanche côté serveur). */
     const IMAGES = ['images/1.jpg', 'images/2.jpg', 'images/3.jpg'];
 
+    /** Nombre de produits par page. */
+    const PAR_PAGE = 8;
+
     public function allProducts(){
-        $productmodel=new ProductModel(Flight::db());
-        $products=$productmodel->getAll();
+        $criteres = self::criteres(Flight::request()->query);
+        $resultat = (new ProductModel(Flight::db()))->rechercher($criteres['page'], self::PAR_PAGE);
+
         Flight::render('liste', [
-            'products'    => $products,
+            'products'    => $resultat['items'],
+            'total'       => $resultat['total'],
+            'nbPages'     => max(1, (int) ceil($resultat['total'] / self::PAR_PAGE)),
+            'criteres'    => $criteres,
             'peutAjouter' => isset($_SESSION['user']),
         ]);
+    }
+
+    /** Lit et nettoie les critères de la liste (tous dans l'URL). */
+    public static function criteres($query): array {
+        return [
+            'page' => max(1, (int) ($query->page ?? 1)),
+        ];
     }
 
     public function produit($id){

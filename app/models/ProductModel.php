@@ -13,11 +13,20 @@ class ProductModel
         $this->db = $db;
     }
     
-    public function getAll()
+    /**
+     * Une page de produits + le nombre total : on ne charge jamais toute la table.
+     * @return array{items: array<int,array<string,mixed>>, total: int}
+     */
+    public function rechercher(int $page, int $parPage): array
     {
-        $stmt = $this->db->prepare("SELECT * FROM Ev_products");
+        $total = (int) $this->db->query("SELECT COUNT(*) FROM Ev_products")->fetchColumn();
+
+        $stmt = $this->db->prepare("SELECT * FROM Ev_products ORDER BY id LIMIT :limite OFFSET :decalage");
+        $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(':decalage', ($page - 1) * $parPage, PDO::PARAM_INT);
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
     }
 
     public function getByUser($idUser)

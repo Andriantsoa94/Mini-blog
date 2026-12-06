@@ -10,7 +10,14 @@ class ApiProductController
 {
     public function liste()
     {
-        Flight::json((new ProductModel(Flight::db()))->getAll());
+        $criteres = ProductController::criteres(Flight::request()->query);
+        $resultat = (new ProductModel(Flight::db()))->rechercher($criteres['page'], ProductController::PAR_PAGE);
+        Flight::json([
+            'page'     => $criteres['page'],
+            'parPage'  => ProductController::PAR_PAGE,
+            'total'    => $resultat['total'],
+            'produits' => $resultat['items'],
+        ]);
     }
 
     public function detail($id)
