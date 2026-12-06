@@ -16,7 +16,7 @@ class ProductController {
 
     public function allProducts(){
         $criteres = self::criteres(Flight::request()->query);
-        $resultat = (new ProductModel(Flight::db()))->rechercher($criteres['page'], self::PAR_PAGE);
+        $resultat = (new ProductModel(Flight::db()))->rechercher($criteres['page'], self::PAR_PAGE, $criteres['tri'], $criteres['ordre']);
 
         Flight::render('liste', [
             'products'    => $resultat['items'],
@@ -29,8 +29,12 @@ class ProductController {
 
     /** Lit et nettoie les critères de la liste (tous dans l'URL). */
     public static function criteres($query): array {
+        $tri   = (string) ($query->tri ?? 'recent');
+        $ordre = (string) ($query->ordre ?? '');
         return [
-            'page' => max(1, (int) ($query->page ?? 1)),
+            'tri'   => array_key_exists($tri, ProductModel::TRIS) ? $tri : 'recent',
+            'ordre' => in_array($ordre, ['asc', 'desc'], true) ? $ordre : ($tri === 'recent' ? 'desc' : 'asc'),
+            'page'  => max(1, (int) ($query->page ?? 1)),
         ];
     }
 

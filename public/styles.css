@@ -255,3 +255,17 @@ header .menu a.actif {
     background: #333;
     color: #fff;
 }
+
+/* Filtres de la liste */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.filtres input,
+.filtres select {
+    padding: 5px;
+}

@@ -11,6 +11,20 @@ include __DIR__ . '/partials/header.php';
     <p><a class="bouton" href="/produits/nouveau">Ajouter un produit</a></p>
 <?php endif; ?>
 
+<form class="filtres" method="get" action="/">
+    <label for="tri">Trier par</label>
+    <select id="tri" name="tri">
+        <?php foreach (['recent' => 'Plus récents', 'nom' => 'Nom', 'prix' => 'Prix'] as $valeur => $libelle): ?>
+            <option value="<?= $valeur ?>" <?= $criteres['tri'] === $valeur ? 'selected' : '' ?>><?= $libelle ?></option>
+        <?php endforeach; ?>
+    </select>
+    <select name="ordre" aria-label="Ordre">
+        <option value="asc" <?= $criteres['ordre'] === 'asc' ? 'selected' : '' ?>>Croissant</option>
+        <option value="desc" <?= $criteres['ordre'] === 'desc' ? 'selected' : '' ?>>Décroissant</option>
+    </select>
+    <button type="submit" class="bouton">Appliquer</button>
+</form>
+
 <section class="product-list">
     <?php foreach ($products as $product): ?>
         <article class="product-card">
