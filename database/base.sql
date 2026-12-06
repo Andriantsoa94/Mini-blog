@@ -8,7 +8,7 @@ create table role (
 create table user (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     idType INTEGER NOT NULL,
-    nom varchar(50) NOT NULL,
+    nom varchar(50) NOT NULL UNIQUE,
     pwd varchar(255) NOT NULL,
     FOREIGN KEY (idType) REFERENCES role(id)
 );

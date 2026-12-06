@@ -112,7 +112,20 @@ class LoginController
         }
 
         $model = new LoginModel(Flight::db());
-        $model->createUser($nom, $pwd, self::ROLE_CLIENT);
+
+        if ($model->nomExiste($nom)) {
+            Flight::render('register', ['error' => 'Ce nom n\'est pas disponible, choisissez-en un autre.', 'nom' => $nom]);
+            return;
+        }
+
+        try {
+            $model->createUser($nom, $pwd, self::ROLE_CLIENT);
+        } catch (\Throwable $e) {
+            // Détail technique dans les logs, message neutre pour l'utilisateur
+            error_log('Inscription impossible : ' . $e->getMessage());
+            Flight::render('register', ['error' => 'L\'inscription a échoué, veuillez réessayer.', 'nom' => $nom]);
+            return;
+        }
 
         Flight::redirect('/login');
     }
