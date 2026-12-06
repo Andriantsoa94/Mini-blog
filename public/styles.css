@@ -281,3 +281,15 @@ header .menu a.actif {
     color: #666;
     margin-bottom: 10px;
 }
+
+/* Partage */
+.partage {
+    display: flex;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.partage input {
+    flex: 1;
+    padding: 5px;
+}
