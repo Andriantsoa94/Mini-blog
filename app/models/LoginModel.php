@@ -79,6 +79,14 @@ class LoginModel
         return (int) $this->db->lastInsertId();
     }
 
+    /** Le mot de passe n'est jamais stocké en clair : uniquement son hash. */
+    public function updatePassword($id, $pwd) {
+        $stmt = $this->db->prepare("UPDATE user SET pwd = :pwd WHERE id = :id");
+        $stmt->bindValue(':pwd', password_hash($pwd, PASSWORD_DEFAULT));
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
     public function login($nom, $pwd) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.pwd, u.idType, r.libelle AS role
@@ -93,6 +101,11 @@ class LoginModel
 
         if (!$user || !password_verify($pwd, $user['pwd'])) {
             return false;
+        }
+
+        // Si l'algorithme de hachage par défaut a évolué, on met le hash à jour
+        if (password_needs_rehash($user['pwd'], PASSWORD_DEFAULT)) {
+            $this->updatePassword((int) $user['id'], $pwd);
         }
 
         unset($user['pwd']);
