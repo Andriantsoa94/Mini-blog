@@ -2,6 +2,8 @@
 
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\AuthMiddleware;
+use app\middlewares\AdminMiddleware;
+use app\controllers\AdminController;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
@@ -28,7 +30,15 @@ $router->group('', function (Router $router) {
 
 // Pages protégées : connexion obligatoire + vérification de l'expiration
 $router->group('', function (Router $router) {
+		$product = new ProductController();
+		$router->get('/produits/nouveau', [$product, 'nouveau']);
+		$router->post('/produits/nouveau', [$product, 'nouveau']);
 }, [SecurityHeadersMiddleware::class, AuthMiddleware::class]);
+
+// Pages administrateur : le rôle est vérifié par le serveur, pas par l'interface
+$router->group('/admin', function (Router $router) {
+		$router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
+}, [SecurityHeadersMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
 
 // Toute adresse inconnue affiche une page 404 claire au lieu d'une erreur brute
 $app->map('notFound', function () use ($app) {
