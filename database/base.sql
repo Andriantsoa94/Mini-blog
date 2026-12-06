@@ -5,6 +5,9 @@ create table role (
     libelle varchar(50) NOT NULL
 );
 
+-- Rôles : doivent correspondre à app/utils/Role.php
+insert into role (id, libelle) values (1, 'admin'), (2, 'client');
+
 create table user (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     idType INTEGER NOT NULL,
