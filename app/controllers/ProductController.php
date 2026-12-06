@@ -69,6 +69,7 @@ class ProductController {
         Flight::render('produit', [
             'product'      => $product,
             'retour'       => self::retourListe(),
+            'autres'       => $productmodel->autresDuVendeur($product),
             // Même règle que celle appliquée par le serveur sur /modifier et /supprimer
             'peutModifier' => Droits::peutModifierProduit($_SESSION['user'] ?? null, $product),
         ]);

@@ -8,6 +8,7 @@ include __DIR__ . '/partials/header.php';
     <img src="/<?= htmlspecialchars($product['image']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
     <div class="info">
         <h1><?= htmlspecialchars($product['name']) ?></h1>
+        <p><strong>Vendu par :</strong> <?= htmlspecialchars($product['vendeur']) ?></p>
         <p><strong>Prix :</strong> <?= number_format((float) $product['price'], 0, ',', ' ') ?> Ar</p>
 
         <?php if ($peutModifier): ?>
@@ -20,6 +21,23 @@ include __DIR__ . '/partials/header.php';
         <?php endif; ?>
     </div>
 </section>
+
+<?php if (!empty($autres)): ?>
+    <section class="related-products">
+        <h2>Autres produits de <?= htmlspecialchars($product['vendeur']) ?></h2>
+        <div class="product-list">
+            <?php foreach ($autres as $autre): ?>
+                <article class="product-card">
+                    <a href="/produit/<?= (int) $autre['id'] ?>">
+                        <img src="/<?= htmlspecialchars($autre['image']) ?>" alt="<?= htmlspecialchars($autre['name']) ?>">
+                        <h3><?= htmlspecialchars($autre['name']) ?></h3>
+                        <p><?= number_format((float) $autre['price'], 0, ',', ' ') ?> Ar</p>
+                    </a>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>
 
 <p><a href="<?= htmlspecialchars($retour) ?>">← Retour à la liste</a></p>
 
