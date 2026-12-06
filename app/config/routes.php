@@ -6,24 +6,18 @@ use flight\Engine;
 use flight\net\Router;
 use app\models\ProductModel;
 use app\controllers\ProductController;
+use app\controllers\LoginController;
 
 /** 
  * @var Router $router 
  * @var Engine $app
  */
 
-// This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) {
-
-		$controller = new ProductController();
-		$router->get('/', [$controller, 'allProducts']);
-		$router->get('/produit/@id', [$controller, 'produit']);
-
-
-	// $router->group('/api', function () use ($router) {
-	// 	$router->get('/users', [ApiExampleController::class, 'getUsers']);
-	// 	$router->get('/users/@id:[0-9]', [ApiExampleController::class, 'getUser']);
-	// 	$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
-	// });
-
+		$login = new LoginController();
+		$router->get('/login', [$login, 'login']);
+		$router->post('/login', [$login, 'login']);
+		$router->get('/register', [$login, 'register']);
+		$router->post('/register', [$login, 'register']);
+		$router->get('/logout', [$login, 'logout']);
 }, [SecurityHeadersMiddleware::class]);
