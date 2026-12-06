@@ -11,7 +11,7 @@ class ApiProductController
     public function liste()
     {
         $criteres = ProductController::criteres(Flight::request()->query);
-        $resultat = (new ProductModel(Flight::db()))->rechercher($criteres['page'], ProductController::PAR_PAGE);
+        $resultat = (new ProductModel(Flight::db()))->rechercher($criteres['page'], ProductController::PAR_PAGE, $criteres['tri'], $criteres['ordre']);
         Flight::json([
             'page'     => $criteres['page'],
             'parPage'  => ProductController::PAR_PAGE,

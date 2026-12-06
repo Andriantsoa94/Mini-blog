@@ -8,6 +8,9 @@ class ProductModel
 {
     private $db;
 
+    /** Tris autorisés : clé dans l'URL => colonne SQL. */
+    public const TRIS = ['recent' => 'id', 'nom' => 'name', 'prix' => 'price'];
+
     public function __construct($db)
     {
         $this->db = $db;
@@ -15,13 +18,18 @@ class ProductModel
     
     /**
      * Une page de produits + le nombre total : on ne charge jamais toute la table.
+     * Le tri est fait par la base AVANT la pagination : il porte sur tous les produits.
      * @return array{items: array<int,array<string,mixed>>, total: int}
      */
-    public function rechercher(int $page, int $parPage): array
+    public function rechercher(int $page, int $parPage, string $tri = 'recent', string $ordre = 'desc'): array
     {
+        // Liste blanche : la colonne ne vient jamais directement de l'URL
+        $colonne = self::TRIS[$tri] ?? 'id';
+        $sens    = $ordre === 'asc' ? 'ASC' : 'DESC';
+
         $total = (int) $this->db->query("SELECT COUNT(*) FROM Ev_products")->fetchColumn();
 
-        $stmt = $this->db->prepare("SELECT * FROM Ev_products ORDER BY id LIMIT :limite OFFSET :decalage");
+        $stmt = $this->db->prepare("SELECT * FROM Ev_products ORDER BY $colonne $sens, id $sens LIMIT :limite OFFSET :decalage");
         $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
         $stmt->bindValue(':decalage', ($page - 1) * $parPage, PDO::PARAM_INT);
         $stmt->execute();
