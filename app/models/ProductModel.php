@@ -20,6 +20,14 @@ class ProductModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getByUser($idUser)
+    {
+        $stmt = $this->db->prepare("SELECT * FROM Ev_products WHERE idUser = :idUser ORDER BY name");
+        $stmt->bindValue(':idUser', (int) $idUser, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getProduct($id)
     {
         $stmt = $this->db->prepare("SELECT * FROM Ev_products WHERE id = :id LIMIT 1");
