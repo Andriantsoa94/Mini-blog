@@ -3,6 +3,8 @@
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\AdminMiddleware;
+use app\middlewares\ApiAuthMiddleware;
+use app\controllers\ApiProductController;
 use app\controllers\AdminController;
 use flight\Engine;
 use flight\net\Router;
@@ -42,6 +44,21 @@ $router->group('', function (Router $router) {
 $router->group('/admin', function (Router $router) {
 		$router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
 }, [SecurityHeadersMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
+
+// API : lecture publique
+$router->group('/api', function (Router $router) {
+		$api = new ApiProductController();
+		$router->get('/produits', [$api, 'liste']);
+		$router->get('/produits/@id', [$api, 'detail']);
+});
+
+// API : écriture. Le middleware est posé sur le GROUPE : une route ajoutée ici
+// est protégée d'office (vérifié par tests/verifier-routes.php).
+$router->group('/api', function (Router $router) {
+		$api = new ApiProductController();
+		$router->post('/produits', [$api, 'creer']);
+		$router->delete('/produits/@id', [$api, 'supprimer']);
+}, [ApiAuthMiddleware::class]);
 
 // Toute adresse inconnue affiche une page 404 claire au lieu d'une erreur brute
 $app->map('notFound', function () use ($app) {
