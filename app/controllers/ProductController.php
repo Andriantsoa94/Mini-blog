@@ -29,6 +29,12 @@ class ProductController {
         ]);
     }
 
+    /** Mes produits : toutes les actions accessibles en un clic depuis le menu. */
+    public function mesProduits(){
+        $products = (new ProductModel(Flight::db()))->getByUser((int) $_SESSION['user']['id']);
+        Flight::render('mes_produits', ['products' => $products]);
+    }
+
     /** Création : route protégée par AuthMiddleware, données revalidées ici. */
     public function nouveau(){
         $request = Flight::request();

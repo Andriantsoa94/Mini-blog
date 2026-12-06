@@ -10,6 +10,7 @@ if ($utilisateur === null) {
     $menu[] = ['/login', 'Connexion'];
     $menu[] = ['/register', 'Inscription'];
 } else {
+    $menu[] = ['/mes-produits', 'Mes produits'];
     $menu[] = ['/produits/nouveau', 'Ajouter un produit'];
     if (Role::estAdmin($utilisateur)) {
         $menu[] = ['/admin/utilisateurs', 'Utilisateurs'];

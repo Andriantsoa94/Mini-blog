@@ -33,6 +33,7 @@ $router->group('', function (Router $router) {
 // Pages protégées : connexion obligatoire + vérification de l'expiration
 $router->group('', function (Router $router) {
 		$product = new ProductController();
+		$router->get('/mes-produits', [$product, 'mesProduits']);
 		$router->get('/produits/nouveau', [$product, 'nouveau']);
 		$router->post('/produits/nouveau', [$product, 'nouveau']);
 		$router->get('/produit/@id/modifier', [$product, 'modifier']);
