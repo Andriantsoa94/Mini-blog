@@ -61,6 +61,11 @@ class ProductController {
     public function produit($id){
         $productmodel=new ProductModel(Flight::db());
         $product=$productmodel->getProduct($id);
+        if (!$product) {
+            Flight::halt(404, Flight::view()->fetch('404', [
+                'message' => "Ce produit n'existe pas ou a été supprimé.",
+            ]));
+        }
         Flight::render('produit', [
             'product'      => $product,
             'retour'       => self::retourListe(),
