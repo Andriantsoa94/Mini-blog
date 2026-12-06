@@ -1,3 +1,20 @@
+# E-Varotra (Mini-blog)
+
+## Installation
+
+```bash
+composer install
+cp app/config/config_sample.php app/config/config.php   # config locale, non versionnée
+php database/init.php                                   # crée app/database.sqlite
+composer start                                          # http://localhost:8000
+```
+
+Les secrets (mots de passe de base, clés…) ne sont **jamais** écrits dans le code :
+ils vont dans `app/config/config.php` (ignoré par git) ou dans des variables
+d'environnement (`DB_FILE`, `DB_PASSWORD`). La base SQLite n'est pas non plus versionnée.
+
+---
+
 # Flight PHP Skeleton App
 
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
