@@ -1,4 +1,9 @@
-<?php $titre = 'Accueil'; include __DIR__ . '/partials/header.php'; ?>
+<?php
+use app\utils\Liste;
+
+$titre = 'Accueil';
+include __DIR__ . '/partials/header.php';
+?>
 
 <h1>Bienvenue sur notre boutique</h1>
 
@@ -17,5 +22,23 @@
         </article>
     <?php endforeach; ?>
 </section>
+
+<?php if ($nbPages > 1): ?>
+    <nav class="pagination" aria-label="Pages">
+        <?php if ($criteres['page'] > 1): ?>
+            <a href="<?= htmlspecialchars(Liste::url($criteres, ['page' => $criteres['page'] - 1])) ?>">← Précédente</a>
+        <?php endif; ?>
+        <?php for ($p = 1; $p <= $nbPages; $p++): ?>
+            <?php if ($p === $criteres['page']): ?>
+                <span aria-current="page"><?= $p ?></span>
+            <?php else: ?>
+                <a href="<?= htmlspecialchars(Liste::url($criteres, ['page' => $p])) ?>"><?= $p ?></a>
+            <?php endif; ?>
+        <?php endfor; ?>
+        <?php if ($criteres['page'] < $nbPages): ?>
+            <a href="<?= htmlspecialchars(Liste::url($criteres, ['page' => $criteres['page'] + 1])) ?>">Suivante →</a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
