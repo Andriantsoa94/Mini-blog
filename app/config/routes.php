@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\middlewares\AuthMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\models\ProductModel;
@@ -21,3 +22,10 @@ $router->group('', function (Router $router) {
 		$router->post('/register', [$login, 'register']);
 		$router->get('/logout', [$login, 'logout']);
 }, [SecurityHeadersMiddleware::class]);
+
+$router->group('', function (Router $router) {
+		// Exemple (à décommenter quand les vues liste.php / produit.php existeront) :
+		// $product = new ProductController();
+		// $router->get('/', [$product, 'allProducts']);
+		// $router->get('/produit/@id', [$product, 'produit']);
+}, [SecurityHeadersMiddleware::class, AuthMiddleware::class]);

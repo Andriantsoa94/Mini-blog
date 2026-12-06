@@ -9,10 +9,27 @@ use Flight\Engine;
 class LoginController
 {
     const ROLE_CLIENT = 2;
+    const DUREE_SESSION = 60 * 30; // 30 minutes d'inactivité
 
     public function __construct()
     {
+        self::demarrerSession();
+    }
+
+    /**
+     * Démarre la session avec une durée de vie limitée (cookie + serveur).
+     * Les paramètres doivent être définis AVANT session_start().
+     */
+    public static function demarrerSession(): void
+    {
         if (session_status() === PHP_SESSION_NONE) {
+            ini_set('session.gc_maxlifetime', (string) self::DUREE_SESSION);
+            session_set_cookie_params([
+                'lifetime' => self::DUREE_SESSION,
+                'path'     => '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
             session_start();
         }
     }
@@ -22,7 +39,10 @@ class LoginController
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            Flight::render('login', ['error' => null, 'nom' => '']);
+            $error = isset($request->query->expire)
+                ? 'Votre session a expiré, veuillez vous reconnecter.'
+                : null;
+            Flight::render('login', ['error' => $error, 'nom' => '']);
             return;
         }
 
@@ -44,6 +64,7 @@ class LoginController
 
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
+        $_SESSION['expire_le']  = time() + self::DUREE_SESSION;
         Flight::redirect('/');
     }
 
