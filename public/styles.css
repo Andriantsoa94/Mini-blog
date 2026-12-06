@@ -224,3 +224,12 @@ header .menu a.actif {
 .ariane a {
     color: #333;
 }
+
+.alert-succes {
+    background: #e7f6e7;
+    color: #1d6b1d;
+    border: 1px solid #a9dba9;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}

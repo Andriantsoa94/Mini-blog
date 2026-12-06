@@ -44,6 +44,9 @@ $cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         </div>
     </header>
     <main class="container">
+<?php if ($succes = \app\utils\Flash::prendre('succes')): ?>
+        <p class="alert-succes"><?= htmlspecialchars($succes) ?></p>
+<?php endif; ?>
 <?php if (!empty($ariane)): ?>
         <nav class="ariane" aria-label="Fil d'Ariane">
             <?php foreach ($ariane as $i => [$lien, $libelle]): ?>

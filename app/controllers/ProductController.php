@@ -3,6 +3,7 @@ namespace app\controllers;
 
 use app\models\ProductModel;
 use app\utils\Droits;
+use app\utils\Flash;
 use Flight;
 
 class ProductController {
@@ -40,7 +41,7 @@ class ProductController {
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            $this->afficherFormulaire(null, []);
+            $this->afficherFormulaire(Flash::prendre('erreur'), Flash::prendre('saisie') ?? []);
             return;
         }
 
@@ -51,7 +52,8 @@ class ProductController {
         ];
         $error = $this->valider($valeurs);
         if ($error !== null) {
-            $this->afficherFormulaire($error, $valeurs);
+            Flash::erreur($error, $valeurs);
+            Flight::redirect('/produits/nouveau');
             return;
         }
 
@@ -59,6 +61,7 @@ class ProductController {
         $id = (new ProductModel(Flight::db()))->create(
             $valeurs['name'], (float) $valeurs['price'], $valeurs['image'], (int) $_SESSION['user']['id']
         );
+        Flash::succes('Produit ajouté.');
         Flight::redirect('/produit/' . $id);
     }
 
@@ -72,7 +75,7 @@ class ProductController {
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            $this->afficherFormulaire(null, $product, (int) $product['id']);
+            $this->afficherFormulaire(Flash::prendre('erreur'), Flash::prendre('saisie') ?? $product, (int) $product['id']);
             return;
         }
 
@@ -83,11 +86,13 @@ class ProductController {
         ];
         $error = $this->valider($valeurs);
         if ($error !== null) {
-            $this->afficherFormulaire($error, $valeurs, (int) $product['id']);
+            Flash::erreur($error, $valeurs);
+            Flight::redirect('/produit/' . (int) $product['id'] . '/modifier');
             return;
         }
 
         $model->update((int) $product['id'], $valeurs['name'], (float) $valeurs['price'], $valeurs['image']);
+        Flash::succes('Produit modifié.');
         Flight::redirect('/produit/' . (int) $product['id']);
     }
 
@@ -95,6 +100,7 @@ class ProductController {
         $model   = new ProductModel(Flight::db());
         $product = $this->produitAutorise($model, $id);
         $model->delete((int) $product['id']);
+        Flash::succes('Produit supprimé.');
         Flight::redirect('/');
     }
 
