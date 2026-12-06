@@ -27,7 +27,9 @@ create table Ev_products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name varchar(255) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
-    image varchar(255) NOT NULL
+    image varchar(255) NOT NULL,
+    idUser INTEGER NULL,           -- propriétaire (NULL = produit de la boutique)
+    FOREIGN KEY (idUser) REFERENCES user(id)
 );
 
 insert into Ev_products (name, price, image) values

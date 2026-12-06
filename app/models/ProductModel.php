@@ -31,8 +31,17 @@ class ProductModel
         return $product;
     }
 
+    public function create($name, $price, $image, $idUser)
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO Ev_products (name, price, image, idUser) VALUES (:name, :price, :image, :idUser)"
+        );
+        $stmt->bindValue(':name', $name);
+        $stmt->bindValue(':price', $price);
+        $stmt->bindValue(':image', $image);
+        $stmt->bindValue(':idUser', (int) $idUser, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return (int) $this->db->lastInsertId();
+    }
 }
-
-
-
-?>

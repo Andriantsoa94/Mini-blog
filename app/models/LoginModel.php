@@ -111,6 +111,17 @@ class LoginModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    /** Tous les utilisateurs (sans les mots de passe). */
+    public function getAll() {
+        $stmt = $this->db->query(
+            "SELECT u.id, u.nom, r.libelle AS role
+             FROM user u
+             JOIN role r ON r.id = u.idType
+             ORDER BY u.nom"
+        );
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function login($nom, $pwd) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.pwd, u.idType, r.libelle AS role

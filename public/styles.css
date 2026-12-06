@@ -170,3 +170,20 @@ h1 {
     text-align: center;
     padding: 60px 0;
 }
+
+/* Tableaux */
+.tableau {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tableau th,
+.tableau td {
+    border: 1px solid #ccc;
+    padding: 6px 10px;
+    text-align: left;
+}
+
+.auth-form select {
+    padding: 8px;
+}
