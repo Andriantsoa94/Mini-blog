@@ -3,12 +3,12 @@
 namespace app\controllers;
 
 use app\models\LoginModel;
+use app\utils\Role;
 use Flight;
 use Flight\Engine;
 
 class LoginController
 {
-    const ROLE_CLIENT = 2;
     const DUREE_SESSION = 60 * 30;
     const MAX_TENTATIVES = 5;
     const DUREE_BLOCAGE = 60 * 15;
@@ -119,7 +119,7 @@ class LoginController
         }
 
         try {
-            $model->createUser($nom, $pwd, self::ROLE_CLIENT);
+            $model->createUser($nom, $pwd, Role::CLIENT);
         } catch (\Throwable $e) {
             // Détail technique dans les logs, message neutre pour l'utilisateur
             error_log('Inscription impossible : ' . $e->getMessage());
