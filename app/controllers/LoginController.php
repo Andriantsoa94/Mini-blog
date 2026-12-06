@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\LoginModel;
+use app\utils\Flash;
 use app\utils\Role;
 use Flight;
 use Flight\Engine;
@@ -38,10 +39,11 @@ class LoginController
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            $error = isset($request->query->expire)
+            $error = Flash::prendre('erreur') ?? (isset($request->query->expire)
                 ? 'Votre session a expiré, veuillez vous reconnecter.'
-                : null;
-            Flight::render('login', ['error' => $error, 'nom' => '']);
+                : null);
+            $saisie = Flash::prendre('saisie') ?? [];
+            Flight::render('login', ['error' => $error, 'nom' => $saisie['nom'] ?? '']);
             return;
         }
 
@@ -49,7 +51,8 @@ class LoginController
         $pwd = $request->data->pwd ?? '';
 
         if ($nom === '' || $pwd === '') {
-            Flight::render('login', ['error' => 'Veuillez remplir tous les champs.', 'nom' => $nom]);
+            Flash::erreur('Veuillez remplir tous les champs.', ['nom' => $nom]);
+            Flight::redirect('/login');
             return;
         }
 
@@ -60,10 +63,8 @@ class LoginController
         if ($model->compterTentatives($nom, $ip, $depuis) >= self::MAX_TENTATIVES) {
             $reste   = $model->premiereTentative($nom, $ip, $depuis) + self::DUREE_BLOCAGE - time();
             $minutes = max(1, (int) ceil($reste / 60));
-            Flight::render('login', [
-                'error' => "Trop de tentatives. Réessayez dans {$minutes} minute(s).",
-                'nom'   => $nom,
-            ]);
+            Flash::erreur("Trop de tentatives. Réessayez dans {$minutes} minute(s).", ['nom' => $nom]);
+            Flight::redirect('/login');
             return;
         }
 
@@ -75,7 +76,8 @@ class LoginController
             $error = $restantes > 0
                 ? "Nom ou mot de passe incorrect. Il vous reste {$restantes} tentative(s)."
                 : 'Trop de tentatives. Réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minute(s).';
-            Flight::render('login', ['error' => $error, 'nom' => $nom]);
+            Flash::erreur($error, ['nom' => $nom]);
+            Flight::redirect('/login');
             return;
         }
 
@@ -99,7 +101,8 @@ class LoginController
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            Flight::render('register', ['error' => null, 'nom' => '']);
+            $saisie = Flash::prendre('saisie') ?? [];
+            Flight::render('register', ['error' => Flash::prendre('erreur'), 'nom' => $saisie['nom'] ?? '']);
             return;
         }
 
@@ -114,14 +117,16 @@ class LoginController
             $error = 'Le mot de passe doit contenir au moins ' . self::PWD_MIN . ' caractères.';
         }
         if ($error !== null) {
-            Flight::render('register', ['error' => $error, 'nom' => $nom]);
+            Flash::erreur($error, ['nom' => $nom]);
+            Flight::redirect('/register');
             return;
         }
 
         $model = new LoginModel(Flight::db());
 
         if ($model->nomExiste($nom)) {
-            Flight::render('register', ['error' => 'Ce nom n\'est pas disponible, choisissez-en un autre.', 'nom' => $nom]);
+            Flash::erreur('Ce nom n\'est pas disponible, choisissez-en un autre.', ['nom' => $nom]);
+            Flight::redirect('/register');
             return;
         }
 
@@ -129,10 +134,12 @@ class LoginController
             // Le rôle est fixé par le serveur : un champ "idType" ou "role"
             // ajouté au formulaire par le client est ignoré.
             $model->createUser($nom, $pwd, Role::CLIENT);
+            Flash::succes('Compte créé, vous pouvez vous connecter.');
         } catch (\Throwable $e) {
             // Détail technique dans les logs, message neutre pour l'utilisateur
             error_log('Inscription impossible : ' . $e->getMessage());
-            Flight::render('register', ['error' => 'L\'inscription a échoué, veuillez réessayer.', 'nom' => $nom]);
+            Flash::erreur('L\'inscription a échoué, veuillez réessayer.', ['nom' => $nom]);
+            Flight::redirect('/register');
             return;
         }
 
