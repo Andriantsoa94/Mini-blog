@@ -4,6 +4,7 @@ namespace app\controllers;
 use app\models\ProductModel;
 use app\utils\Droits;
 use app\utils\Flash;
+use app\utils\Liste;
 use Flight;
 
 class ProductController {
@@ -18,6 +19,9 @@ class ProductController {
         $criteres = self::criteres(Flight::request()->query);
         $resultat = (new ProductModel(Flight::db()))->rechercher($criteres, self::PAR_PAGE);
 
+        // On mémorise la liste telle qu'elle est affichée pour pouvoir y revenir
+        $_SESSION['derniere_liste'] = Liste::url($criteres);
+
         Flight::render('liste', [
             'products'    => $resultat['items'],
             'total'       => $resultat['total'],
@@ -27,12 +31,27 @@ class ProductController {
         ]);
     }
 
+    private static function nombreOuNull($valeur): ?float {
+        return is_numeric($valeur) && (float) $valeur >= 0 ? (float) $valeur : null;
+    }
+
+    /**
+     * Adresse de la dernière liste consultée (avec recherche, tri, filtres, page),
+     * pour que « Retour » ne fasse pas perdre les filtres.
+     */
+    public static function retourListe(): string {
+        $url = $_SESSION['derniere_liste'] ?? '/';
+        return is_string($url) && str_starts_with($url, '/') && !str_starts_with($url, '//') ? $url : '/';
+    }
+
     /** Lit et nettoie les critères de la liste (tous dans l'URL). */
     public static function criteres($query): array {
         $tri   = (string) ($query->tri ?? 'recent');
         $ordre = (string) ($query->ordre ?? '');
         return [
             'q'     => mb_substr(trim((string) ($query->q ?? '')), 0, 100),
+            'prix_min' => self::nombreOuNull($query->prix_min ?? null),
+            'prix_max' => self::nombreOuNull($query->prix_max ?? null),
             'tri'   => array_key_exists($tri, ProductModel::TRIS) ? $tri : 'recent',
             'ordre' => in_array($ordre, ['asc', 'desc'], true) ? $ordre : ($tri === 'recent' ? 'desc' : 'asc'),
             'page'  => max(1, (int) ($query->page ?? 1)),
@@ -44,6 +63,7 @@ class ProductController {
         $product=$productmodel->getProduct($id);
         Flight::render('produit', [
             'product'      => $product,
+            'retour'       => self::retourListe(),
             // Même règle que celle appliquée par le serveur sur /modifier et /supprimer
             'peutModifier' => Droits::peutModifierProduit($_SESSION['user'] ?? null, $product),
         ]);
@@ -120,7 +140,7 @@ class ProductController {
         $product = $this->produitAutorise($model, $id);
         $model->delete((int) $product['id']);
         Flash::succes('Produit supprimé.');
-        Flight::redirect('/');
+        Flight::redirect(self::retourListe());
     }
 
     /** Charge le produit ou arrête la requête : 404 s'il n'existe pas, 403 s'il est à quelqu'un d'autre. */
