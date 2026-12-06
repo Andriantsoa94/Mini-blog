@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS Ev_products (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
-    image VARCHAR(255) NOT x
+    image VARCHAR(255) NOT null
 );
 
 INSERT INTO Ev_products (name, price, image) VALUES
