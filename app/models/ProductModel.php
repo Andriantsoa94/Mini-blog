@@ -44,4 +44,23 @@ class ProductModel
 
         return (int) $this->db->lastInsertId();
     }
+
+    public function update($id, $name, $price, $image)
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE Ev_products SET name = :name, price = :price, image = :image WHERE id = :id"
+        );
+        $stmt->bindValue(':name', $name);
+        $stmt->bindValue(':price', $price);
+        $stmt->bindValue(':image', $image);
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    public function delete($id)
+    {
+        $stmt = $this->db->prepare("DELETE FROM Ev_products WHERE id = :id");
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
 }
