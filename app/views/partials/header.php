@@ -27,6 +27,14 @@ $cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titre ?? 'E-Varotra') ?> - E-Varotra</title>
     <link rel="stylesheet" href="/styles.css">
+<?php if (!empty($partage)): ?>
+    <link rel="canonical" href="<?= htmlspecialchars($partage['url']) ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<?= htmlspecialchars($partage['url']) ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($partage['titre']) ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($partage['description']) ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($partage['image']) ?>">
+<?php endif; ?>
 </head>
 <body>
     <header>
