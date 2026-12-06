@@ -111,12 +111,14 @@ class LoginModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /** Tous les utilisateurs (sans les mots de passe). */
+    /** Tous les utilisateurs (sans les mots de passe) avec leur nombre de produits, en une requête. */
     public function getAll() {
         $stmt = $this->db->query(
-            "SELECT u.id, u.nom, r.libelle AS role
+            "SELECT u.id, u.nom, r.libelle AS role, COUNT(p.id) AS nb_produits
              FROM user u
              JOIN role r ON r.id = u.idType
+             LEFT JOIN Ev_products p ON p.idUser = u.id
+             GROUP BY u.id, u.nom, r.libelle
              ORDER BY u.nom"
         );
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

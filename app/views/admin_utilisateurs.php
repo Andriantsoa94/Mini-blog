@@ -4,7 +4,7 @@
 
 <table class="tableau">
     <thead>
-        <tr><th>#</th><th>Nom</th><th>Rôle</th></tr>
+        <tr><th>#</th><th>Nom</th><th>Rôle</th><th>Produits</th></tr>
     </thead>
     <tbody>
         <?php foreach ($utilisateurs as $u): ?>
@@ -12,6 +12,7 @@
                 <td><?= (int) $u['id'] ?></td>
                 <td><?= htmlspecialchars($u['nom']) ?></td>
                 <td><?= htmlspecialchars($u['role']) ?></td>
+                <td><?= (int) $u['nb_produits'] ?></td>
             </tr>
         <?php endforeach; ?>
     </tbody>

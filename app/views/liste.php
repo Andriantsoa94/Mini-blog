@@ -61,6 +61,7 @@ include __DIR__ . '/partials/header.php';
                 <img src="/<?= htmlspecialchars($product['image']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
                 <h2><?= htmlspecialchars($product['name']) ?></h2>
                 <p>Prix : <?= number_format((float) $product['price'], 0, ',', ' ') ?> Ar</p>
+                <small>par <?= htmlspecialchars($product['vendeur']) ?></small>
             </a>
         </article>
     <?php endforeach; ?>
