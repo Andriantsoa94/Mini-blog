@@ -27,6 +27,25 @@ include __DIR__ . '/partials/header.php';
     <button type="submit" class="bouton">Appliquer</button>
 </form>
 
+<?php if (empty($products)): ?>
+    <div class="liste-vide">
+        <?php if ($total > 0): ?>
+            <p>Cette page n'existe pas.</p>
+            <p><a href="<?= htmlspecialchars(Liste::url($criteres, ['page' => 1])) ?>">Revenir à la première page</a></p>
+        <?php elseif ($criteres['q'] !== ''): ?>
+            <p>Aucun produit ne correspond à « <?= htmlspecialchars($criteres['q']) ?> ».</p>
+            <p><a href="/">Effacer la recherche</a></p>
+        <?php else: ?>
+            <p>Aucun produit pour le moment.</p>
+            <?php if ($peutAjouter): ?>
+                <p><a href="/produits/nouveau">Ajouter le premier produit</a></p>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+<?php else: ?>
+    <p class="resultats"><?= $total ?> produit<?= $total > 1 ? 's' : '' ?></p>
+<?php endif; ?>
+
 <section class="product-list">
     <?php foreach ($products as $product): ?>
         <article class="product-card">

@@ -8,6 +8,11 @@ include __DIR__ . '/partials/header.php';
 
 <p><a class="bouton" href="/produits/nouveau">Ajouter un produit</a></p>
 
+<?php if (empty($products)): ?>
+    <div class="liste-vide">
+        <p>Vous n'avez encore ajouté aucun produit.</p>
+    </div>
+<?php else: ?>
 <table class="tableau">
     <thead>
         <tr><th>Nom</th><th>Prix</th><th>Actions</th></tr>
@@ -27,5 +32,6 @@ include __DIR__ . '/partials/header.php';
         <?php endforeach; ?>
     </tbody>
 </table>
+<?php endif; ?>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

@@ -269,3 +269,15 @@ header .menu a.actif {
 .filtres select {
     padding: 5px;
 }
+
+/* Liste vide */
+.liste-vide {
+    text-align: center;
+    padding: 40px 0;
+    color: #555;
+}
+
+.resultats {
+    color: #666;
+    margin-bottom: 10px;
+}
