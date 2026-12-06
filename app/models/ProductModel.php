@@ -21,20 +21,46 @@ class ProductModel
      * Le tri est fait par la base AVANT la pagination : il porte sur tous les produits.
      * @return array{items: array<int,array<string,mixed>>, total: int}
      */
-    public function rechercher(int $page, int $parPage, string $tri = 'recent', string $ordre = 'desc'): array
+    public function rechercher(array $criteres, int $parPage): array
     {
         // Liste blanche : la colonne ne vient jamais directement de l'URL
-        $colonne = self::TRIS[$tri] ?? 'id';
-        $sens    = $ordre === 'asc' ? 'ASC' : 'DESC';
+        $colonne = self::TRIS[$criteres['tri'] ?? 'recent'] ?? 'id';
+        $sens    = ($criteres['ordre'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
+        $page    = max(1, (int) ($criteres['page'] ?? 1));
 
-        $total = (int) $this->db->query("SELECT COUNT(*) FROM Ev_products")->fetchColumn();
+        [$where, $params] = self::conditions($criteres);
 
-        $stmt = $this->db->prepare("SELECT * FROM Ev_products ORDER BY $colonne $sens, id $sens LIMIT :limite OFFSET :decalage");
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Ev_products $where");
+        $stmt->execute($params);
+        $total = (int) $stmt->fetchColumn();
+
+        $stmt = $this->db->prepare(
+            "SELECT * FROM Ev_products $where ORDER BY $colonne $sens, id $sens LIMIT :limite OFFSET :decalage"
+        );
+        foreach ($params as $cle => $valeur) {
+            $stmt->bindValue($cle, $valeur);
+        }
         $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
         $stmt->bindValue(':decalage', ($page - 1) * $parPage, PDO::PARAM_INT);
         $stmt->execute();
 
         return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
+    }
+
+    /** Clause WHERE commune au comptage et à la page : le total reste cohérent. */
+    private static function conditions(array $criteres): array
+    {
+        $where  = [];
+        $params = [];
+
+        $q = trim((string) ($criteres['q'] ?? ''));
+        if ($q !== '') {
+            // % et _ tapés par l'utilisateur sont cherchés tels quels
+            $where[]      = "name LIKE :q ESCAPE '!'";
+            $params[':q'] = '%' . strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        }
+
+        return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
     }
 
     public function getByUser($idUser)

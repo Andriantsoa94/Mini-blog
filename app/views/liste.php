@@ -11,7 +11,9 @@ include __DIR__ . '/partials/header.php';
     <p><a class="bouton" href="/produits/nouveau">Ajouter un produit</a></p>
 <?php endif; ?>
 
-<form class="filtres" method="get" action="/">
+<form class="filtres" id="filtres" method="get" action="/">
+    <label for="q">Rechercher</label>
+    <input type="search" id="q" name="q" value="<?= htmlspecialchars($criteres['q']) ?>" maxlength="100" placeholder="Nom du produit">
     <label for="tri">Trier par</label>
     <select id="tri" name="tri">
         <?php foreach (['recent' => 'Plus récents', 'nom' => 'Nom', 'prix' => 'Prix'] as $valeur => $libelle): ?>
@@ -54,5 +56,7 @@ include __DIR__ . '/partials/header.php';
         <?php endif; ?>
     </nav>
 <?php endif; ?>
+
+<script src="/js/recherche.js" nonce="<?= htmlspecialchars((string) Flight::get('csp_nonce')) ?>"></script>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>
