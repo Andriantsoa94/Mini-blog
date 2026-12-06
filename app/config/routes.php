@@ -33,6 +33,9 @@ $router->group('', function (Router $router) {
 		$product = new ProductController();
 		$router->get('/produits/nouveau', [$product, 'nouveau']);
 		$router->post('/produits/nouveau', [$product, 'nouveau']);
+		$router->get('/produit/@id/modifier', [$product, 'modifier']);
+		$router->post('/produit/@id/modifier', [$product, 'modifier']);
+		$router->post('/produit/@id/supprimer', [$product, 'supprimer']);
 }, [SecurityHeadersMiddleware::class, AuthMiddleware::class]);
 
 // Pages administrateur : le rôle est vérifié par le serveur, pas par l'interface

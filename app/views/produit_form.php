@@ -1,7 +1,11 @@
-<?php $titre = 'Nouveau produit'; include __DIR__ . '/partials/header.php'; ?>
+<?php
+$titre  = empty($id) ? 'Nouveau produit' : 'Modifier le produit';
+$action = empty($id) ? '/produits/nouveau' : '/produit/' . (int) $id . '/modifier';
+include __DIR__ . '/partials/header.php';
+?>
 
-<form class="auth-form" method="post" action="/produits/nouveau">
-    <h1>Nouveau produit</h1>
+<form class="auth-form" method="post" action="<?= $action ?>">
+    <h1><?= htmlspecialchars($titre) ?></h1>
     <?php if (!empty($error)): ?>
         <p class="alert-error"><?= htmlspecialchars($error) ?></p>
     <?php endif; ?>

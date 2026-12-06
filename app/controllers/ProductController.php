@@ -2,6 +2,7 @@
 namespace app\controllers;
 
 use app\models\ProductModel;
+use app\utils\Droits;
 use Flight;
 
 class ProductController {
@@ -26,7 +27,7 @@ class ProductController {
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            Flight::render('produit_form', ['error' => null, 'valeurs' => [], 'images' => self::IMAGES]);
+            $this->afficherFormulaire(null, []);
             return;
         }
 
@@ -37,7 +38,7 @@ class ProductController {
         ];
         $error = $this->valider($valeurs);
         if ($error !== null) {
-            Flight::render('produit_form', ['error' => $error, 'valeurs' => $valeurs, 'images' => self::IMAGES]);
+            $this->afficherFormulaire($error, $valeurs);
             return;
         }
 
@@ -46,6 +47,63 @@ class ProductController {
             $valeurs['name'], (float) $valeurs['price'], $valeurs['image'], (int) $_SESSION['user']['id']
         );
         Flight::redirect('/produit/' . $id);
+    }
+
+    /**
+     * Modification : on ne se contente pas de « l'id est dans l'URL ».
+     * On charge le produit et on vérifie qu'il appartient à l'utilisateur (ou admin).
+     */
+    public function modifier($id){
+        $model   = new ProductModel(Flight::db());
+        $product = $this->produitAutorise($model, $id);
+        $request = Flight::request();
+
+        if ($request->method === 'GET') {
+            $this->afficherFormulaire(null, $product, (int) $product['id']);
+            return;
+        }
+
+        $valeurs = [
+            'name'  => trim($request->data->name ?? ''),
+            'price' => $request->data->price ?? '',
+            'image' => $request->data->image ?? '',
+        ];
+        $error = $this->valider($valeurs);
+        if ($error !== null) {
+            $this->afficherFormulaire($error, $valeurs, (int) $product['id']);
+            return;
+        }
+
+        $model->update((int) $product['id'], $valeurs['name'], (float) $valeurs['price'], $valeurs['image']);
+        Flight::redirect('/produit/' . (int) $product['id']);
+    }
+
+    public function supprimer($id){
+        $model   = new ProductModel(Flight::db());
+        $product = $this->produitAutorise($model, $id);
+        $model->delete((int) $product['id']);
+        Flight::redirect('/');
+    }
+
+    /** Charge le produit ou arrête la requête : 404 s'il n'existe pas, 403 s'il est à quelqu'un d'autre. */
+    private function produitAutorise(ProductModel $model, $id): array {
+        $product = $model->getProduct($id);
+        if (!$product) {
+            Flight::halt(404, Flight::view()->fetch('404', ['message' => "Ce produit n'existe pas."]));
+        }
+        if (!Droits::peutModifierProduit($_SESSION['user'] ?? null, $product)) {
+            Flight::halt(403, Flight::view()->fetch('403', ['message' => "Ce produit ne vous appartient pas."]));
+        }
+        return $product;
+    }
+
+    private function afficherFormulaire(?string $error, array $valeurs, ?int $id = null): void {
+        Flight::render('produit_form', [
+            'error'   => $error,
+            'valeurs' => $valeurs,
+            'images'  => self::IMAGES,
+            'id'      => $id,
+        ]);
     }
 
     private function valider(array $v): ?string {
