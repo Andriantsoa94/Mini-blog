@@ -12,10 +12,12 @@ class ProductModel
     public const TRIS = ['recent' => 'p.id', 'nom' => 'p.name', 'prix' => 'p.price'];
 
     /**
+     * Colonnes listées explicitement (jamais SELECT *) : une colonne ajoutée plus
+     * tard dans la table ne se retrouve pas exposée sans qu'on l'ait décidé.
      * Produit + nom du vendeur en UNE requête (jointure) : pas une requête
      * supplémentaire par produit pour aller chercher son vendeur (problème N+1).
      */
-    private const SELECT = "SELECT p.*, COALESCE(u.nom, 'E-Varotra') AS vendeur
+    private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, COALESCE(u.nom, 'E-Varotra') AS vendeur
         FROM Ev_products p
         LEFT JOIN user u ON u.id = p.idUser";
 
@@ -82,7 +84,7 @@ class ProductModel
 
     public function getByUser($idUser)
     {
-        $stmt = $this->db->prepare("SELECT * FROM Ev_products WHERE idUser = :idUser ORDER BY name");
+        $stmt = $this->db->prepare("SELECT id, name, price, image, idUser FROM Ev_products WHERE idUser = :idUser ORDER BY name");
         $stmt->bindValue(':idUser', (int) $idUser, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
