@@ -21,6 +21,10 @@ class AuthMiddleware
 		LoginController::demarrerSession();
 
 		if (!isset($_SESSION['user'])) {
+			// On mémorise la page demandée pour y revenir après la connexion
+			if ($this->app->request()->method === 'GET') {
+				$_SESSION['retour'] = $this->app->request()->url;
+			}
 			$this->app->redirect('/login');
 			exit;
 		}

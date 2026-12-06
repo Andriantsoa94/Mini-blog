@@ -214,3 +214,13 @@ h1 {
 header .menu a.actif {
     background: #555;
 }
+
+/* Fil d'Ariane */
+.ariane {
+    margin-bottom: 15px;
+    color: #666;
+}
+
+.ariane a {
+    color: #333;
+}

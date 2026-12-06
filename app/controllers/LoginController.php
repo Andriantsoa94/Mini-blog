@@ -84,7 +84,14 @@ class LoginController
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
         $_SESSION['expire_le']  = time() + self::DUREE_SESSION;
-        Flight::redirect('/');
+
+        // Retour à la page demandée avant la connexion (adresse interne uniquement)
+        $retour = $_SESSION['retour'] ?? '/';
+        unset($_SESSION['retour']);
+        if (!is_string($retour) || !str_starts_with($retour, '/') || str_starts_with($retour, '//')) {
+            $retour = '/';
+        }
+        Flight::redirect($retour);
     }
 
     public function register()

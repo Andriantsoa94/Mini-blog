@@ -1,4 +1,8 @@
-<?php $titre = $product['name']; include __DIR__ . '/partials/header.php'; ?>
+<?php
+$titre  = $product['name'];
+$ariane = [['/', 'Accueil'], [null, $product['name']]];
+include __DIR__ . '/partials/header.php';
+?>
 
 <section class="product-detail">
     <img src="/<?= htmlspecialchars($product['image']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
@@ -16,5 +20,7 @@
         <?php endif; ?>
     </div>
 </section>
+
+<p><a href="/">← Retour à la liste</a></p>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

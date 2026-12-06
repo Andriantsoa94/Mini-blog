@@ -1,4 +1,4 @@
-<?php $titre = 'Utilisateurs'; include __DIR__ . '/partials/header.php'; ?>
+<?php $titre = 'Utilisateurs'; $ariane = [['/', 'Accueil'], [null, 'Utilisateurs']]; include __DIR__ . '/partials/header.php'; ?>
 
 <h1>Utilisateurs</h1>
 
