@@ -13,13 +13,20 @@ class ProductController {
     public function allProducts(){
         $productmodel=new ProductModel(Flight::db());
         $products=$productmodel->getAll();
-        Flight::render('liste', ['products' => $products]);
+        Flight::render('liste', [
+            'products'    => $products,
+            'peutAjouter' => isset($_SESSION['user']),
+        ]);
     }
 
     public function produit($id){
         $productmodel=new ProductModel(Flight::db());
         $product=$productmodel->getProduct($id);
-        Flight::render('produit', ['product' => $product]);
+        Flight::render('produit', [
+            'product'      => $product,
+            // Même règle que celle appliquée par le serveur sur /modifier et /supprimer
+            'peutModifier' => Droits::peutModifierProduit($_SESSION['user'] ?? null, $product),
+        ]);
     }
 
     /** Création : route protégée par AuthMiddleware, données revalidées ici. */

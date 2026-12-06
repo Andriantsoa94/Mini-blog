@@ -2,6 +2,10 @@
 
 <h1>Bienvenue sur notre boutique</h1>
 
+<?php if ($peutAjouter): ?>
+    <p><a class="bouton" href="/produits/nouveau">Ajouter un produit</a></p>
+<?php endif; ?>
+
 <section class="product-list">
     <?php foreach ($products as $product): ?>
         <article class="product-card">

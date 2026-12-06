@@ -5,6 +5,15 @@
     <div class="info">
         <h1><?= htmlspecialchars($product['name']) ?></h1>
         <p><strong>Prix :</strong> <?= number_format((float) $product['price'], 0, ',', ' ') ?> Ar</p>
+
+        <?php if ($peutModifier): ?>
+            <div class="actions">
+                <a class="bouton" href="/produit/<?= (int) $product['id'] ?>/modifier">Modifier</a>
+                <form method="post" action="/produit/<?= (int) $product['id'] ?>/supprimer">
+                    <button type="submit" class="bouton bouton-danger">Supprimer</button>
+                </form>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 
