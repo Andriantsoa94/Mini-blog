@@ -5,3 +5,4 @@ composer.lock
 .vagrant/
 .runway-creds.json
 .idea/
+app/database.sqlite*
