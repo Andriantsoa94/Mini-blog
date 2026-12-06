@@ -1,6 +1,23 @@
 <?php
 /** @var string $titre */
+use app\utils\Role;
+
 $utilisateur = $_SESSION['user'] ?? null;
+
+// Menu construit selon le rôle : chacun ne voit que ce qu'il peut utiliser
+$menu = [['/', 'Accueil']];
+if ($utilisateur === null) {
+    $menu[] = ['/login', 'Connexion'];
+    $menu[] = ['/register', 'Inscription'];
+} else {
+    $menu[] = ['/produits/nouveau', 'Ajouter un produit'];
+    if (Role::estAdmin($utilisateur)) {
+        $menu[] = ['/admin/utilisateurs', 'Utilisateurs'];
+    }
+    $menu[] = ['/logout', 'Déconnexion (' . $utilisateur['nom'] . ')'];
+}
+
+$cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -16,13 +33,11 @@ $utilisateur = $_SESSION['user'] ?? null;
             <nav>
                 <a href="/" class="logo">E-Varotra</a>
                 <ul class="menu">
-                    <li><a href="/">Accueil</a></li>
-                    <?php if ($utilisateur): ?>
-                        <li><a href="/logout">Déconnexion (<?= htmlspecialchars($utilisateur['nom']) ?>)</a></li>
-                    <?php else: ?>
-                        <li><a href="/login">Connexion</a></li>
-                        <li><a href="/register">Inscription</a></li>
-                    <?php endif; ?>
+                    <?php foreach ($menu as [$lien, $libelle]): ?>
+                        <li>
+                            <a href="<?= $lien ?>"<?= $lien === $cheminCourant ? ' class="actif" aria-current="page"' : '' ?>><?= htmlspecialchars($libelle) ?></a>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
             </nav>
         </div>

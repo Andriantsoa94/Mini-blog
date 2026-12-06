@@ -210,3 +210,7 @@ h1 {
     gap: 10px;
     margin-top: 15px;
 }
+
+header .menu a.actif {
+    background: #555;
+}
