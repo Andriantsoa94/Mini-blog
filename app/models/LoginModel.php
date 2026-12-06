@@ -97,6 +97,20 @@ class LoginModel
         $stmt->execute();
     }
 
+    /** Utilisateur (sans mot de passe) avec son rôle lu en base. */
+    public function getUserById($id) {
+        $stmt = $this->db->prepare(
+            "SELECT u.id, u.nom, u.idType, r.libelle AS role
+             FROM user u
+             JOIN role r ON r.id = u.idType
+             WHERE u.id = :id
+             LIMIT 1"
+        );
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
     public function login($nom, $pwd) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.pwd, u.idType, r.libelle AS role
