@@ -119,6 +119,8 @@ class LoginController
         }
 
         try {
+            // Le rôle est fixé par le serveur : un champ "idType" ou "role"
+            // ajouté au formulaire par le client est ignoré.
             $model->createUser($nom, $pwd, Role::CLIENT);
         } catch (\Throwable $e) {
             // Détail technique dans les logs, message neutre pour l'utilisateur
