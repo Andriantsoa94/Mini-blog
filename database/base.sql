@@ -12,3 +12,10 @@ create table user (
     pwd varchar(255) NOT NULL,
     FOREIGN KEY (idType) REFERENCES role(id)
 );
+
+create table tentative_connexion (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom varchar(50) NOT NULL,
+    ip varchar(45) NOT NULL,
+    date_tentative INTEGER NOT NULL
+);

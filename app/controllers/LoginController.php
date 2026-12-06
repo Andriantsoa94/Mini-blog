@@ -9,17 +9,15 @@ use Flight\Engine;
 class LoginController
 {
     const ROLE_CLIENT = 2;
-    const DUREE_SESSION = 60 * 30; // 30 minutes d'inactivité
+    const DUREE_SESSION = 60 * 30;
+    const MAX_TENTATIVES = 5;
+    const DUREE_BLOCAGE = 60 * 15;
 
     public function __construct()
     {
         self::demarrerSession();
     }
 
-    /**
-     * Démarre la session avec une durée de vie limitée (cookie + serveur).
-     * Les paramètres doivent être définis AVANT session_start().
-     */
     public static function demarrerSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -54,13 +52,33 @@ class LoginController
             return;
         }
 
-        $model = new LoginModel(Flight::db());
+        $model  = new LoginModel(Flight::db());
+        $ip     = $request->ip;
+        $depuis = time() - self::DUREE_BLOCAGE;
+
+        if ($model->compterTentatives($nom, $ip, $depuis) >= self::MAX_TENTATIVES) {
+            $reste   = $model->premiereTentative($nom, $ip, $depuis) + self::DUREE_BLOCAGE - time();
+            $minutes = max(1, (int) ceil($reste / 60));
+            Flight::render('login', [
+                'error' => "Trop de tentatives. Réessayez dans {$minutes} minute(s).",
+                'nom'   => $nom,
+            ]);
+            return;
+        }
+
         $user = $model->login($nom, $pwd);
 
         if ($user === false) {
-            Flight::render('login', ['error' => 'Nom ou mot de passe incorrect.', 'nom' => $nom]);
+            $model->ajouterTentative($nom, $ip);
+            $restantes = self::MAX_TENTATIVES - $model->compterTentatives($nom, $ip, $depuis);
+            $error = $restantes > 0
+                ? "Nom ou mot de passe incorrect. Il vous reste {$restantes} tentative(s)."
+                : 'Trop de tentatives. Réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minute(s).';
+            Flight::render('login', ['error' => $error, 'nom' => $nom]);
             return;
         }
+
+        $model->effacerTentatives($nom, $ip);
 
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
