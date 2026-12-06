@@ -27,7 +27,8 @@ class LoginController
             session_set_cookie_params([
                 'lifetime' => self::DUREE_SESSION,
                 'path'     => '/',
-                'httponly' => true,
+                'httponly' => true,   // cookie illisible en JavaScript
+                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // HTTPS uniquement si le site l'utilise
                 'samesite' => 'Lax',
             ]);
             session_start();

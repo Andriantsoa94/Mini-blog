@@ -16,7 +16,7 @@ class ApiProductController
             'page'     => $criteres['page'],
             'parPage'  => ProductController::PAR_PAGE,
             'total'    => $resultat['total'],
-            'produits' => $resultat['items'],
+            'produits' => array_map([self::class, 'publier'], $resultat['items']),
         ]);
     }
 
@@ -26,7 +26,22 @@ class ApiProductController
         if (!$product) {
             Flight::jsonHalt(['erreur' => 'Produit introuvable'], 404);
         }
-        Flight::json($product);
+        Flight::json(self::publier($product));
+    }
+
+    /**
+     * Ce que l'API rend publique d'un produit : pas d'identifiant interne
+     * d'utilisateur (idUser), seulement le nom affiché du vendeur.
+     */
+    private static function publier(array $p): array
+    {
+        return [
+            'id'      => (int) $p['id'],
+            'name'    => $p['name'],
+            'price'   => (float) $p['price'],
+            'image'   => '/' . $p['image'],
+            'vendeur' => $p['vendeur'],
+        ];
     }
 
     public function creer()
