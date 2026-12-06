@@ -1,6 +1,10 @@
 <?php
 $titre  = empty($id) ? 'Nouveau produit' : 'Modifier le produit';
 $action = empty($id) ? '/produits/nouveau' : '/produit/' . (int) $id . '/modifier';
+$retour = empty($id) ? '/' : '/produit/' . (int) $id;
+$ariane = empty($id)
+    ? [['/', 'Accueil'], [null, $titre]]
+    : [['/', 'Accueil'], [$retour, $valeurs['name'] ?? 'Produit'], [null, 'Modifier']];
 include __DIR__ . '/partials/header.php';
 ?>
 
@@ -24,6 +28,7 @@ include __DIR__ . '/partials/header.php';
     </select>
 
     <button type="submit">Enregistrer</button>
+    <a href="<?= $retour ?>">Annuler</a>
 </form>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

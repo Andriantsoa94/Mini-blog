@@ -43,3 +43,15 @@ $cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         </div>
     </header>
     <main class="container">
+<?php if (!empty($ariane)): ?>
+        <nav class="ariane" aria-label="Fil d'Ariane">
+            <?php foreach ($ariane as $i => [$lien, $libelle]): ?>
+                <?php if ($i > 0): ?> › <?php endif; ?>
+                <?php if ($lien !== null): ?>
+                    <a href="<?= htmlspecialchars($lien) ?>"><?= htmlspecialchars($libelle) ?></a>
+                <?php else: ?>
+                    <span aria-current="page"><?= htmlspecialchars($libelle) ?></span>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </nav>
+<?php endif; ?>
