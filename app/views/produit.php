@@ -1,6 +1,6 @@
 <?php
 $titre  = $product['name'];
-$ariane = [['/', 'Accueil'], [null, $product['name']]];
+$ariane = [[$retour, 'Accueil'], [null, $product['name']]];
 include __DIR__ . '/partials/header.php';
 ?>
 
@@ -21,6 +21,6 @@ include __DIR__ . '/partials/header.php';
     </div>
 </section>
 
-<p><a href="/">← Retour à la liste</a></p>
+<p><a href="<?= htmlspecialchars($retour) ?>">← Retour à la liste</a></p>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

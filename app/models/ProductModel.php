@@ -60,6 +60,15 @@ class ProductModel
             $params[':q'] = '%' . strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
         }
 
+        if (($criteres['prix_min'] ?? null) !== null) {
+            $where[]             = 'price >= :prix_min';
+            $params[':prix_min'] = $criteres['prix_min'];
+        }
+        if (($criteres['prix_max'] ?? null) !== null) {
+            $where[]             = 'price <= :prix_max';
+            $params[':prix_max'] = $criteres['prix_max'];
+        }
+
         return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
     }
 

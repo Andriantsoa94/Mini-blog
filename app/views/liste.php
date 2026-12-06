@@ -14,6 +14,11 @@ include __DIR__ . '/partials/header.php';
 <form class="filtres" id="filtres" method="get" action="/">
     <label for="q">Rechercher</label>
     <input type="search" id="q" name="q" value="<?= htmlspecialchars($criteres['q']) ?>" maxlength="100" placeholder="Nom du produit">
+    <label for="prix_min">Prix entre</label>
+    <input type="number" id="prix_min" name="prix_min" min="0" step="1" value="<?= htmlspecialchars((string) ($criteres['prix_min'] ?? '')) ?>" placeholder="min">
+    <label for="prix_max">et</label>
+    <input type="number" id="prix_max" name="prix_max" min="0" step="1" value="<?= htmlspecialchars((string) ($criteres['prix_max'] ?? '')) ?>" placeholder="max">
+
     <label for="tri">Trier par</label>
     <select id="tri" name="tri">
         <?php foreach (['recent' => 'Plus récents', 'nom' => 'Nom', 'prix' => 'Prix'] as $valeur => $libelle): ?>
@@ -25,6 +30,9 @@ include __DIR__ . '/partials/header.php';
         <option value="desc" <?= $criteres['ordre'] === 'desc' ? 'selected' : '' ?>>Décroissant</option>
     </select>
     <button type="submit" class="bouton">Appliquer</button>
+    <?php if (Liste::url($criteres) !== '/'): ?>
+        <a href="/">Effacer les filtres</a>
+    <?php endif; ?>
 </form>
 
 <?php if (empty($products)): ?>
@@ -32,9 +40,9 @@ include __DIR__ . '/partials/header.php';
         <?php if ($total > 0): ?>
             <p>Cette page n'existe pas.</p>
             <p><a href="<?= htmlspecialchars(Liste::url($criteres, ['page' => 1])) ?>">Revenir à la première page</a></p>
-        <?php elseif ($criteres['q'] !== ''): ?>
-            <p>Aucun produit ne correspond à « <?= htmlspecialchars($criteres['q']) ?> ».</p>
-            <p><a href="/">Effacer la recherche</a></p>
+        <?php elseif (Liste::url($criteres) !== '/'): ?>
+            <p>Aucun produit ne correspond à vos critères<?= $criteres['q'] !== '' ? ' « ' . htmlspecialchars($criteres['q']) . ' »' : '' ?>.</p>
+            <p><a href="/">Effacer les filtres</a></p>
         <?php else: ?>
             <p>Aucun produit pour le moment.</p>
             <?php if ($peutAjouter): ?>

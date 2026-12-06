@@ -16,6 +16,14 @@ final class Liste
 		if ((int) ($params['page'] ?? 1) <= 1) {
 			unset($params['page']);
 		}
+		// Les valeurs par défaut n'apparaissent pas : URL courte et « / » = aucun filtre
+		$tri = $params['tri'] ?? 'recent';
+		if (($params['ordre'] ?? null) === ($tri === 'recent' ? 'desc' : 'asc')) {
+			unset($params['ordre']);
+		}
+		if ($tri === 'recent') {
+			unset($params['tri']);
+		}
 		$params = array_filter($params, fn($v) => $v !== null && $v !== '');
 		return '/' . ($params ? '?' . http_build_query($params) : '');
 	}
