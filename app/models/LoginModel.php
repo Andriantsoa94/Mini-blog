@@ -9,6 +9,9 @@ class LoginModel
 {
     private $db;
 
+    /** Hash d'un mot de passe aléatoire, utilisé quand le nom n'existe pas. */
+    private const HASH_FACTICE = '$2y$10$Uwmm6A7hSatxS/.u1VOI8eFdYyjcVSG4AZZ0jds100H788Sh66aYi';
+
     public function __construct($db) {
         $this->db = $db;
 
@@ -65,6 +68,13 @@ class LoginModel
         $stmt->execute();
     }
 
+    public function nomExiste($nom) {
+        $stmt = $this->db->prepare("SELECT 1 FROM user WHERE nom = :nom LIMIT 1");
+        $stmt->bindValue(':nom', trim($nom));
+        $stmt->execute();
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function createUser($nom, $pwd, $idType) {
         $hash = password_hash($pwd, PASSWORD_DEFAULT);
 
@@ -99,7 +109,12 @@ class LoginModel
         $stmt->execute();
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$user || !password_verify($pwd, $user['pwd'])) {
+        // On vérifie TOUJOURS un hash, même si le nom n'existe pas :
+        // sinon le temps de réponse révèle quels noms sont inscrits.
+        $hash = $user ? $user['pwd'] : self::HASH_FACTICE;
+        $ok   = password_verify($pwd, $hash);
+
+        if (!$user || !$ok) {
             return false;
         }
 
