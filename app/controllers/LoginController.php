@@ -99,6 +99,7 @@ class LoginController
 
     public function register()
     {
+        $model = new LoginModel(Flight::db());
         $request = Flight::request();
 
         if ($request->method === 'GET') {
@@ -110,39 +111,14 @@ class LoginController
         $nom      = trim($request->data->nom ?? '');
         $pwd      = $request->data->pwd ?? '';
 
-        // Validation côté serveur (l'attribut minlength du formulaire se contourne facilement)
         $error = null;
-        if ($nom === '' || mb_strlen($nom) > 50) {
-            $error = 'Le nom est obligatoire (50 caractères maximum).';
-        } elseif (mb_strlen($pwd) < self::PWD_MIN) {
-            $error = 'Le mot de passe doit contenir au moins ' . self::PWD_MIN . ' caractères.';
-        }
         if ($error !== null) {
             Flash::erreur($error, ['nom' => $nom]);
             Flight::redirect('/register');
             return;
         }
 
-        $model = new LoginModel(Flight::db());
-
-        if ($model->nomExiste($nom)) {
-            Flash::erreur('Ce nom n\'est pas disponible, choisissez-en un autre.', ['nom' => $nom]);
-            Flight::redirect('/register');
-            return;
-        }
-
-        try {
-            // Le rôle est fixé par le serveur : un champ "idType" ou "role"
-            // ajouté au formulaire par le client est ignoré.
-            $model->createUser($nom, $pwd, Role::CLIENT);
-            Flash::succes('Compte créé, vous pouvez vous connecter.');
-        } catch (\Throwable $e) {
-            // Détail technique dans les logs, message neutre pour l'utilisateur
-            error_log('Inscription impossible : ' . $e->getMessage());
-            Flash::erreur('L\'inscription a échoué, veuillez réessayer.', ['nom' => $nom]);
-            Flight::redirect('/register');
-            return;
-        }
+        $model->createUser($nom, $pwd, self::ROLE_CLIENT);
 
         Flight::redirect('/login');
     }

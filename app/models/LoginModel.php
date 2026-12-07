@@ -89,7 +89,6 @@ class LoginModel
         return (int) $this->db->lastInsertId();
     }
 
-    /** Le mot de passe n'est jamais stocké en clair : uniquement son hash. */
     public function updatePassword($id, $pwd) {
         $stmt = $this->db->prepare("UPDATE user SET pwd = :pwd WHERE id = :id");
         $stmt->bindValue(':pwd', password_hash($pwd, PASSWORD_DEFAULT));
@@ -145,7 +144,6 @@ class LoginModel
             return false;
         }
 
-        // Si l'algorithme de hachage par défaut a évolué, on met le hash à jour
         if (password_needs_rehash($user['pwd'], PASSWORD_DEFAULT)) {
             $this->updatePassword((int) $user['id'], $pwd);
         }
