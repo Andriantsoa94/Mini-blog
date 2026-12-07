@@ -141,7 +141,7 @@ class LoginModel
             "SELECT u.id, u.nom, r.libelle AS role, COUNT(p.id) AS nb_produits
              FROM user u
              JOIN role r ON r.id = u.idType
-             LEFT JOIN Ev_products p ON p.idUser = u.id
+             LEFT JOIN Ev_products p ON p.idUser = u.id AND p.supprime_le IS NULL
              GROUP BY u.id, u.nom, r.libelle
              ORDER BY u.nom"
         );

@@ -167,8 +167,7 @@ class ProductController
         $model = new ProductModel(Flight::db());
         $product = $this->produitAutorise($model, $id);
         $model->delete((int)$product['id']);
-        ImageUpload::supprimer($product['image']);
-        Flash::succes('Produit supprimé.');
+        Flash::succes('Produit mis à la corbeille.');
         Flight::redirect(self::retourListe());
     }
 

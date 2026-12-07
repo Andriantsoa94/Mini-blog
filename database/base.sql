@@ -34,6 +34,7 @@ create table Ev_products
     price  DECIMAL(10, 2) NOT NULL,
     image  varchar(255)   NOT NULL,
     idUser INTEGER        NULL,
+    supprime_le INTEGER   NULL,
     FOREIGN KEY (idUser) REFERENCES user (id)
 );
 
