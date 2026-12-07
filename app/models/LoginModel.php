@@ -160,6 +160,39 @@ class LoginModel
         $stmt->execute(['now' => time(), 'hash' => $tokenHash]);
     }
 
+    public function getProfil($id) {
+        $stmt = $this->db->prepare(
+            "SELECT u.id, u.nom, u.cree_le, r.libelle AS role,
+                    (SELECT COUNT(*) FROM Ev_products p WHERE p.idUser = u.id AND p.supprime_le IS NULL) AS nb_produits
+             FROM user u
+             JOIN role r ON r.id = u.idType
+             WHERE u.id = :id
+             LIMIT 1"
+        );
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function verifierMotDePasse($id, $pwd): bool {
+        $stmt = $this->db->prepare("SELECT pwd FROM user WHERE id = :id LIMIT 1");
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $hash = $stmt->fetchColumn();
+        return password_verify((string) $pwd, $hash !== false ? $hash : self::HASH_FACTICE) && $hash !== false;
+    }
+
+    public function revoquerAutresJetons($userId, $tokenHashGarde) {
+        $stmt = $this->db->prepare(
+            "UPDATE auth_tokens SET revoked_at = :now
+             WHERE user_id = :user_id AND token_hash <> :garde AND revoked_at IS NULL"
+        );
+        $stmt->bindValue(':now', time(), PDO::PARAM_INT);
+        $stmt->bindValue(':user_id', (int) $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':garde', (string) $tokenHashGarde);
+        $stmt->execute();
+    }
+
     public function getUserById($id) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.idType, r.libelle AS role

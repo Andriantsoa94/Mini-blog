@@ -45,11 +45,11 @@
 | Tableau de bord | Calculs lourds à chaque ouverture | ✅ |
 | Tableau de bord | Graphique inadapté aux données | ✅ |
 | Tableau de bord | Totaux différents de ceux des listes | ✅ |
-| Profil | Mot de passe changé sans vérifier l'ancien | ❌ |
+| Profil | Mot de passe changé sans vérifier l'ancien | ✅ |
 | Profil | Rôle modifiable depuis le profil | ✅ |
 | Profil | Préférences perdues à la déconnexion | ➖ |
 | Profil | E-mail modifié sans vérification | ➖ |
-| Profil | Paramètres éparpillés | ❌ |
+| Profil | Paramètres éparpillés | ✅ |
 | Retour utilisateur | Erreur technique affichée telle quelle | ⚠️ |
 | Retour utilisateur | Chargement sans fin | ✅ |
 | Retour utilisateur | Message qui disparaît trop vite | ✅ |
@@ -419,15 +419,23 @@ de bord = total de l'accueil ; 5 mauvais mots de passe → « Comptes bloqués :
 
 ## 8. Profil et paramètres
 
-**État :** pas encore d'écran `/profil` (la route `/api/profil` ne fait que lire l'identité).
+Écran **`/profil`** pour tout utilisateur connecté (`ProfilController`, vue `profil.php`).
 
-### Mot de passe changé sans vérifier l'ancien ❌
-**État :** aucun écran de changement de mot de passe. `LoginModel::updatePassword()` n'est
-utilisé que pour mettre à jour le hachage automatiquement à la connexion.
+### Mot de passe changé sans vérifier l'ancien ✅
+**Solution :** formulaire « Changer le mot de passe » sur `/profil` (`POST /profil/mot-de-passe`,
+avec jeton CSRF) : **mot de passe actuel**, **nouveau** (≥ 8 caractères, `PWD_MIN`) et
+**confirmation** (`ProfilController::changerMotDePasse()`).
+- L'ancien est vérifié en base avec `password_verify()` (`LoginModel::verifierMotDePasse()`).
+- Les mauvais essais comptent dans `tentative_connexion` : après 5, « Trop de tentatives » pendant
+  15 minutes, comme à la connexion (pas de devinette du mot de passe depuis une session volée).
+- Le nouveau doit être différent de l'ancien.
+- Après le changement : `session_regenerate_id(true)`, nouveau jeton CSRF, et **révocation des
+  autres jetons** (`revoked_at`, `LoginModel::revoquerAutresJetons()`) : les autres appareils sont
+  déconnectés, la session en cours reste ouverte.
 
-**Prévu :** formulaire avec ancien mot de passe (vérifié par `password_verify()`), nouveau
-(≥ 8 caractères) et confirmation ; puis `session_regenerate_id(true)` et révocation des autres
-jetons (`revoked_at`).
+**Vérifié :** ancien faux, trop court, confirmation différente → message précis ; changement
+réussi → session renouvelée, autre session d'Alice renvoyée vers `/login`, ancien mot de passe
+refusé, nouveau accepté ; sans jeton CSRF → 403 ; 6 essais faux → bloqué.
 
 ### Rôle modifiable depuis le profil ✅
 **Solution :** aucun formulaire ne permet de changer son rôle. Le rôle est imposé à
@@ -443,9 +451,10 @@ enregistrer **en base** (table liée à l'utilisateur), pas en session.
 ### E-mail modifié sans vérification ➖
 **Sans objet :** les comptes n'ont pas d'adresse e-mail (choix assumé : pas d'envoi de mails).
 
-### Paramètres éparpillés ❌
-**Prévu :** un seul écran `/profil` (nom, date d'inscription, nombre de produits, changement
-de mot de passe), accessible depuis le menu en cliquant sur son nom.
+### Paramètres éparpillés ✅
+**Solution :** un seul écran **`/profil`** : nom, rôle, date d'inscription (`cree_le`), nombre de
+produits (sans ceux de la corbeille, lien vers « Mes produits ») et changement de mot de passe.
+On y accède depuis le menu en cliquant sur **son nom** (à côté de « Déconnexion »).
 
 ---
 
@@ -498,4 +507,3 @@ Par ordre d'importance :
 1. **Tracy en mode automatique** : page de débogage complète en local (Retour utilisateur).
 2. **Pas de message** après la déconnexion (Retour utilisateur).
 3. **Contrainte `UNIQUE` sur `user.nom`** en base, en plus du contrôle `nomExiste()`.
-4. **À construire** : écran `/profil`.
