@@ -46,13 +46,6 @@ $router->group('/admin', function (Router $router) {
     $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
 }, [SecurityHeadersMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
 
-// API : lecture publique
-$router->group('/api', function (Router $router) {
-    $api = new ApiProductController();
-    $router->get('/produits', [$api, 'liste']);
-    $router->get('/produits/@id:[0-9]+', [$api, 'detail']);
-});
-
 // Toute adresse inconnue affiche une page 404 claire au lieu d'une erreur brute
 $app->map('notFound', function () use ($app) {
     if (str_starts_with($app->request()->url, '/api/')) {
