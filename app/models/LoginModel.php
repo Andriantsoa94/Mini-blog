@@ -116,6 +116,13 @@ class LoginModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function revoquerJeton($tokenHash) {
+        $stmt = $this->db->prepare(
+            'UPDATE auth_tokens SET revoked_at = :now WHERE token_hash = :hash AND revoked_at IS NULL'
+        );
+        $stmt->execute(['now' => time(), 'hash' => $tokenHash]);
+    }
+
     public function getUserById($id) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.idType, r.libelle AS role

@@ -133,6 +133,11 @@ class LoginController
 
     public function logout()
     {
+        $rawToken = $_COOKIE['auth_token'] ?? '';
+        if (is_string($rawToken) && $rawToken !== '') {
+            (new LoginModel(Flight::db()))->revoquerJeton(hash('sha256', $rawToken));
+        }
+
         $_SESSION = [];
         session_destroy();
         Flight::redirect('/login');
