@@ -3,12 +3,13 @@
 namespace app\controllers;
 
 use app\models\LoginModel;
+use app\utils\Flash;
+use app\utils\Role;
 use Flight;
 use Flight\Engine;
 
 class LoginController
 {
-    const ROLE_CLIENT = 2;
     const DUREE_SESSION = 60 * 30;
     const MAX_TENTATIVES = 5;
     const DUREE_BLOCAGE = 60 * 15;
@@ -26,7 +27,8 @@ class LoginController
             session_set_cookie_params([
                 'lifetime' => self::DUREE_SESSION,
                 'path'     => '/',
-                'httponly' => true,
+                'httponly' => true,   // cookie illisible en JavaScript
+                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // HTTPS uniquement si le site l'utilise
                 'samesite' => 'Lax',
             ]);
             session_start();
@@ -38,10 +40,11 @@ class LoginController
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            $error = isset($request->query->expire)
+            $error = Flash::prendre('erreur') ?? (isset($request->query->expire)
                 ? 'Votre session a expiré, veuillez vous reconnecter.'
-                : null;
-            Flight::render('login', ['error' => $error, 'nom' => '']);
+                : null);
+            $saisie = Flash::prendre('saisie') ?? [];
+            Flight::render('login', ['error' => $error, 'nom' => $saisie['nom'] ?? '']);
             return;
         }
 
@@ -49,7 +52,8 @@ class LoginController
         $pwd = $request->data->pwd ?? '';
 
         if ($nom === '' || $pwd === '') {
-            Flight::render('login', ['error' => 'Veuillez remplir tous les champs.', 'nom' => $nom]);
+            Flash::erreur('Veuillez remplir tous les champs.', ['nom' => $nom]);
+            Flight::redirect('/login');
             return;
         }
 
@@ -60,10 +64,8 @@ class LoginController
         if ($model->compterTentatives($nom, $ip, $depuis) >= self::MAX_TENTATIVES) {
             $reste   = $model->premiereTentative($nom, $ip, $depuis) + self::DUREE_BLOCAGE - time();
             $minutes = max(1, (int) ceil($reste / 60));
-            Flight::render('login', [
-                'error' => "Trop de tentatives. Réessayez dans {$minutes} minute(s).",
-                'nom'   => $nom,
-            ]);
+            Flash::erreur("Trop de tentatives. Réessayez dans {$minutes} minute(s).", ['nom' => $nom]);
+            Flight::redirect('/login');
             return;
         }
 
@@ -75,7 +77,8 @@ class LoginController
             $error = $restantes > 0
                 ? "Nom ou mot de passe incorrect. Il vous reste {$restantes} tentative(s)."
                 : 'Trop de tentatives. Réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minute(s).';
-            Flight::render('login', ['error' => $error, 'nom' => $nom]);
+            Flash::erreur($error, ['nom' => $nom]);
+            Flight::redirect('/login');
             return;
         }
 
@@ -84,7 +87,14 @@ class LoginController
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
         $_SESSION['expire_le']  = time() + self::DUREE_SESSION;
-        Flight::redirect('/');
+
+        // Retour à la page demandée avant la connexion (adresse interne uniquement)
+        $retour = $_SESSION['retour'] ?? '/';
+        unset($_SESSION['retour']);
+        if (!is_string($retour) || !str_starts_with($retour, '/') || str_starts_with($retour, '//')) {
+            $retour = '/';
+        }
+        Flight::redirect($retour);
     }
 
     public function register()
@@ -93,7 +103,8 @@ class LoginController
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            Flight::render('register', ['error' => null, 'nom' => '']);
+            $saisie = Flash::prendre('saisie') ?? [];
+            Flight::render('register', ['error' => Flash::prendre('erreur'), 'nom' => $saisie['nom'] ?? '']);
             return;
         }
 
@@ -102,7 +113,8 @@ class LoginController
 
         $error = null;
         if ($error !== null) {
-            Flight::render('register', ['error' => $error, 'nom' => $nom]);
+            Flash::erreur($error, ['nom' => $nom]);
+            Flight::redirect('/register');
             return;
         }
 
