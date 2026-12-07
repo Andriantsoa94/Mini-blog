@@ -44,8 +44,13 @@ $router->group('', function (Router $router) {
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
-    $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
-}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
+    $admin = new AdminController();
+    $router->get('/utilisateurs', [$admin, 'utilisateurs']);
+    $router->get('/corbeille', [$admin, 'corbeille']);
+    $router->post('/corbeille/@id:[0-9]+/restaurer', [$admin, 'restaurer']);
+    $router->get('/corbeille/@id:[0-9]+/supprimer', [$admin, 'confirmerSuppressionDefinitive']);
+    $router->post('/corbeille/@id:[0-9]+/supprimer', [$admin, 'supprimerDefinitivement']);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('/api', function (Router $router) use ($app) {
     $router->get('/profil', function () use ($app) {

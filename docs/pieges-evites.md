@@ -39,7 +39,7 @@
 | Suppression | Données liées orphelines | ✅ |
 | Suppression | Cascade mal maîtrisée | ✅ |
 | Suppression | Suppression sans contrôle de droit | ✅ |
-| Suppression | Restauration impossible | ❌ |
+| Suppression | Restauration impossible | ✅ |
 | Tableau de bord | Trop d'indicateurs | ❌ |
 | Tableau de bord | Chiffres sans date ni source | ❌ |
 | Tableau de bord | Calculs lourds à chaque ouverture | ❌ |
@@ -322,32 +322,55 @@ connexion et l'inscription. Le vendeur n'est pas un champ : il est fixé par le 
   ne supprime rien.
 
 **Vérifié :** clic sur « Supprimer » → la fenêtre s'ouvre sans changer de page ; « Annuler » →
-rien n'est supprimé ; « Supprimer » → produit supprimé et message « Produit supprimé. ».
+rien n'est supprimé ; « Supprimer » → produit mis à la corbeille avec un message. Le texte de la
+fenêtre s'adapte : « Un administrateur peut le restaurer. » pour une suppression normale,
+« Action définitive. » dans la corbeille.
 
 ### Données liées orphelines ✅
 **Solution :**
 - `PRAGMA foreign_keys = ON` à chaque connexion (callback de `$app->register('db', …)` dans
   `app/config/services.php`) : un produit ne peut pas pointer vers un utilisateur inexistant.
 - Aucun utilisateur n'est jamais supprimé : ses produits ne deviennent pas orphelins.
-- Supprimer un produit supprime aussi son **image envoyée** (`ImageUpload::supprimer()`) : pas
-  de fichiers orphelins dans `public/uploads/`. Les images fournies (`public/images/`) ne sont
+- La suppression **définitive** d'un produit (corbeille) efface aussi son **image envoyée**
+  (`ImageUpload::supprimer()`) : pas de fichiers orphelins dans `public/uploads/`. Les images fournies (`public/images/`) ne sont
   jamais effacées.
 
 ### Cascade mal maîtrisée ✅
 **Solution :** aucun `ON DELETE CASCADE` dans `database/base.sql`. Ce qui doit disparaître avec
-un produit (son image) est supprimé **explicitement** dans le code, rien n'est effacé en chaîne
-sans qu'on l'ait décidé.
+un produit (son image) est supprimé **explicitement** dans le code, et seulement lors de la
+suppression **définitive** depuis la corbeille : rien n'est effacé en chaîne sans qu'on l'ait
+décidé.
 
 ### Suppression sans contrôle de droit ✅
 **Solution :** `ProductController::supprimer()` appelle d'abord `produitAutorise()` : 404 si le
 produit n'existe pas, 403 s'il appartient à un autre (sauf admin). La route est dans le groupe
 protégé par `RequireValidTokenMiddleware` et `AuthMiddleware`.
 
-### Restauration impossible ❌
-**État :** suppression physique (`DELETE FROM Ev_products`).
+### Restauration impossible ✅
+**Problème :** une suppression par erreur ne se rattrape pas.
 
-**Solution prévue :** suppression **logique** : colonne `supprime_le` ; les listes ne montrent
-que `supprime_le IS NULL` ; page `/admin/corbeille` pour restaurer ou supprimer définitivement.
+**Solution :** suppression **logique** + **corbeille**.
+- Colonne `supprime_le` sur `Ev_products` (`database/base.sql`). Une base plus ancienne reçoit la
+  colonne automatiquement au premier chargement (`ProductModel::__construct()`).
+- « Supprimer » (membre ou admin) remplit `supprime_le` au lieu d'effacer la ligne
+  (`ProductModel::delete()`), message « Produit mis à la corbeille. ». L'image est **gardée**
+  pour pouvoir restaurer.
+- Toutes les lectures ignorent les produits supprimés (`supprime_le IS NULL`) : liste, recherche,
+  total, fiche (404), modification, « Mes produits », « Du même vendeur », et le nombre de
+  produits par utilisateur dans `/admin/utilisateurs`.
+- Page **`/admin/corbeille`** (administrateur, lien « Corbeille » dans le menu) :
+  date de suppression, vendeur, boutons **Restaurer** et **Supprimer**.
+  - Restaurer : `supprime_le` remis à `NULL`, le produit réapparaît partout.
+  - Supprimer : confirmation « Supprimer définitivement ? — Action définitive. » (fenêtre, ou
+    page `GET /admin/corbeille/{id}/supprimer` sans JavaScript), puis `DELETE` réel et
+    suppression de l'image envoyée (`ImageUpload::supprimer()`).
+- Ces actions ne s'appliquent qu'à un produit **déjà dans la corbeille** (`getSupprime()`, sinon
+  404) : impossible d'effacer définitivement un produit actif en tapant l'adresse.
+- Routes dans le groupe `/admin` (`AdminMiddleware`) avec `CsrfMiddleware`.
+
+**Vérifié :** suppression → disparaît de l'accueil (14 → 13 produits), fiche 404, image gardée ;
+membre sur `/admin/corbeille` → 403 ; Restaurer → de retour partout ; suppression définitive →
+ligne et fichier image effacés ; URL définitive sur un produit actif → 404.
 
 ---
 
@@ -373,7 +396,7 @@ Pas de camembert.
 
 ### Totaux différents de ceux des listes ❌
 **Prévu :** réutiliser les mêmes requêtes que les listes (`ProductModel`, même filtre
-`supprime_le IS NULL` une fois la corbeille en place), pour que « 13 produits » soit le même
+`supprime_le IS NULL`), pour que « 13 produits » soit le même
 chiffre partout.
 
 ---
@@ -456,8 +479,7 @@ redirige sans rien dire.
 
 Par ordre d'importance :
 
-1. **Suppression définitive** : pas de corbeille (Suppression).
-2. **Tracy en mode automatique** : page de débogage complète en local (Retour utilisateur).
-3. **Pas de message** après la déconnexion (Retour utilisateur).
-4. **Contrainte `UNIQUE` sur `user.nom`** en base, en plus du contrôle `nomExiste()`.
-5. **À construire** : tableau de bord `/admin` et écran `/profil`.
+1. **Tracy en mode automatique** : page de débogage complète en local (Retour utilisateur).
+2. **Pas de message** après la déconnexion (Retour utilisateur).
+3. **Contrainte `UNIQUE` sur `user.nom`** en base, en plus du contrôle `nomExiste()`.
+4. **À construire** : tableau de bord `/admin` et écran `/profil`.

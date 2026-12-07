@@ -12,6 +12,7 @@ if ($utilisateur === null) {
     $menu[] = ['/produits/nouveau', 'Ajouter'];
     if (Role::estAdmin($utilisateur)) {
         $menu[] = ['/admin/utilisateurs', 'Utilisateurs'];
+        $menu[] = ['/admin/corbeille', 'Corbeille'];
     }
 }
 
