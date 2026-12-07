@@ -7,11 +7,6 @@ use app\controllers\LoginController;
 use app\models\LoginModel;
 use flight\Engine;
 
-/**
- * Protection des routes d'API : même vérification que AuthMiddleware
- * (connexion, expiration, rôle relu en base), mais répond en JSON 401
- * au lieu de rediriger vers la page de connexion.
- */
 class ApiAuthMiddleware
 {
 	protected Engine $app;
@@ -25,8 +20,7 @@ class ApiAuthMiddleware
 	{
 		LoginController::demarrerSession();
 
-		$connecte = isset($_SESSION['user']) && time() <= ($_SESSION['expire_le'] ?? 0);
-		$user = $connecte
+		$user = isset($_SESSION['user'])
 			? (new LoginModel($this->app->db()))->getUserById((int) $_SESSION['user']['id'])
 			: false;
 
@@ -35,6 +29,5 @@ class ApiAuthMiddleware
 		}
 
 		$_SESSION['user'] = $user;
-		$_SESSION['expire_le'] = time() + LoginController::DUREE_SESSION;
 	}
 }

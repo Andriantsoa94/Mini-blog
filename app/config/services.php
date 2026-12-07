@@ -64,7 +64,11 @@ $ds = DIRECTORY_SEPARATOR;
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+Debugger::enable(getenv('APP_ENV') === 'dev' ? Debugger::Development : Debugger::Production);
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . '500.php';
+if (!is_dir(__DIR__ . $ds . '..' . $ds . 'log')) {
+	mkdir(__DIR__ . $ds . '..' . $ds . 'log', 0775, true);
+}
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
@@ -91,7 +95,12 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
 $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-$app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+$app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ], function (PDO $db) {
+	$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+	$db->exec('PRAGMA journal_mode = WAL;');
+	$db->exec('PRAGMA busy_timeout = 5000;');
+	$db->exec('PRAGMA foreign_keys = ON;');
+});
 
 /**********************************************
  *         Third-Party Integrations           *

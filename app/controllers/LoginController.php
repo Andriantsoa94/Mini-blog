@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\LoginModel;
+use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\Role;
 use Flight;
@@ -10,9 +11,11 @@ use Flight\Engine;
 
 class LoginController
 {
-    const DUREE_SESSION = 60 * 30;
     const MAX_TENTATIVES = 5;
     const DUREE_BLOCAGE = 60 * 15;
+    const DUREE_JETON = 60 * 30;
+    const ROLE_CLIENT = Role::CLIENT;
+    const NOM_MAX = 50;
     const PWD_MIN = 8;
 
     public function __construct()
@@ -23,12 +26,10 @@ class LoginController
     public static function demarrerSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            ini_set('session.gc_maxlifetime', (string) self::DUREE_SESSION);
             session_set_cookie_params([
-                'lifetime' => self::DUREE_SESSION,
                 'path'     => '/',
-                'httponly' => true,   // cookie illisible en JavaScript
-                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // HTTPS uniquement si le site l'utilise
+                'httponly' => true,
+                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
                 'samesite' => 'Lax',
             ]);
             session_start();
@@ -40,9 +41,7 @@ class LoginController
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            $error = Flash::prendre('erreur') ?? (isset($request->query->expire)
-                ? 'Votre session a expiré, veuillez vous reconnecter.'
-                : null);
+            $error  = Flash::prendre('erreur');
             $saisie = Flash::prendre('saisie') ?? [];
             Flight::render('login', ['error' => $error, 'nom' => $saisie['nom'] ?? '']);
             return;
@@ -86,9 +85,23 @@ class LoginController
 
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
-        $_SESSION['expire_le']  = time() + self::DUREE_SESSION;
+        Csrf::renouveler();
 
-        // Retour à la page demandée avant la connexion (adresse interne uniquement)
+        $rawToken  = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $rawToken);
+        $now       = time();
+        $expiresAt = $now + self::DUREE_JETON;
+
+        $model->creerJeton((int) $user['id'], $tokenHash, $expiresAt, $now);
+
+        setcookie('auth_token', $rawToken, [
+            'expires'  => $expiresAt,
+            'path'     => '/',
+            'httponly' => true,
+            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'samesite' => 'Lax',
+        ]);
+
         $retour = $_SESSION['retour'] ?? '/';
         unset($_SESSION['retour']);
         if (!is_string($retour) || !str_starts_with($retour, '/') || str_starts_with($retour, '//')) {
@@ -99,6 +112,7 @@ class LoginController
 
     public function register()
     {
+        $model = new LoginModel(Flight::db());
         $request = Flight::request();
 
         if ($request->method === 'GET') {
@@ -110,12 +124,13 @@ class LoginController
         $nom      = trim($request->data->nom ?? '');
         $pwd      = $request->data->pwd ?? '';
 
-        // Validation côté serveur (l'attribut minlength du formulaire se contourne facilement)
         $error = null;
-        if ($nom === '' || mb_strlen($nom) > 50) {
-            $error = 'Le nom est obligatoire (50 caractères maximum).';
-        } elseif (mb_strlen($pwd) < self::PWD_MIN) {
-            $error = 'Le mot de passe doit contenir au moins ' . self::PWD_MIN . ' caractères.';
+        if ($nom === '' || mb_strlen($nom) > self::NOM_MAX) {
+            $error = 'Nom obligatoire (' . self::NOM_MAX . ' caractères max).';
+        } elseif (!is_string($pwd) || mb_strlen($pwd) < self::PWD_MIN) {
+            $error = 'Mot de passe : ' . self::PWD_MIN . ' caractères minimum.';
+        } elseif ($model->nomExiste($nom)) {
+            $error = "Ce nom n'est pas disponible.";
         }
         if ($error !== null) {
             Flash::erreur($error, ['nom' => $nom]);
@@ -123,34 +138,32 @@ class LoginController
             return;
         }
 
-        $model = new LoginModel(Flight::db());
-
-        if ($model->nomExiste($nom)) {
-            Flash::erreur('Ce nom n\'est pas disponible, choisissez-en un autre.', ['nom' => $nom]);
-            Flight::redirect('/register');
-            return;
-        }
-
         try {
-            // Le rôle est fixé par le serveur : un champ "idType" ou "role"
-            // ajouté au formulaire par le client est ignoré.
-            $model->createUser($nom, $pwd, Role::CLIENT);
-            Flash::succes('Compte créé, vous pouvez vous connecter.');
-        } catch (\Throwable $e) {
-            // Détail technique dans les logs, message neutre pour l'utilisateur
+            $model->createUser($nom, $pwd, self::ROLE_CLIENT);
+        } catch (\PDOException $e) {
             error_log('Inscription impossible : ' . $e->getMessage());
-            Flash::erreur('L\'inscription a échoué, veuillez réessayer.', ['nom' => $nom]);
+            Flash::erreur('Inscription impossible, réessayez.', ['nom' => $nom]);
             Flight::redirect('/register');
             return;
         }
 
+        Flash::succes('Compte créé, connectez-vous.');
         Flight::redirect('/login');
     }
 
     public function logout()
     {
+        $rawToken = $_COOKIE['auth_token'] ?? '';
+        if (is_string($rawToken) && $rawToken !== '') {
+            (new LoginModel(Flight::db()))->revoquerJeton(hash('sha256', $rawToken));
+        }
+
         $_SESSION = [];
         session_destroy();
+
+        session_start();
+        session_regenerate_id(true);
+        Flash::succes('Vous êtes déconnecté.');
         Flight::redirect('/login');
     }
 }

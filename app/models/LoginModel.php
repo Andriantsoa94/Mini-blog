@@ -7,9 +7,10 @@ use PDO;
 
 class LoginModel
 {
+    private static bool $schemaVerifie = false;
+
     private $db;
 
-    /** Hash d'un mot de passe aléatoire, utilisé quand le nom n'existe pas. */
     private const HASH_FACTICE = '$2y$10$Uwmm6A7hSatxS/.u1VOI8eFdYyjcVSG4AZZ0jds100H788Sh66aYi';
 
     public function __construct($db) {
@@ -23,6 +24,40 @@ class LoginModel
                 date_tentative INTEGER NOT NULL
             )"
         );
+
+        if (!self::$schemaVerifie) {
+            $colonnes = $this->db->query("PRAGMA table_info(user)")->fetchAll(PDO::FETCH_COLUMN, 1);
+            if (!in_array('cree_le', $colonnes, true)) {
+                $this->db->exec("ALTER TABLE user ADD COLUMN cree_le INTEGER NULL");
+            }
+            $this->db->exec("CREATE INDEX IF NOT EXISTS idx_user_cree_le ON user (cree_le)");
+            self::$schemaVerifie = true;
+        }
+    }
+
+    public function compterUtilisateurs(): int {
+        return (int) $this->db->query("SELECT COUNT(*) FROM user")->fetchColumn();
+    }
+
+    public function compterNouveauxDepuis(int $depuis): int {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM user WHERE cree_le >= :depuis");
+        $stmt->execute([':depuis' => $depuis]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function compterComptesBloques(int $depuis, int $maxTentatives): int {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM (
+                SELECT nom, ip FROM tentative_connexion
+                WHERE date_tentative > :depuis
+                GROUP BY nom, ip
+                HAVING COUNT(*) >= :max
+            )"
+        );
+        $stmt->bindValue(':depuis', $depuis, PDO::PARAM_INT);
+        $stmt->bindValue(':max', $maxTentatives, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
     }
 
     public function compterTentatives($nom, $ip, $depuis) {
@@ -68,6 +103,19 @@ class LoginModel
         $stmt->execute();
     }
 
+    public function creerJeton($userId, $tokenHash, $expiresAt, $now) {
+        $stmt = $this->db->prepare(
+            'INSERT INTO auth_tokens (user_id, token_hash, expires_at, created_at)
+             VALUES (:user_id, :token_hash, :expires_at, :created_at)'
+        );
+        $stmt->execute([
+            'user_id'    => $userId,
+            'token_hash' => $tokenHash,
+            'expires_at' => $expiresAt,
+            'created_at' => $now,
+        ]);
+    }
+
     public function nomExiste($nom) {
         $stmt = $this->db->prepare("SELECT 1 FROM user WHERE nom = :nom LIMIT 1");
         $stmt->bindValue(':nom', trim($nom));
@@ -79,8 +127,9 @@ class LoginModel
         $hash = password_hash($pwd, PASSWORD_DEFAULT);
 
         $stmt = $this->db->prepare(
-            "INSERT INTO user (idType, nom, pwd) VALUES (:idType, :nom, :pwd)"
+            "INSERT INTO user (idType, nom, pwd, cree_le) VALUES (:idType, :nom, :pwd, :cree_le)"
         );
+        $stmt->bindValue(':cree_le', time(), PDO::PARAM_INT);
         $stmt->bindValue(':idType', (int) $idType, PDO::PARAM_INT);
         $stmt->bindValue(':nom', trim($nom));
         $stmt->bindValue(':pwd', $hash);
@@ -89,7 +138,6 @@ class LoginModel
         return (int) $this->db->lastInsertId();
     }
 
-    /** Le mot de passe n'est jamais stocké en clair : uniquement son hash. */
     public function updatePassword($id, $pwd) {
         $stmt = $this->db->prepare("UPDATE user SET pwd = :pwd WHERE id = :id");
         $stmt->bindValue(':pwd', password_hash($pwd, PASSWORD_DEFAULT));
@@ -97,7 +145,54 @@ class LoginModel
         $stmt->execute();
     }
 
-    /** Utilisateur (sans mot de passe) avec son rôle lu en base. */
+    public function trouverJeton($tokenHash) {
+        $stmt = $this->db->prepare(
+            'SELECT user_id, expires_at, revoked_at FROM auth_tokens WHERE token_hash = :hash LIMIT 1'
+        );
+        $stmt->execute(['hash' => $tokenHash]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function revoquerJeton($tokenHash) {
+        $stmt = $this->db->prepare(
+            'UPDATE auth_tokens SET revoked_at = :now WHERE token_hash = :hash AND revoked_at IS NULL'
+        );
+        $stmt->execute(['now' => time(), 'hash' => $tokenHash]);
+    }
+
+    public function getProfil($id) {
+        $stmt = $this->db->prepare(
+            "SELECT u.id, u.nom, u.cree_le, r.libelle AS role,
+                    (SELECT COUNT(*) FROM Ev_products p WHERE p.idUser = u.id AND p.supprime_le IS NULL) AS nb_produits
+             FROM user u
+             JOIN role r ON r.id = u.idType
+             WHERE u.id = :id
+             LIMIT 1"
+        );
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function verifierMotDePasse($id, $pwd): bool {
+        $stmt = $this->db->prepare("SELECT pwd FROM user WHERE id = :id LIMIT 1");
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $hash = $stmt->fetchColumn();
+        return password_verify((string) $pwd, $hash !== false ? $hash : self::HASH_FACTICE) && $hash !== false;
+    }
+
+    public function revoquerAutresJetons($userId, $tokenHashGarde) {
+        $stmt = $this->db->prepare(
+            "UPDATE auth_tokens SET revoked_at = :now
+             WHERE user_id = :user_id AND token_hash <> :garde AND revoked_at IS NULL"
+        );
+        $stmt->bindValue(':now', time(), PDO::PARAM_INT);
+        $stmt->bindValue(':user_id', (int) $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':garde', (string) $tokenHashGarde);
+        $stmt->execute();
+    }
+
     public function getUserById($id) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.idType, r.libelle AS role
@@ -111,13 +206,12 @@ class LoginModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /** Tous les utilisateurs (sans les mots de passe) avec leur nombre de produits, en une requête. */
     public function getAll() {
         $stmt = $this->db->query(
             "SELECT u.id, u.nom, r.libelle AS role, COUNT(p.id) AS nb_produits
              FROM user u
              JOIN role r ON r.id = u.idType
-             LEFT JOIN Ev_products p ON p.idUser = u.id
+             LEFT JOIN Ev_products p ON p.idUser = u.id AND p.supprime_le IS NULL
              GROUP BY u.id, u.nom, r.libelle
              ORDER BY u.nom"
         );
@@ -136,8 +230,6 @@ class LoginModel
         $stmt->execute();
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // On vérifie TOUJOURS un hash, même si le nom n'existe pas :
-        // sinon le temps de réponse révèle quels noms sont inscrits.
         $hash = $user ? $user['pwd'] : self::HASH_FACTICE;
         $ok   = password_verify($pwd, $hash);
 
@@ -145,7 +237,6 @@ class LoginModel
             return false;
         }
 
-        // Si l'algorithme de hachage par défaut a évolué, on met le hash à jour
         if (password_needs_rehash($user['pwd'], PASSWORD_DEFAULT)) {
             $this->updatePassword((int) $user['id'], $pwd);
         }

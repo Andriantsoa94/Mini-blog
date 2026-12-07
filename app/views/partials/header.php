@@ -1,21 +1,18 @@
 <?php
-/** @var string $titre */
 use app\utils\Role;
 
 $utilisateur = $_SESSION['user'] ?? null;
 
-// Menu construit selon le rôle : chacun ne voit que ce qu'il peut utiliser
 $menu = [['/', 'Accueil']];
 if ($utilisateur === null) {
     $menu[] = ['/login', 'Connexion'];
     $menu[] = ['/register', 'Inscription'];
 } else {
-    $menu[] = ['/mes-produits', 'Mes produits'];
-    $menu[] = ['/produits/nouveau', 'Ajouter un produit'];
+    $menu[] = ['/mes-produits', Role::estAdmin($utilisateur) ? 'Gestion' : 'Mes produits'];
+    $menu[] = ['/produits/nouveau', 'Ajouter'];
     if (Role::estAdmin($utilisateur)) {
-        $menu[] = ['/admin/utilisateurs', 'Utilisateurs'];
+        $menu[] = ['/admin', 'Tableau de bord'];
     }
-    $menu[] = ['/logout', 'Déconnexion (' . $utilisateur['nom'] . ')'];
 }
 
 $cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
@@ -26,6 +23,7 @@ $cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titre ?? 'E-Varotra') ?> - E-Varotra</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/styles.css">
 <?php if (!empty($partage)): ?>
     <link rel="canonical" href="<?= htmlspecialchars($partage['url']) ?>">
@@ -36,34 +34,49 @@ $cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     <meta property="og:image" content="<?= htmlspecialchars($partage['image']) ?>">
 <?php endif; ?>
 </head>
-<body>
-    <header>
+<body class="bg-body-tertiary d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-md bg-white border-bottom">
         <div class="container">
-            <nav>
-                <a href="/" class="logo">E-Varotra</a>
-                <ul class="menu">
+            <a class="navbar-brand fw-semibold" href="/">E-Varotra</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav ms-auto">
                     <?php foreach ($menu as [$lien, $libelle]): ?>
-                        <li>
-                            <a href="<?= $lien ?>"<?= $lien === $cheminCourant ? ' class="actif" aria-current="page"' : '' ?>><?= htmlspecialchars($libelle) ?></a>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $lien === $cheminCourant ? ' active fw-semibold' : '' ?>" href="<?= $lien ?>"<?= $lien === $cheminCourant ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($libelle) ?></a>
                         </li>
                     <?php endforeach; ?>
+                    <?php if ($utilisateur !== null): ?>
+                        <li class="nav-item">
+                            <a class="nav-link<?= $cheminCourant === '/profil' ? ' active fw-semibold' : '' ?>" href="/profil"<?= $cheminCourant === '/profil' ? ' aria-current="page"' : '' ?> title="Mon profil"><?= htmlspecialchars($utilisateur['nom']) ?></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/logout">Déconnexion</a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
-            </nav>
+            </div>
         </div>
-    </header>
-    <main class="container">
-<?php if ($succes = \app\utils\Flash::prendre('succes')): ?>
-        <p class="alert-succes"><?= htmlspecialchars($succes) ?></p>
-<?php endif; ?>
+    </nav>
+    <main class="container py-4 flex-grow-1">
 <?php if (!empty($ariane)): ?>
-        <nav class="ariane" aria-label="Fil d'Ariane">
-            <?php foreach ($ariane as $i => [$lien, $libelle]): ?>
-                <?php if ($i > 0): ?> › <?php endif; ?>
-                <?php if ($lien !== null): ?>
-                    <a href="<?= htmlspecialchars($lien) ?>"><?= htmlspecialchars($libelle) ?></a>
-                <?php else: ?>
-                    <span aria-current="page"><?= htmlspecialchars($libelle) ?></span>
-                <?php endif; ?>
-            <?php endforeach; ?>
+        <nav aria-label="Fil d'Ariane">
+            <ol class="breadcrumb small">
+                <?php foreach ($ariane as [$lien, $libelle]): ?>
+                    <?php if ($lien !== null): ?>
+                        <li class="breadcrumb-item"><a class="link-secondary" href="<?= htmlspecialchars($lien) ?>"><?= htmlspecialchars($libelle) ?></a></li>
+                    <?php else: ?>
+                        <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($libelle) ?></li>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </ol>
         </nav>
+<?php endif; ?>
+<?php if ($succes = \app\utils\Flash::prendre('succes')): ?>
+        <div class="alert alert-secondary alert-dismissible fade show" role="status">
+            <?= htmlspecialchars($succes) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
 <?php endif; ?>

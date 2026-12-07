@@ -1,6 +1,3 @@
-// Recherche automatique AVEC délai : on attend que l'utilisateur ait fini de
-// taper (400 ms sans frappe) et au moins 2 caractères, au lieu d'envoyer une
-// requête au serveur à chaque touche.
 (function () {
     var champ = document.getElementById('q');
     var formulaire = document.getElementById('filtres');
@@ -27,7 +24,6 @@
         }, DELAI_MS);
     });
 
-    // Après rechargement, le curseur revient à la fin du texte saisi
     if (champ.value) {
         champ.focus();
         champ.setSelectionRange(champ.value.length, champ.value.length);

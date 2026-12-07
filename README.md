@@ -9,6 +9,9 @@ php database/init.php                                   # crée app/database.sql
 composer start                                          # http://localhost:8000
 ```
 
+Pour voir le détail des erreurs (Tracy) pendant le développement : `composer dev` au lieu de
+`composer start`.
+
 Les secrets (mots de passe de base, clés…) ne sont **jamais** écrits dans le code :
 ils vont dans `app/config/config.php` (ignoré par git) ou dans des variables
 d'environnement (`DB_FILE`, `DB_PASSWORD`). La base SQLite n'est pas non plus versionnée.
