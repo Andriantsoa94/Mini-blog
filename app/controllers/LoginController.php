@@ -10,7 +10,6 @@ use Flight\Engine;
 
 class LoginController
 {
-    const DUREE_SESSION = 60 * 30;
     const MAX_TENTATIVES = 5;
     const DUREE_BLOCAGE = 60 * 15;
     const PWD_MIN = 8;
@@ -23,9 +22,7 @@ class LoginController
     public static function demarrerSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            ini_set('session.gc_maxlifetime', (string) self::DUREE_SESSION);
             session_set_cookie_params([
-                'lifetime' => self::DUREE_SESSION,
                 'path'     => '/',
                 'httponly' => true,
                 'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -40,9 +37,7 @@ class LoginController
         $request = Flight::request();
 
         if ($request->method === 'GET') {
-            $error = Flash::prendre('erreur') ?? (isset($request->query->expire)
-                ? 'Votre session a expiré, veuillez vous reconnecter.'
-                : null);
+            $error  = Flash::prendre('erreur');
             $saisie = Flash::prendre('saisie') ?? [];
             Flight::render('login', ['error' => $error, 'nom' => $saisie['nom'] ?? '']);
             return;
@@ -86,7 +81,6 @@ class LoginController
 
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
-        $_SESSION['expire_le']  = time() + self::DUREE_SESSION;
 
         $retour = $_SESSION['retour'] ?? '/';
         unset($_SESSION['retour']);

@@ -20,8 +20,7 @@ class ApiAuthMiddleware
 	{
 		LoginController::demarrerSession();
 
-		$connecte = isset($_SESSION['user']) && time() <= ($_SESSION['expire_le'] ?? 0);
-		$user = $connecte
+		$user = isset($_SESSION['user'])
 			? (new LoginModel($this->app->db()))->getUserById((int) $_SESSION['user']['id'])
 			: false;
 
@@ -30,6 +29,5 @@ class ApiAuthMiddleware
 		}
 
 		$_SESSION['user'] = $user;
-		$_SESSION['expire_le'] = time() + LoginController::DUREE_SESSION;
 	}
 }
