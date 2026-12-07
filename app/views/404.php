@@ -1,9 +1,10 @@
 <?php $titre = 'Page introuvable'; include __DIR__ . '/partials/header.php'; ?>
 
-<section class="page-erreur">
-    <h1>Page introuvable</h1>
-    <p><?= htmlspecialchars($message ?? "L'adresse demandée n'existe pas ou a été déplacée.") ?></p>
-    <p><a href="/">Retourner à l'accueil</a></p>
-</section>
+<div class="text-center py-5">
+    <p class="display-6 text-body-secondary mb-2">404</p>
+    <h1 class="h4">Page introuvable</h1>
+    <p class="text-body-secondary"><?= htmlspecialchars($message ?? "Cette adresse n'existe pas.") ?></p>
+    <a class="btn btn-dark" href="/">Accueil</a>
+</div>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

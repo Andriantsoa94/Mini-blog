@@ -13,6 +13,7 @@ class LoginController
     const MAX_TENTATIVES = 5;
     const DUREE_BLOCAGE = 60 * 15;
     const DUREE_JETON = 60 * 30;
+    const ROLE_CLIENT = Role::CLIENT;
 
     public function __construct()
     {
