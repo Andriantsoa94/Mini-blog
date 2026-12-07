@@ -8,7 +8,7 @@ $router = $app->router();
 require __DIR__ . '/../app/config/routes.php';
 
 $publiques = ['/login', '/register'];
-$auth      = ['app\middlewares\AuthMiddleware', 'app\middlewares\ApiAuthMiddleware'];
+$auth      = ['app\middlewares\AuthMiddleware', 'app\middlewares\ApiAuthMiddleware', 'app\middlewares\RequireValidTokenMiddleware'];
 
 $erreurs = 0;
 foreach ($router->getRoutes() as $route) {

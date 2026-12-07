@@ -67,6 +67,19 @@ class LoginModel
         $stmt->execute();
     }
 
+    public function creerJeton($userId, $tokenHash, $expiresAt, $now) {
+        $stmt = $this->db->prepare(
+            'INSERT INTO auth_tokens (user_id, token_hash, expires_at, created_at)
+             VALUES (:user_id, :token_hash, :expires_at, :created_at)'
+        );
+        $stmt->execute([
+            'user_id'    => $userId,
+            'token_hash' => $tokenHash,
+            'expires_at' => $expiresAt,
+            'created_at' => $now,
+        ]);
+    }
+
     public function nomExiste($nom) {
         $stmt = $this->db->prepare("SELECT 1 FROM user WHERE nom = :nom LIMIT 1");
         $stmt->bindValue(':nom', trim($nom));
@@ -93,6 +106,21 @@ class LoginModel
         $stmt->bindValue(':pwd', password_hash($pwd, PASSWORD_DEFAULT));
         $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
         $stmt->execute();
+    }
+
+    public function trouverJeton($tokenHash) {
+        $stmt = $this->db->prepare(
+            'SELECT user_id, expires_at, revoked_at FROM auth_tokens WHERE token_hash = :hash LIMIT 1'
+        );
+        $stmt->execute(['hash' => $tokenHash]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function revoquerJeton($tokenHash) {
+        $stmt = $this->db->prepare(
+            'UPDATE auth_tokens SET revoked_at = :now WHERE token_hash = :hash AND revoked_at IS NULL'
+        );
+        $stmt->execute(['now' => time(), 'hash' => $tokenHash]);
     }
 
     public function getUserById($id) {

@@ -28,13 +28,6 @@ class AuthMiddleware
 			exit;
 		}
 
-		if (time() > ($_SESSION['expire_le'] ?? 0)) {
-			$_SESSION = [];
-			session_destroy();
-			$this->app->redirect('/login?expire=1');
-			exit;
-		}
-
 		$user = (new LoginModel($this->app->db()))->getUserById((int) $_SESSION['user']['id']);
 		if ($user === false) {
 			$_SESSION = [];
@@ -43,7 +36,5 @@ class AuthMiddleware
 			exit;
 		}
 		$_SESSION['user'] = $user;
-
-		$_SESSION['expire_le'] = time() + LoginController::DUREE_SESSION;
 	}
 }

@@ -2,6 +2,8 @@
 
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\AuthMiddleware;
+use app\middlewares\RequireValidTokenMiddleware;
+use app\models\LoginModel;
 use app\middlewares\AdminMiddleware;
 use app\middlewares\ApiAuthMiddleware;
 use app\controllers\ApiProductController;
@@ -37,11 +39,19 @@ $router->group('', function (Router $router) {
     $router->get('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
-}, [SecurityHeadersMiddleware::class, AuthMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
     $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
-}, [SecurityHeadersMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
+
+$router->group('/api', function (Router $router) use ($app) {
+    $router->get('/profil', function () use ($app) {
+        $userId = $app->get('auth_user_id');
+        $user   = (new LoginModel($app->db()))->getUserById($userId);
+        $app->json(['user_id' => $userId, 'nom' => $user['nom'] ?? null, 'role' => $user['role'] ?? null]);
+    });
+}, [RequireValidTokenMiddleware::class]);
 
 $app->map('notFound', function () use ($app) {
     if (str_starts_with($app->request()->url, '/api/')) {
