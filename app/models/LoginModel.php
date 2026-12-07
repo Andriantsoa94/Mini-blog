@@ -108,6 +108,14 @@ class LoginModel
         $stmt->execute();
     }
 
+    public function trouverJeton($tokenHash) {
+        $stmt = $this->db->prepare(
+            'SELECT user_id, expires_at, revoked_at FROM auth_tokens WHERE token_hash = :hash LIMIT 1'
+        );
+        $stmt->execute(['hash' => $tokenHash]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
     public function getUserById($id) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.idType, r.libelle AS role
