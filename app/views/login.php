@@ -9,6 +9,7 @@
                     <div class="alert alert-danger py-2"><?= htmlspecialchars($error) ?></div>
                 <?php endif; ?>
                 <form method="post" action="/login">
+                    <?= \app\utils\Csrf::champ() ?>
                     <div class="mb-3">
                         <label for="nom" class="form-label">Nom</label>
                         <input type="text" class="form-control" id="nom" name="nom" value="<?= htmlspecialchars($nom ?? '') ?>" required autofocus>

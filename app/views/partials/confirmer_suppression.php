@@ -1,6 +1,7 @@
 <div class="modal fade" id="confirmer-suppression" tabindex="-1" aria-labelledby="confirmer-suppression-titre" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <form class="modal-content" method="post" action="">
+            <?= \app\utils\Csrf::champ() ?>
             <div class="modal-header">
                 <h2 class="modal-title h5" id="confirmer-suppression-titre">Supprimer ce produit ?</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>

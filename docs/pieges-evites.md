@@ -1,0 +1,463 @@
+# Pièges évités — E-Varotra
+
+> Comment l'application évite les pièges des besoins **Autorisation**, **Navigation**, **Liste**,
+> **Détail**, **Formulaire**, **Suppression**, **Tableau de bord**, **Profil et paramètres** et
+> **Retour utilisateur** (référence : *Les besoins fondamentaux d'une application*, R. Rabenanahary).
+> Pour chaque piège : le problème, la solution (retenue ou prévue) et l'endroit du code.
+
+**Légende :** ✅ évité · ⚠️ en partie · ❌ pas encore fait (solution prévue indiquée) ·
+➖ sans objet dans ce projet
+
+| Besoin | Piège | État |
+|---|---|---|
+| Autorisation | Contrôle uniquement côté interface | ✅ |
+| Autorisation | Rôle envoyé par le client | ✅ |
+| Autorisation | Route d'API oubliée | ✅ |
+| Autorisation | Accès aux données d'autrui par l'id | ✅ |
+| Autorisation | Trop de rôles à maintenir | ✅ |
+| Navigation | Même menu pour tous les rôles | ✅ |
+| Navigation | Aucun retour arrière possible | ✅ |
+| Navigation | Liens morts | ✅ |
+| Navigation | État perdu au rafraîchissement | ✅ |
+| Navigation | Trop de niveaux à traverser | ✅ |
+| Liste | Tout charger d'un seul coup | ✅ |
+| Liste | Recherche à chaque frappe sans délai | ✅ |
+| Liste | Tri limité à la page courante | ✅ |
+| Liste | Liste vide sans message | ✅ |
+| Liste | Filtres perdus au retour | ✅ |
+| Détail | Identifiant inexistant non géré | ✅ |
+| Détail | Requêtes multiples pour une page (N+1) | ✅ |
+| Détail | Données sensibles exposées | ✅ |
+| Détail | Actions visibles sans droit | ✅ |
+| Détail | Lien impossible à partager | ✅ |
+| Formulaire | Validation côté client seulement | ✅ |
+| Formulaire | Message d'erreur vague | ✅ |
+| Formulaire | Double envoi du formulaire | ✅ |
+| Formulaire | Saisie perdue après une erreur | ✅ |
+| Formulaire | Trop de champs d'un coup | ✅ |
+| Suppression | Aucune confirmation | ✅ |
+| Suppression | Données liées orphelines | ✅ |
+| Suppression | Cascade mal maîtrisée | ✅ |
+| Suppression | Suppression sans contrôle de droit | ✅ |
+| Suppression | Restauration impossible | ❌ |
+| Tableau de bord | Trop d'indicateurs | ❌ |
+| Tableau de bord | Chiffres sans date ni source | ❌ |
+| Tableau de bord | Calculs lourds à chaque ouverture | ❌ |
+| Tableau de bord | Graphique inadapté aux données | ❌ |
+| Tableau de bord | Totaux différents de ceux des listes | ❌ |
+| Profil | Mot de passe changé sans vérifier l'ancien | ❌ |
+| Profil | Rôle modifiable depuis le profil | ✅ |
+| Profil | Préférences perdues à la déconnexion | ➖ |
+| Profil | E-mail modifié sans vérification | ➖ |
+| Profil | Paramètres éparpillés | ❌ |
+| Retour utilisateur | Erreur technique affichée telle quelle | ⚠️ |
+| Retour utilisateur | Chargement sans fin | ✅ |
+| Retour utilisateur | Message qui disparaît trop vite | ✅ |
+| Retour utilisateur | Couleur seule pour signaler | ✅ |
+| Retour utilisateur | Aucun retour après une action | ⚠️ |
+
+---
+
+## 1. Autorisation
+
+### Contrôle uniquement côté interface ✅
+**Problème :** cacher un bouton ne protège rien : n'importe qui peut taper l'adresse ou envoyer
+un `POST` à la main.
+
+**Solution :** toutes les vérifications sont refaites par le serveur.
+- Les middlewares sont posés sur les **groupes de routes** (`app/config/routes.php`) :
+  `RequireValidTokenMiddleware` + `AuthMiddleware` pour les pages connectées,
+  `AdminMiddleware` en plus pour `/admin/*`.
+- Une seule règle de droits, `Droits::peutModifierProduit()` (`app/utils/Droits.php`), sert
+  **à la fois** à afficher les boutons dans la vue et à bloquer dans le contrôleur
+  (`ProductController::produitAutorise()` → 403).
+- Les formulaires sont revalidés côté serveur (`ProductController::valider()`, `ImageUpload`) :
+  `required`, `min`, `accept` du HTML ne sont qu'une aide.
+
+**Vérifié :** un membre qui tape `/produit/1/modifier` (produit de la boutique) reçoit un 403.
+
+### Rôle envoyé par le client ✅
+**Problème :** si le rôle vient du formulaire ou d'un cookie, un utilisateur peut se déclarer
+administrateur.
+
+**Solution :**
+- À l'inscription, le rôle est imposé par le serveur : `LoginController::ROLE_CLIENT = Role::CLIENT`,
+  passé à `createUser()`. Un champ `idType=1` envoyé dans le formulaire est ignoré.
+- Le rôle n'est jamais lu dans la requête : `AuthMiddleware` **relit l'utilisateur en base**
+  (`LoginModel::getUserById()`) à chaque requête protégée, puis `AdminMiddleware` décide à
+  partir de cette valeur (`Role::estAdmin()`).
+- Le propriétaire d'un produit est fixé par le serveur (`$_SESSION['user']['id']`), jamais par
+  un champ du formulaire.
+
+**Vérifié :** une inscription envoyée avec `idType=1` crée un compte avec `idType = 2` (client).
+
+### Route d'API oubliée ✅
+**Problème :** une route ajoutée plus tard sans protection laisse modifier les données.
+
+**Solution :**
+- Le middleware est posé sur le **groupe** `/api` (`RequireValidTokenMiddleware`) : toute route
+  ajoutée dans le groupe est protégée d'office.
+- `tests/verifier-routes.php` parcourt toutes les routes et échoue si une route d'écriture
+  (`POST`, `PUT`, `PATCH`, `DELETE`) ou `/admin` n'a pas de middleware d'authentification.
+  Résultat actuel : « OK : toutes les routes sensibles sont protégées. »
+
+### Accès aux données d'autrui par l'id ✅
+**Problème :** changer `/produit/5/modifier` en `/produit/6/modifier` ne doit pas donner accès au
+produit d'un autre.
+
+**Solution :** `ProductController::produitAutorise()` **charge le produit** puis vérifie son
+propriétaire avant toute action : produit inexistant → 404, produit d'un autre → 403.
+Il est appelé au début de `modifier()` et `supprimer()`.
+
+### Trop de rôles à maintenir ✅
+**Problème :** chaque rôle supplémentaire multiplie les cas à vérifier.
+
+**Solution :** deux rôles seulement, `admin` (1) et `client` (2), définis à un seul endroit
+(`app/utils/Role.php`) et identiques à la table `role` de `database/base.sql`.
+
+---
+
+## 2. Navigation
+
+### Même menu pour tous les rôles ✅
+**Solution :** le menu est construit selon l'utilisateur dans `app/views/partials/header.php` :
+- visiteur : Accueil, Connexion, Inscription ;
+- membre : Accueil, Mes produits, Ajouter, Déconnexion ;
+- administrateur : « Gestion » à la place de « Mes produits », plus Utilisateurs.
+
+Chacun ne voit que les liens qu'il peut utiliser.
+
+### Aucun retour arrière possible ✅
+**Solution :**
+- **Fil d'Ariane** sur les pages internes (« Accueil › Produit › Modifier »), affiché par
+  `header.php` à partir de la variable `$ariane` de chaque vue.
+- Lien **« ← Retour »** sur la fiche produit.
+- Lien **« Annuler »** sur le formulaire d'ajout ou de modification.
+- La page courante est marquée dans le menu (en gras + `aria-current="page"`).
+
+### Liens morts ✅
+**Solution :**
+- Tous les liens du menu pointent vers des routes existantes.
+- Les images fournies (`public/images/1.jpg` à `3.jpg`) sont présentes ; les images envoyées
+  ont un nom généré par le serveur et sont supprimées en même temps que leur produit.
+- Toute adresse inconnue affiche une page 404 claire avec un lien vers l'accueil
+  (`notFound` dans `routes.php`).
+
+### État perdu au rafraîchissement ✅
+**Solution :** la recherche, le filtre de prix, le tri, l'ordre et la page sont dans l'**URL**
+(`/?q=casque&prix_max=100000&tri=prix&page=2`). Le formulaire de la liste est en `GET`.
+Rafraîchir la page, la mettre en favori ou la partager garde exactement le même affichage.
+
+### Trop de niveaux à traverser ✅
+**Solution :** toute page est accessible en **deux clics maximum** depuis l'accueil
+(Accueil → fiche → Modifier). Les actions courantes sont directement dans le menu
+(« Ajouter », « Mes produits »), et « Mes produits » donne Modifier / Supprimer
+en un clic pour chaque produit.
+
+---
+
+## 3. Liste
+
+### Tout charger d'un seul coup ✅
+**Solution :** pagination **en SQL** dans `ProductModel::rechercher()` :
+`LIMIT :limite OFFSET :decalage`, 8 produits par page (`ProductController::PAR_PAGE`).
+Un `COUNT(*)` avec la même clause `WHERE` donne le total et le nombre de pages.
+
+### Recherche à chaque frappe sans délai ✅
+**Solution :** `public/js/recherche.js` attend que l'utilisateur ait fini de taper :
+- délai de **400 ms** sans frappe avant d'envoyer (`setTimeout` / `clearTimeout`) ;
+- au moins **2 caractères** (ou champ vide pour tout afficher) ;
+- pas de nouvel envoi si le texte n'a pas changé.
+
+Sans JavaScript, la recherche reste possible avec le bouton « Appliquer ».
+
+### Tri limité à la page courante ✅
+**Solution :** le tri est fait **par la base, avant la pagination** :
+`ORDER BY $colonne $sens, p.id $sens LIMIT … OFFSET …`. Le tri porte donc sur tous les produits,
+pas seulement sur les 8 affichés. La colonne de tri vient d'une **liste blanche**
+(`ProductModel::TRIS`), jamais directement de l'URL. Le second critère `p.id` garantit un ordre
+stable d'une page à l'autre.
+
+### Liste vide sans message ✅
+**Solution :** `app/views/liste.php` distingue trois cas :
+- aucun produit du tout : « Aucun produit. » + bouton « Ajouter » (si connecté) ;
+- aucun résultat pour les filtres : « Aucun résultat. » + bouton « Effacer les filtres » ;
+- numéro de page trop grand : « Page inexistante. » + bouton « Page 1 ».
+
+Le nombre de résultats est affiché au-dessus de la liste. « Mes produits » a aussi son message
+(« Aucun produit. »).
+
+### Filtres perdus au retour ✅
+**Solution :**
+- Les liens de pagination conservent tous les critères (`Liste::url($criteres, ['page' => …])`,
+  `app/utils/Liste.php`).
+- La dernière liste consultée est mémorisée en session (`$_SESSION['derniere_liste']`) ; le lien
+  « ← Retour » de la fiche y ramène (`ProductController::retourListe()`), avec la même
+  recherche, les mêmes filtres et la même page.
+- Cette adresse est contrôlée (elle doit commencer par `/` et pas par `//`) pour éviter une
+  redirection vers un autre site.
+
+---
+
+## 4. Détail
+
+### Identifiant inexistant non géré ✅
+**Solution :**
+- Les routes n'acceptent que des nombres (`/produit/@id:[0-9]+`) : `/produit/abc` → 404.
+- `ProductController::produit()` renvoie une **page 404 claire** (« Ce produit n'existe pas ou a
+  été supprimé. ») si le produit n'est pas en base, au lieu d'une vue qui plante.
+
+### Requêtes multiples pour une page (N+1) ✅
+**Solution :** les données liées sont chargées par **jointure**, en une requête :
+- produit + nom du vendeur : `LEFT JOIN user` dans `ProductModel::SELECT` (liste, fiche,
+  gestion admin) ;
+- « Autres produits du vendeur » : une seule requête (`ProductModel::autresDuVendeur()`) ;
+- liste des utilisateurs : rôle et nombre de produits en une requête
+  (`JOIN role`, `LEFT JOIN Ev_products`, `COUNT`, `GROUP BY`) dans `LoginModel::getAll()`.
+
+### Données sensibles exposées ✅
+**Solution :**
+- Colonnes **listées explicitement**, jamais `SELECT *` : une colonne ajoutée plus tard n'est
+  pas exposée par accident.
+- Le mot de passe haché n'est jamais renvoyé : `pwd` est retiré (`unset`) avant de mettre
+  l'utilisateur en session, et `getUserById()` / `getAll()` ne le sélectionnent pas.
+- `/api/profil` ne renvoie que `user_id`, `nom` et `role`.
+- En-têtes discrets : `X-Powered-By` (version de PHP) est supprimé dans
+  `SecurityHeadersMiddleware`.
+
+### Actions visibles sans droit ✅
+**Solution :** les boutons Modifier / Supprimer de la fiche ne s'affichent que si
+`Droits::peutModifierProduit()` le permet — la **même** règle que celle appliquée par le serveur.
+« Ajouter » n'apparaît que pour un utilisateur connecté, « Utilisateurs » que pour
+l'administrateur.
+
+### Lien impossible à partager ✅
+**Solution :**
+- Chaque fiche a une **adresse stable** : `/produit/{id}`.
+- Balises `<link rel="canonical">` et **Open Graph** (`og:title`, `og:description`, `og:image`,
+  `og:url`) : le lien collé dans une messagerie affiche un aperçu.
+- Bouton **« Copier le lien »** sur la fiche (`public/js/partage.js`), avec un repli pour les
+  pages en HTTP.
+- La liste aussi se partage, puisque ses critères sont dans l'URL (voir « État perdu au
+  rafraîchissement »).
+
+---
+
+## 5. Formulaire
+
+### Validation côté client seulement ✅
+**Problème :** `required`, `min`, `maxlength` du HTML se contournent en une ligne (outils du
+navigateur, `curl`).
+
+**Solution :** le serveur revalide tout, les attributs HTML ne sont qu'une aide.
+- Produit : `ProductController::valider()` (nom 1 à 255 caractères, prix nombre > 0) et
+  `ImageUpload::enregistrer()` (type lu dans le contenu du fichier, 2 Mo max).
+- Connexion : champs vides refusés dans `LoginController::login()`.
+- Inscription (`LoginController::register()`) : nom non vide et ≤ 50 caractères (`NOM_MAX`),
+  mot de passe ≥ 8 caractères (`PWD_MIN`), nom pas déjà pris (`LoginModel::nomExiste()`).
+  Une erreur de base est attrapée (`try/catch`) : détail dans `error_log()`, message neutre à
+  l'écran.
+
+### Message d'erreur vague ✅
+**Solution :** un message précis, en français, qui dit quoi corriger :
+« Le nom est obligatoire (255 caractères maximum). », « Le prix doit être un nombre positif. »,
+« Format d'image non accepté (JPEG, PNG ou WebP uniquement). », « L'image ne doit pas dépasser
+2 Mo. », « Trop de tentatives. Réessayez dans 12 minute(s). »
+
+Inscription : « Nom obligatoire (50 caractères max). », « Mot de passe : 8 caractères
+minimum. », « Ce nom n'est pas disponible. »
+
+Exception volontaire : la connexion répond « Nom ou mot de passe incorrect. » sans préciser
+lequel (piège « Erreur trop précise »).
+
+### Double envoi du formulaire ✅
+**Solution :** trois protections.
+1. **Bouton bloqué à l'envoi** : `public/js/formulaires.js` (chargé sur toutes les pages)
+   désactive le bouton de tout formulaire `POST` dès l'envoi et affiche « Envoi… » ; un second
+   envoi du même formulaire est annulé. Le bouton est réactivé si l'utilisateur revient sur la
+   page avec « Retour ».
+2. **Redirection après POST** (motif PRG) : chaque formulaire traité renvoie un `303` vers une
+   page en `GET` (`Flight::redirect()`) : rafraîchir ou faire « Retour » ne renvoie pas le
+   formulaire.
+3. **Jeton CSRF** : un jeton aléatoire par session (`app/utils/Csrf.php`), mis dans un champ
+   caché de chaque formulaire (`Csrf::champ()`) et vérifié par `CsrfMiddleware` sur tout `POST`
+   (comparaison `hash_equals()`). Sans jeton valide : 403 « Formulaire expiré. Rechargez la
+   page. ». Le jeton est renouvelé à la connexion. `tests/verifier-routes.php` signale toute
+   route `POST` sans ce middleware.
+
+**Vérifié :** double clic sur « S'inscrire » → une seule requête `POST`, bouton « Envoi… » ;
+`POST` sans jeton ou avec un faux jeton → 403 (inscription, connexion, ajout, suppression).
+
+### Saisie perdue après une erreur ✅
+**Solution :** en cas d'erreur, les valeurs saisies sont gardées en session le temps de la
+redirection (`Flash::erreur($message, $valeurs)`, `app/utils/Flash.php`) puis remises dans les
+champs (`Flash::prendre('saisie')`).
+- Produit : nom et prix réaffichés.
+- Connexion et inscription : nom réaffiché.
+- Le mot de passe n'est jamais réaffiché (sécurité) ; un fichier image ne peut pas l'être
+  (limite des navigateurs).
+
+### Trop de champs d'un coup ✅
+**Solution :** formulaires courts : 3 champs pour un produit (nom, prix, image), 2 pour la
+connexion et l'inscription. Le vendeur n'est pas un champ : il est fixé par le serveur.
+
+---
+
+## 6. Suppression
+
+### Aucune confirmation ✅
+**Problème :** un clic de trop supprime un produit pour de bon.
+
+**Solution :** « Supprimer » ne supprime plus directement, il demande confirmation.
+- **Avec JavaScript** : une fenêtre Bootstrap (`modal`) « Supprimer ce produit ? » affiche le nom
+  du produit, avec « Annuler » et « Supprimer ». Une seule fenêtre est partagée par toute la page
+  (`app/views/partials/confirmer_suppression.php`) ; `public/js/suppression.js` y met le nom et
+  l'adresse du produit cliqué.
+- **Sans JavaScript** : le bouton est un lien vers `GET /produit/{id}/supprimer`, qui affiche une
+  page de confirmation (`ProductController::confirmerSuppression()`,
+  `app/views/supprimer_confirmation.php`).
+- Présent sur la fiche produit et dans « Mes produits » / « Gestion ».
+- La page de confirmation applique les mêmes droits que la suppression (`produitAutorise()` :
+  404 / 403), et la suppression elle-même n'est possible qu'en `POST` : ouvrir l'adresse en `GET`
+  ne supprime rien.
+
+**Vérifié :** clic sur « Supprimer » → la fenêtre s'ouvre sans changer de page ; « Annuler » →
+rien n'est supprimé ; « Supprimer » → produit supprimé et message « Produit supprimé. ».
+
+### Données liées orphelines ✅
+**Solution :**
+- `PRAGMA foreign_keys = ON` à chaque connexion (callback de `$app->register('db', …)` dans
+  `app/config/services.php`) : un produit ne peut pas pointer vers un utilisateur inexistant.
+- Aucun utilisateur n'est jamais supprimé : ses produits ne deviennent pas orphelins.
+- Supprimer un produit supprime aussi son **image envoyée** (`ImageUpload::supprimer()`) : pas
+  de fichiers orphelins dans `public/uploads/`. Les images fournies (`public/images/`) ne sont
+  jamais effacées.
+
+### Cascade mal maîtrisée ✅
+**Solution :** aucun `ON DELETE CASCADE` dans `database/base.sql`. Ce qui doit disparaître avec
+un produit (son image) est supprimé **explicitement** dans le code, rien n'est effacé en chaîne
+sans qu'on l'ait décidé.
+
+### Suppression sans contrôle de droit ✅
+**Solution :** `ProductController::supprimer()` appelle d'abord `produitAutorise()` : 404 si le
+produit n'existe pas, 403 s'il appartient à un autre (sauf admin). La route est dans le groupe
+protégé par `RequireValidTokenMiddleware` et `AuthMiddleware`.
+
+### Restauration impossible ❌
+**État :** suppression physique (`DELETE FROM Ev_products`).
+
+**Solution prévue :** suppression **logique** : colonne `supprime_le` ; les listes ne montrent
+que `supprime_le IS NULL` ; page `/admin/corbeille` pour restaurer ou supprimer définitivement.
+
+---
+
+## 7. Tableau de bord ❌
+
+**État :** pas encore de tableau de bord. Solution prévue pour l'écran `/admin` (administrateur) :
+
+### Trop d'indicateurs ❌
+**Prévu :** **3 chiffres** seulement : produits ajoutés, nouveaux membres, comptes bloqués
+(trop de tentatives).
+
+### Chiffres sans date ni source ❌
+**Prévu :** sous chaque chiffre, la période (« 7 derniers jours ») et l'heure du calcul.
+Demande les colonnes `cree_le` sur `Ev_products` et `user`.
+
+### Calculs lourds à chaque ouverture ❌
+**Prévu :** de simples `COUNT(*)` avec un `WHERE` sur une date indexée ; pas de chargement de
+toutes les lignes en PHP.
+
+### Graphique inadapté aux données ❌
+**Prévu :** barres « produits ajoutés par semaine » (évolution dans le temps, peu de points).
+Pas de camembert.
+
+### Totaux différents de ceux des listes ❌
+**Prévu :** réutiliser les mêmes requêtes que les listes (`ProductModel`, même filtre
+`supprime_le IS NULL` une fois la corbeille en place), pour que « 13 produits » soit le même
+chiffre partout.
+
+---
+
+## 8. Profil et paramètres
+
+**État :** pas encore d'écran `/profil` (la route `/api/profil` ne fait que lire l'identité).
+
+### Mot de passe changé sans vérifier l'ancien ❌
+**État :** aucun écran de changement de mot de passe. `LoginModel::updatePassword()` n'est
+utilisé que pour mettre à jour le hachage automatiquement à la connexion.
+
+**Prévu :** formulaire avec ancien mot de passe (vérifié par `password_verify()`), nouveau
+(≥ 8 caractères) et confirmation ; puis `session_regenerate_id(true)` et révocation des autres
+jetons (`revoked_at`).
+
+### Rôle modifiable depuis le profil ✅
+**Solution :** aucun formulaire ne permet de changer son rôle. Le rôle est imposé à
+l'inscription (`ROLE_CLIENT`), tout champ `idType` envoyé est ignoré, et le rôle est relu en
+base à chaque requête protégée. Seul un script serveur peut nommer un administrateur
+(`database/promouvoir-admin.php`).
+
+### Préférences perdues à la déconnexion ➖
+**Sans objet :** l'application n'a pas de préférences. Les choix de la liste (recherche, tri,
+page) sont dans l'URL, donc conservés dans les favoris. Si des préférences sont ajoutées, les
+enregistrer **en base** (table liée à l'utilisateur), pas en session.
+
+### E-mail modifié sans vérification ➖
+**Sans objet :** les comptes n'ont pas d'adresse e-mail (choix assumé : pas d'envoi de mails).
+
+### Paramètres éparpillés ❌
+**Prévu :** un seul écran `/profil` (nom, date d'inscription, nombre de produits, changement
+de mot de passe), accessible depuis le menu en cliquant sur son nom.
+
+---
+
+## 9. Retour utilisateur
+
+### Erreur technique affichée telle quelle ⚠️
+**Solution en place :**
+- Pages 403 et 404 propres, avec un message court et un bouton « Accueil ».
+- Détail technique dans les journaux (`error_log()`), message neutre à l'écran : par exemple
+  « L'envoi de l'image a échoué, réessayez. » dans `ImageUpload`.
+- API : réponses JSON courtes (`{"error": "Jeton requis"}`).
+
+**Réserve :** Tracy est en mode automatique (`Debugger::enable()` dans
+`app/config/services.php`) : en local, une exception affiche la page de débogage complète
+(SQL, chemins). Pour une démonstration ou en production, forcer
+`Debugger::enable(Debugger::Production);`.
+
+### Chargement sans fin ✅
+**Solution :** aucune requête asynchrone (`fetch`) : chaque action est un chargement de page
+classique, que le navigateur affiche ou signale en erreur. La recherche automatique
+(`recherche.js`) soumet simplement le formulaire.
+
+### Message qui disparaît trop vite ✅
+**Solution :** les messages de succès restent affichés **jusqu'à ce que l'utilisateur les
+ferme** (alerte Bootstrap avec croix, pas de disparition automatique). Les erreurs restent dans
+le formulaire tant qu'il n'est pas renvoyé.
+
+### Couleur seule pour signaler ✅
+**Solution :** chaque état est écrit en toutes lettres : « Produit supprimé. »,
+« Le prix doit être un nombre positif. », « Accès refusé », « 404 ». La couleur (rouge pour
+l'erreur et « Supprimer ») ne fait que renforcer le texte. La page courante du menu est en gras
+**et** marquée `aria-current`.
+
+### Aucun retour après une action ⚠️
+**Solution en place :** message après chaque action sur un produit
+(`Flash::succes()` : « Produit ajouté. », « Produit modifié. », « Produit supprimé. »), affiché
+en haut de la page suivante.
+
+Après l'inscription : « Compte créé, connectez-vous. »
+
+**À ajouter :** un message après la déconnexion (« Vous êtes déconnecté. ») : aujourd'hui elle
+redirige sans rien dire.
+
+---
+
+## Réserves à corriger
+
+Par ordre d'importance :
+
+1. **Suppression définitive** : pas de corbeille (Suppression).
+2. **Tracy en mode automatique** : page de débogage complète en local (Retour utilisateur).
+3. **Pas de message** après la déconnexion (Retour utilisateur).
+4. **Contrainte `UNIQUE` sur `user.nom`** en base, en plus du contrôle `nomExiste()`.
+5. **À construire** : tableau de bord `/admin` et écran `/profil`.
