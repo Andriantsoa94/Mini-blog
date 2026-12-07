@@ -21,7 +21,6 @@ class AuthMiddleware
 		LoginController::demarrerSession();
 
 		if (!isset($_SESSION['user'])) {
-			// On mémorise la page demandée pour y revenir après la connexion
 			if ($this->app->request()->method === 'GET') {
 				$_SESSION['retour'] = $this->app->request()->url;
 			}
@@ -36,8 +35,6 @@ class AuthMiddleware
 			exit;
 		}
 
-		// Le rôle n'est jamais pris du client (formulaire, cookie, URL) ni d'une
-		// session ancienne : on relit l'utilisateur en base à chaque requête.
 		$user = (new LoginModel($this->app->db()))->getUserById((int) $_SESSION['user']['id']);
 		if ($user === false) {
 			$_SESSION = [];

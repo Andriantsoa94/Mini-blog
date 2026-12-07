@@ -9,15 +9,8 @@ class ProductModel
 {
     private $db;
 
-    /** Tris autorisés : clé dans l'URL => colonne SQL. */
     public const TRIS = ['recent' => 'p.id', 'nom' => 'p.name', 'prix' => 'p.price'];
 
-    /**
-     * Colonnes listées explicitement (jamais SELECT *) : une colonne ajoutée plus
-     * tard dans la table ne se retrouve pas exposée sans qu'on l'ait décidé.
-     * Produit + nom du vendeur en UNE requête (jointure) : pas une requête
-     * supplémentaire par produit pour aller chercher son vendeur (problème N+1).
-     */
     private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, COALESCE(u.nom, 'E-Varotra') AS vendeur
         FROM Ev_products p
         LEFT JOIN user u ON u.id = p.idUser";
@@ -27,14 +20,8 @@ class ProductModel
         $this->db = $db;
     }
 
-    /**
-     * Une page de produits + le nombre total : on ne charge jamais toute la table.
-     * Le tri est fait par la base AVANT la pagination : il porte sur tous les produits.
-     * @return array{items: array<int,array<string,mixed>>, total: int}
-     */
     public function rechercher(array $criteres, int $parPage): array
     {
-        // Liste blanche : la colonne ne vient jamais directement de l'URL
         $colonne = self::TRIS[$criteres['tri'] ?? 'recent'] ?? 'p.id';
         $sens = ($criteres['ordre'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
         $page = max(1, (int)($criteres['page'] ?? 1));
@@ -58,7 +45,6 @@ class ProductModel
         return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
     }
 
-    /** Clause WHERE commune au comptage et à la page : le total reste cohérent. */
     private static function conditions(array $criteres): array
     {
         $where = [];
@@ -66,7 +52,6 @@ class ProductModel
 
         $q = trim((string)($criteres['q'] ?? ''));
         if ($q !== '') {
-            // % et _ tapés par l'utilisateur sont cherchés tels quels
             $where[] = "p.name LIKE :q ESCAPE '!'";
             $params[':q'] = '%' . strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
         }
@@ -83,7 +68,6 @@ class ProductModel
         return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
     }
 
-    /** Tous les produits avec leur vendeur (gestion par l'administrateur). */
     public function getAll(): array
     {
         return $this->db->query(self::SELECT . " ORDER BY p.name")->fetchAll(PDO::FETCH_ASSOC);
@@ -108,10 +92,6 @@ class ProductModel
         return $product;
     }
 
-    /**
-     * Autres produits du même vendeur : une seule requête pour tout le bloc.
-     * (idUser NULL = produits de la boutique)
-     */
     public function autresDuVendeur(array $product, int $limite = 4): array
     {
         $stmt = $this->db->prepare(

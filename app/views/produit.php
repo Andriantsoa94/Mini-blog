@@ -2,7 +2,6 @@
 $titre  = $product['name'];
 $ariane = [[$retour, 'Accueil'], [null, $product['name']]];
 
-// Adresse absolue et stable de la fiche : c'est elle qu'on partage
 $base    = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
 $partage = [
     'url'         => $base . '/produit/' . (int) $product['id'],

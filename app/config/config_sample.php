@@ -70,10 +70,8 @@ return [
 		// 'host'     => 'localhost',      // Database host (e.g., 'localhost', 'db.example.com')
 		// 'dbname'   => 'your_db_name',   // Database name (e.g., 'flightphp')
 		// 'user'     => 'your_username',  // Database user (e.g., 'root')
-		// 'password' => getenv('DB_PASSWORD'), // Mot de passe : variable d'environnement, jamais en dur
 
 		// SQLite Example:
-		// Chemin lu depuis une variable d'environnement si elle existe (jamais de secret écrit en dur ici)
 		'file_path' => getenv('DB_FILE') ?: __DIR__ . $ds . '..' . $ds . 'database.sqlite',
 	],
 

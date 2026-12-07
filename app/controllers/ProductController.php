@@ -13,10 +13,8 @@ use Flight;
 class ProductController
 {
 
-    /** Images fournies avec l'application : seules acceptées par l'API JSON (liste blanche). */
     const IMAGES = ['images/1.jpg', 'images/2.jpg', 'images/3.jpg'];
 
-    /** Nombre de produits par page. */
     const PAR_PAGE = 8;
 
     public function allProducts()
@@ -24,7 +22,6 @@ class ProductController
         $criteres = self::criteres(Flight::request()->query);
         $resultat = (new ProductModel(Flight::db()))->rechercher($criteres, self::PAR_PAGE);
 
-        // On mémorise la liste telle qu'elle est affichée pour pouvoir y revenir
         $_SESSION['derniere_liste'] = Liste::url($criteres);
 
         Flight::render('liste', [
@@ -41,17 +38,12 @@ class ProductController
         return is_numeric($valeur) && (float)$valeur >= 0 ? (float)$valeur : null;
     }
 
-    /**
-     * Adresse de la dernière liste consultée (avec recherche, tri, filtres, page),
-     * pour que « Retour » ne fasse pas perdre les filtres.
-     */
     public static function retourListe(): string
     {
         $url = $_SESSION['derniere_liste'] ?? '/';
         return is_string($url) && str_starts_with($url, '/') && !str_starts_with($url, '//') ? $url : '/';
     }
 
-    /** Lit et nettoie les critères de la liste (tous dans l'URL). */
     public static function criteres($query): array
     {
         $tri = (string)($query->tri ?? 'recent');
@@ -79,16 +71,10 @@ class ProductController
             'product' => $product,
             'retour' => self::retourListe(),
             'autres' => $productmodel->autresDuVendeur($product),
-            // Même règle que celle appliquée par le serveur sur /modifier et /supprimer
             'peutModifier' => Droits::peutModifierProduit($_SESSION['user'] ?? null, $product),
         ]);
     }
 
-    /**
-     * Mes produits : toutes les actions accessibles en un clic depuis le menu.
-     * Un membre voit les siens ; l'administrateur voit et gère TOUS les produits
-     * (y compris ceux de la boutique), avec la même règle que Droits::peutModifierProduit().
-     */
     public function mesProduits()
     {
         $user = $_SESSION['user'];
@@ -100,7 +86,6 @@ class ProductController
         ]);
     }
 
-    /** Création : route protégée par AuthMiddleware, données revalidées ici. */
     public function nouveau()
     {
         $request = Flight::request();
@@ -116,7 +101,6 @@ class ProductController
         ];
         $error = $this->valider($valeurs);
         if ($error === null) {
-            // Image obligatoire à la création ; enregistrée seulement si le reste est valide
             [$valeurs['image'], $error] = ImageUpload::enregistrer($request->files->image);
         }
         if ($error !== null) {
@@ -125,7 +109,6 @@ class ProductController
             return;
         }
 
-        // Le propriétaire est l'utilisateur connecté, jamais une valeur envoyée par le formulaire
         $id = (new ProductModel(Flight::db()))->create(
             $valeurs['name'], (float)$valeurs['price'], $valeurs['image'], (int)$_SESSION['user']['id']
         );
@@ -133,10 +116,6 @@ class ProductController
         Flight::redirect('/produit/' . $id);
     }
 
-    /**
-     * Modification : on ne se contente pas de « l'id est dans l'URL ».
-     * On charge le produit et on vérifie qu'il appartient à l'utilisateur (ou admin).
-     */
     public function modifier($id)
     {
         $model = new ProductModel(Flight::db());
@@ -157,7 +136,6 @@ class ProductController
         ];
         $error = $this->valider($valeurs);
         $fichier = $request->files->image;
-        // Nouvelle image facultative : sans fichier, on garde l'image actuelle
         if ($error === null && ($fichier['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             [$valeurs['image'], $error] = ImageUpload::enregistrer($fichier);
         }
@@ -185,7 +163,6 @@ class ProductController
         Flight::redirect(self::retourListe());
     }
 
-    /** Charge le produit ou arrête la requête : 404 s'il n'existe pas, 403 s'il est à quelqu'un d'autre. */
     private function produitAutorise(ProductModel $model, $id): array
     {
         $product = $model->getProduct($id);
@@ -208,7 +185,6 @@ class ProductController
         ]);
     }
 
-    /** Nom et prix ; l'image est vérifiée à part par ImageUpload. */
     private function valider(array $v): ?string
     {
         if ($v['name'] === '' || mb_strlen($v['name']) > 255) {

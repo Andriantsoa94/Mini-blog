@@ -27,8 +27,8 @@ class LoginController
             session_set_cookie_params([
                 'lifetime' => self::DUREE_SESSION,
                 'path'     => '/',
-                'httponly' => true,   // cookie illisible en JavaScript
-                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // HTTPS uniquement si le site l'utilise
+                'httponly' => true,
+                'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
                 'samesite' => 'Lax',
             ]);
             session_start();
@@ -88,7 +88,6 @@ class LoginController
         $_SESSION['user'] = $user;
         $_SESSION['expire_le']  = time() + self::DUREE_SESSION;
 
-        // Retour à la page demandée avant la connexion (adresse interne uniquement)
         $retour = $_SESSION['retour'] ?? '/';
         unset($_SESSION['retour']);
         if (!is_string($retour) || !str_starts_with($retour, '/') || str_starts_with($retour, '//')) {

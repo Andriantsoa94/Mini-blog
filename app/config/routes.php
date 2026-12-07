@@ -11,12 +11,11 @@ use flight\net\Router;
 use app\controllers\ProductController;
 use app\controllers\LoginController;
 
-/**
- * @var Router $router
+/** 
+ * @var Router $router 
  * @var Engine $app
  */
 
-// Pages publiques
 $router->group('', function (Router $router) {
     $login = new LoginController();
     $router->get('/login', [$login, 'login']);
@@ -30,7 +29,6 @@ $router->group('', function (Router $router) {
     $router->get('/produit/@id:[0-9]+', [$product, 'produit']);
 }, [SecurityHeadersMiddleware::class]);
 
-// Pages protégées : connexion obligatoire + vérification de l'expiration
 $router->group('', function (Router $router) {
     $product = new ProductController();
     $router->get('/mes-produits', [$product, 'mesProduits']);
@@ -41,12 +39,10 @@ $router->group('', function (Router $router) {
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
 }, [SecurityHeadersMiddleware::class, AuthMiddleware::class]);
 
-// Pages administrateur : le rôle est vérifié par le serveur, pas par l'interface
 $router->group('/admin', function (Router $router) {
     $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
 }, [SecurityHeadersMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
 
-// Toute adresse inconnue affiche une page 404 claire au lieu d'une erreur brute
 $app->map('notFound', function () use ($app) {
     if (str_starts_with($app->request()->url, '/api/')) {
         $app->jsonHalt(['erreur' => 'Ressource introuvable'], 404);
