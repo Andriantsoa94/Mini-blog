@@ -1,10 +1,8 @@
 <?php
-/** @var string $titre */
 use app\utils\Role;
 
 $utilisateur = $_SESSION['user'] ?? null;
 
-// Menu construit selon le rôle : chacun ne voit que ce qu'il peut utiliser
 $menu = [['/', 'Accueil']];
 if ($utilisateur === null) {
     $menu[] = ['/login', 'Connexion'];

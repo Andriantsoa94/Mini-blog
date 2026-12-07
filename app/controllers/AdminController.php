@@ -6,7 +6,6 @@ use Flight;
 
 class AdminController
 {
-    /** Liste des utilisateurs : route protégée par AdminMiddleware. */
     public function utilisateurs()
     {
         $model = new LoginModel(Flight::db());

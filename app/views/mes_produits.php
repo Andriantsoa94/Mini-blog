@@ -1,5 +1,4 @@
 <?php
-/** @var bool $admin l'administrateur gère tous les produits */
 $titre  = $admin ? 'Gestion des produits' : 'Mes produits';
 $ariane = [['/', 'Accueil'], [null, $titre]];
 include __DIR__ . '/partials/header.php';

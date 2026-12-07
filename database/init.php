@@ -1,14 +1,4 @@
 <?php
-/**
- * Crée la base SQLite à partir de database/base.sql.
- *
- * Usage :
- *   php database/init.php                 -> crée app/database.sqlite
- *   php database/init.php --force         -> recrée la base (efface les données !)
- *   php database/init.php chemin.sqlite   -> crée la base à un autre endroit
- *
- * La base n'est pas versionnée dans git (elle contient les comptes utilisateurs).
- */
 
 $args    = array_slice($argv, 1);
 $force   = in_array('--force', $args, true);

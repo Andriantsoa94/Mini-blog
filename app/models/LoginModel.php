@@ -9,7 +9,6 @@ class LoginModel
 {
     private $db;
 
-    /** Hash d'un mot de passe aléatoire, utilisé quand le nom n'existe pas. */
     private const HASH_FACTICE = '$2y$10$Uwmm6A7hSatxS/.u1VOI8eFdYyjcVSG4AZZ0jds100H788Sh66aYi';
 
     public function __construct($db) {
@@ -96,7 +95,6 @@ class LoginModel
         $stmt->execute();
     }
 
-    /** Utilisateur (sans mot de passe) avec son rôle lu en base. */
     public function getUserById($id) {
         $stmt = $this->db->prepare(
             "SELECT u.id, u.nom, u.idType, r.libelle AS role
@@ -110,7 +108,6 @@ class LoginModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /** Tous les utilisateurs (sans les mots de passe) avec leur nombre de produits, en une requête. */
     public function getAll() {
         $stmt = $this->db->query(
             "SELECT u.id, u.nom, r.libelle AS role, COUNT(p.id) AS nb_produits
@@ -135,8 +132,6 @@ class LoginModel
         $stmt->execute();
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // On vérifie TOUJOURS un hash, même si le nom n'existe pas :
-        // sinon le temps de réponse révèle quels noms sont inscrits.
         $hash = $user ? $user['pwd'] : self::HASH_FACTICE;
         $ok   = password_verify($pwd, $hash);
 

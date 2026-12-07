@@ -1,9 +1,4 @@
 <?php
-/**
- * Donne le rôle administrateur à un utilisateur existant.
- * Usage : php database/promouvoir-admin.php <nom>
- * (base utilisée : variable DB_FILE, sinon app/database.sqlite)
- */
 require __DIR__ . '/../app/utils/Role.php';
 
 use app\utils\Role;

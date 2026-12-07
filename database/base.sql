@@ -5,7 +5,6 @@ create table role (
     libelle varchar(50) NOT NULL
 );
 
--- Rôles : doivent correspondre à app/utils/Role.php
 insert into role (id, libelle) values (1, 'admin'), (2, 'client');
 
 create table user (
@@ -28,7 +27,7 @@ create table Ev_products (
     name varchar(255) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     image varchar(255) NOT NULL,
-    idUser INTEGER NULL,           -- propriétaire (NULL = produit de la boutique)
+    idUser INTEGER NULL,
     FOREIGN KEY (idUser) REFERENCES user(id)
 );
 

@@ -7,11 +7,6 @@ use app\controllers\LoginController;
 use app\models\LoginModel;
 use flight\Engine;
 
-/**
- * Protection des routes d'API : même vérification que AuthMiddleware
- * (connexion, expiration, rôle relu en base), mais répond en JSON 401
- * au lieu de rediriger vers la page de connexion.
- */
 class ApiAuthMiddleware
 {
 	protected Engine $app;

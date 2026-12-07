@@ -1,4 +1,3 @@
-// Copie l'adresse stable de la fiche produit pour la partager.
 (function () {
     var bouton = document.getElementById('copier-lien');
     var champ = document.getElementById('lien-produit');
@@ -15,7 +14,6 @@
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(champ.value).then(confirmer);
         } else {
-            // Repli pour les pages en HTTP : on sélectionne le lien
             champ.select();
             document.execCommand('copy');
             confirmer();

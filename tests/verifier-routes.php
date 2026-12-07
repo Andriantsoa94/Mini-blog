@@ -1,11 +1,4 @@
 <?php
-/**
- * Vérifie qu'aucune route n'a été oubliée : toute route qui modifie des données
- * (POST, PUT, PATCH, DELETE) ainsi que toute route /admin doit passer par un
- * middleware d'authentification.
- *
- * Usage : php tests/verifier-routes.php   (code de sortie 1 si une route est exposée)
- */
 $ds = DIRECTORY_SEPARATOR;
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -14,7 +7,6 @@ $app->path(__DIR__ . $ds . '..');
 $router = $app->router();
 require __DIR__ . '/../app/config/routes.php';
 
-// Routes d'écriture volontairement publiques
 $publiques = ['/login', '/register'];
 $auth      = ['app\middlewares\AuthMiddleware', 'app\middlewares\ApiAuthMiddleware'];
 
