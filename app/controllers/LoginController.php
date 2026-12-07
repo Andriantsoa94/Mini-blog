@@ -160,6 +160,10 @@ class LoginController
 
         $_SESSION = [];
         session_destroy();
+
+        session_start();
+        session_regenerate_id(true);
+        Flash::succes('Vous êtes déconnecté.');
         Flight::redirect('/login');
     }
 }

@@ -50,11 +50,11 @@
 | Profil | Préférences perdues à la déconnexion | ➖ |
 | Profil | E-mail modifié sans vérification | ➖ |
 | Profil | Paramètres éparpillés | ✅ |
-| Retour utilisateur | Erreur technique affichée telle quelle | ⚠️ |
+| Retour utilisateur | Erreur technique affichée telle quelle | ✅ |
 | Retour utilisateur | Chargement sans fin | ✅ |
 | Retour utilisateur | Message qui disparaît trop vite | ✅ |
 | Retour utilisateur | Couleur seule pour signaler | ✅ |
-| Retour utilisateur | Aucun retour après une action | ⚠️ |
+| Retour utilisateur | Aucun retour après une action | ✅ |
 
 ---
 
@@ -460,17 +460,22 @@ On y accède depuis le menu en cliquant sur **son nom** (à côté de « Déconn
 
 ## 9. Retour utilisateur
 
-### Erreur technique affichée telle quelle ⚠️
-**Solution en place :**
+### Erreur technique affichée telle quelle ✅
+**Solution :**
 - Pages 403 et 404 propres, avec un message court et un bouton « Accueil ».
-- Détail technique dans les journaux (`error_log()`), message neutre à l'écran : par exemple
+- Erreur inattendue (exception) : page **500** propre, « Un problème est survenu. Réessayez dans
+  un instant. » (`app/views/500.php`, `Debugger::$errorTemplate`). Aucun SQL ni chemin de
+  fichier à l'écran.
+- Tracy est en mode **Production par défaut** (`app/config/services.php`) : le détail technique
+  part dans `app/log/` (ignoré par git). La page de débogage complète ne s'affiche que si on la
+  demande : `composer dev` (variable `APP_ENV=dev`). `composer start` reste en mode sûr, pour
+  une démonstration.
+- Ailleurs, détail dans les journaux (`error_log()`) et message neutre à l'écran : par exemple
   « L'envoi de l'image a échoué, réessayez. » dans `ImageUpload`.
 - API : réponses JSON courtes (`{"error": "Jeton requis"}`).
 
-**Réserve :** Tracy est en mode automatique (`Debugger::enable()` dans
-`app/config/services.php`) : en local, une exception affiche la page de débogage complète
-(SQL, chemins). Pour une démonstration ou en production, forcer
-`Debugger::enable(Debugger::Production);`.
+**Vérifié :** base vide (table absente) → `composer start` : page 500 propre, aucun nom de table
+ni chemin ; `composer dev` : page Tracy complète ; erreur enregistrée dans `app/log/`.
 
 ### Chargement sans fin ✅
 **Solution :** aucune requête asynchrone (`fetch`) : chaque action est un chargement de page
@@ -483,20 +488,22 @@ ferme** (alerte Bootstrap avec croix, pas de disparition automatique). Les erreu
 le formulaire tant qu'il n'est pas renvoyé.
 
 ### Couleur seule pour signaler ✅
-**Solution :** chaque état est écrit en toutes lettres : « Produit supprimé. »,
+**Solution :** chaque état est écrit en toutes lettres : « Produit mis à la corbeille. »,
 « Le prix doit être un nombre positif. », « Accès refusé », « 404 ». La couleur (rouge pour
 l'erreur et « Supprimer ») ne fait que renforcer le texte. La page courante du menu est en gras
 **et** marquée `aria-current`.
 
-### Aucun retour après une action ⚠️
-**Solution en place :** message après chaque action sur un produit
-(`Flash::succes()` : « Produit ajouté. », « Produit modifié. », « Produit supprimé. »), affiché
-en haut de la page suivante.
+### Aucun retour après une action ✅
+**Solution :** un message après chaque action, affiché en haut de la page suivante
+(`Flash::succes()`) :
+- produits : « Produit ajouté. », « Produit modifié. », « Produit mis à la corbeille. » ;
+- corbeille : « Produit restauré. », « Produit supprimé définitivement. » ;
+- compte : « Compte créé, connectez-vous. », « Mot de passe modifié. … » ;
+- déconnexion : « Vous êtes déconnecté. » (`LoginController::logout()` : la session est
+  détruite, puis une nouvelle session vide est ouverte juste pour porter ce message).
 
-Après l'inscription : « Compte créé, connectez-vous. »
-
-**À ajouter :** un message après la déconnexion (« Vous êtes déconnecté. ») : aujourd'hui elle
-redirige sans rien dire.
+**Vérifié :** déconnexion → `/login` affiche « Vous êtes déconnecté. », le message disparaît au
+rechargement, et `/mes-produits` renvoie vers `/login`.
 
 ---
 
@@ -504,6 +511,4 @@ redirige sans rien dire.
 
 Par ordre d'importance :
 
-1. **Tracy en mode automatique** : page de débogage complète en local (Retour utilisateur).
-2. **Pas de message** après la déconnexion (Retour utilisateur).
-3. **Contrainte `UNIQUE` sur `user.nom`** en base, en plus du contrôle `nomExiste()`.
+1. **Contrainte `UNIQUE` sur `user.nom`** en base, en plus du contrôle `nomExiste()`.
