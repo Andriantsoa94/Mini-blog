@@ -9,4 +9,6 @@ composer.lock
 *.sqlite
 *.sqlite3
 app/log/
+# Images envoyées par les utilisateurs : données, pas du code
+public/uploads/
 .env

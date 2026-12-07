@@ -8,7 +8,7 @@ $ariane = empty($id)
 include __DIR__ . '/partials/header.php';
 ?>
 
-<form class="auth-form" method="post" action="<?= $action ?>">
+<form class="auth-form" method="post" action="<?= $action ?>" enctype="multipart/form-data">
     <h1><?= htmlspecialchars($titre) ?></h1>
     <?php if (!empty($error)): ?>
         <p class="alert-error"><?= htmlspecialchars($error) ?></p>
@@ -20,12 +20,12 @@ include __DIR__ . '/partials/header.php';
     <label for="price">Prix (Ar)</label>
     <input type="number" id="price" name="price" value="<?= htmlspecialchars((string) ($valeurs['price'] ?? '')) ?>" min="1" step="1" required>
 
-    <label for="image">Image</label>
-    <select id="image" name="image">
-        <?php foreach ($images as $img): ?>
-            <option value="<?= htmlspecialchars($img) ?>" <?= ($valeurs['image'] ?? '') === $img ? 'selected' : '' ?>><?= htmlspecialchars($img) ?></option>
-        <?php endforeach; ?>
-    </select>
+    <label for="image">Image <?= empty($id) ? '' : '(facultatif : laisser vide pour garder l\'image actuelle)' ?></label>
+    <?php if (!empty($imageActuelle)): ?>
+        <img class="miniature" src="/<?= htmlspecialchars($imageActuelle) ?>" alt="Image actuelle">
+    <?php endif; ?>
+    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" <?= empty($id) ? 'required' : '' ?>>
+    <small>JPEG, PNG ou WebP, 2 Mo maximum.</small>
 
     <button type="submit">Enregistrer</button>
     <a href="<?= $retour ?>">Annuler</a>
