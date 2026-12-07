@@ -293,3 +293,14 @@ header .menu a.actif {
     flex: 1;
     padding: 5px;
 }
+
+.miniature {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.auth-form input[type="file"] {
+    padding: 5px 0;
+}
