@@ -153,6 +153,15 @@ class ProductController
         Flight::redirect('/produit/' . (int)$product['id']);
     }
 
+    public function confirmerSuppression($id)
+    {
+        $product = $this->produitAutorise(new ProductModel(Flight::db()), $id);
+        Flight::render('supprimer_confirmation', [
+            'product' => $product,
+            'retour'  => '/produit/' . (int) $product['id'],
+        ]);
+    }
+
     public function supprimer($id)
     {
         $model = new ProductModel(Flight::db());

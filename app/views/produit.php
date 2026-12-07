@@ -31,9 +31,9 @@ include __DIR__ . '/partials/header.php';
                 <?php if ($peutModifier): ?>
                     <div class="d-flex gap-2">
                         <a class="btn btn-dark" href="/produit/<?= (int) $product['id'] ?>/modifier">Modifier</a>
-                        <form method="post" action="/produit/<?= (int) $product['id'] ?>/supprimer">
-                            <button type="submit" class="btn btn-outline-danger">Supprimer</button>
-                        </form>
+                        <a class="btn btn-outline-danger" href="/produit/<?= (int) $product['id'] ?>/supprimer"
+                           data-bs-toggle="modal" data-bs-target="#confirmer-suppression"
+                           data-nom="<?= htmlspecialchars($product['name']) ?>">Supprimer</a>
                     </div>
                 <?php endif; ?>
             </div>
@@ -62,6 +62,7 @@ include __DIR__ . '/partials/header.php';
 
 <a class="link-secondary" href="<?= htmlspecialchars($retour) ?>">&larr; Retour</a>
 
+<?php if ($peutModifier) include __DIR__ . '/partials/confirmer_suppression.php'; ?>
 <script src="/js/partage.js" nonce="<?= htmlspecialchars((string) Flight::get('csp_nonce')) ?>"></script>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

@@ -31,9 +31,9 @@ include __DIR__ . '/partials/header.php';
                         <?php if ($admin): ?><td class="text-body-secondary"><?= htmlspecialchars($product['vendeur']) ?></td><?php endif; ?>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-secondary" href="/produit/<?= (int) $product['id'] ?>/modifier">Modifier</a>
-                            <form class="d-inline" method="post" action="/produit/<?= (int) $product['id'] ?>/supprimer">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
-                            </form>
+                            <a class="btn btn-sm btn-outline-danger" href="/produit/<?= (int) $product['id'] ?>/supprimer"
+                               data-bs-toggle="modal" data-bs-target="#confirmer-suppression"
+                               data-nom="<?= htmlspecialchars($product['name']) ?>">Supprimer</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -41,6 +41,7 @@ include __DIR__ . '/partials/header.php';
         </table>
     </div>
 </div>
+    <?php include __DIR__ . '/partials/confirmer_suppression.php'; ?>
 <?php endif; ?>
 
 <?php include __DIR__ . '/partials/footer.php'; ?>

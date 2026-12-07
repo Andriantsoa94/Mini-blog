@@ -38,6 +38,7 @@ $router->group('', function (Router $router) {
     $router->post('/produits/nouveau', [$product, 'nouveau']);
     $router->get('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
+    $router->get('/produit/@id:[0-9]+/supprimer', [$product, 'confirmerSuppression']);
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
 
