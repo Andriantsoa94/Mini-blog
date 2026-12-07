@@ -45,6 +45,7 @@ $router->group('', function (Router $router) {
 
 $router->group('/admin', function (Router $router) {
     $admin = new AdminController();
+    $router->get('', [$admin, 'tableauDeBord']);
     $router->get('/utilisateurs', [$admin, 'utilisateurs']);
     $router->get('/corbeille', [$admin, 'corbeille']);
     $router->post('/corbeille/@id:[0-9]+/restaurer', [$admin, 'restaurer']);

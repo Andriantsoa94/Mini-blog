@@ -23,9 +23,12 @@ class ProductModel
 
         if (!self::$schemaVerifie) {
             $colonnes = $this->db->query("PRAGMA table_info(Ev_products)")->fetchAll(PDO::FETCH_COLUMN, 1);
-            if (!in_array('supprime_le', $colonnes, true)) {
-                $this->db->exec("ALTER TABLE Ev_products ADD COLUMN supprime_le INTEGER NULL");
+            foreach (['supprime_le', 'cree_le'] as $colonne) {
+                if (!in_array($colonne, $colonnes, true)) {
+                    $this->db->exec("ALTER TABLE Ev_products ADD COLUMN $colonne INTEGER NULL");
+                }
             }
+            $this->db->exec("CREATE INDEX IF NOT EXISTS idx_products_cree_le ON Ev_products (cree_le)");
             self::$schemaVerifie = true;
         }
     }
@@ -78,6 +81,41 @@ class ProductModel
         return ['WHERE ' . implode(' AND ', $where), $params];
     }
 
+    public function compter(array $criteres = []): int
+    {
+        [$where, $params] = self::conditions($criteres);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Ev_products p $where");
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function compterAjoutesDepuis(int $depuis): int
+    {
+        [$where, $params] = self::conditions([]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Ev_products p $where AND p.cree_le >= :depuis");
+        $stmt->execute($params + [':depuis' => $depuis]);
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function ajoutesParSemaine(int $debut, int $nbSemaines): array
+    {
+        [$where, $params] = self::conditions([]);
+        $stmt = $this->db->prepare(
+            "SELECT (p.cree_le - :debut) / 604800 AS semaine, COUNT(*) AS nb
+             FROM Ev_products p $where AND p.cree_le >= :debut
+             GROUP BY semaine"
+        );
+        $stmt->execute($params + [':debut' => $debut]);
+        $semaines = array_fill(0, $nbSemaines, 0);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+            $i = (int)$ligne['semaine'];
+            if ($i >= 0 && $i < $nbSemaines) {
+                $semaines[$i] = (int)$ligne['nb'];
+            }
+        }
+        return $semaines;
+    }
+
     public function getAll(): array
     {
         return $this->db->query(self::SELECT . " WHERE p.supprime_le IS NULL ORDER BY p.name")->fetchAll(PDO::FETCH_ASSOC);
@@ -117,8 +155,9 @@ class ProductModel
     public function create($name, $price, $image, $idUser)
     {
         $stmt = $this->db->prepare(
-            "INSERT INTO Ev_products (name, price, image, idUser) VALUES (:name, :price, :image, :idUser)"
+            "INSERT INTO Ev_products (name, price, image, idUser, cree_le) VALUES (:name, :price, :image, :idUser, :cree_le)"
         );
+        $stmt->bindValue(':cree_le', time(), PDO::PARAM_INT);
         $stmt->bindValue(':name', $name);
         $stmt->bindValue(':price', $price);
         $stmt->bindValue(':image', $image);
@@ -146,6 +185,11 @@ class ProductModel
         $stmt->bindValue(':now', time(), PDO::PARAM_INT);
         $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
         $stmt->execute();
+    }
+
+    public function compterSupprimes(): int
+    {
+        return (int)$this->db->query("SELECT COUNT(*) FROM Ev_products WHERE supprime_le IS NOT NULL")->fetchColumn();
     }
 
     public function getSupprimes(): array

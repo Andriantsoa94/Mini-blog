@@ -7,6 +7,8 @@ use PDO;
 
 class LoginModel
 {
+    private static bool $schemaVerifie = false;
+
     private $db;
 
     private const HASH_FACTICE = '$2y$10$Uwmm6A7hSatxS/.u1VOI8eFdYyjcVSG4AZZ0jds100H788Sh66aYi';
@@ -22,6 +24,40 @@ class LoginModel
                 date_tentative INTEGER NOT NULL
             )"
         );
+
+        if (!self::$schemaVerifie) {
+            $colonnes = $this->db->query("PRAGMA table_info(user)")->fetchAll(PDO::FETCH_COLUMN, 1);
+            if (!in_array('cree_le', $colonnes, true)) {
+                $this->db->exec("ALTER TABLE user ADD COLUMN cree_le INTEGER NULL");
+            }
+            $this->db->exec("CREATE INDEX IF NOT EXISTS idx_user_cree_le ON user (cree_le)");
+            self::$schemaVerifie = true;
+        }
+    }
+
+    public function compterUtilisateurs(): int {
+        return (int) $this->db->query("SELECT COUNT(*) FROM user")->fetchColumn();
+    }
+
+    public function compterNouveauxDepuis(int $depuis): int {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM user WHERE cree_le >= :depuis");
+        $stmt->execute([':depuis' => $depuis]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function compterComptesBloques(int $depuis, int $maxTentatives): int {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM (
+                SELECT nom, ip FROM tentative_connexion
+                WHERE date_tentative > :depuis
+                GROUP BY nom, ip
+                HAVING COUNT(*) >= :max
+            )"
+        );
+        $stmt->bindValue(':depuis', $depuis, PDO::PARAM_INT);
+        $stmt->bindValue(':max', $maxTentatives, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
     }
 
     public function compterTentatives($nom, $ip, $depuis) {
@@ -91,8 +127,9 @@ class LoginModel
         $hash = password_hash($pwd, PASSWORD_DEFAULT);
 
         $stmt = $this->db->prepare(
-            "INSERT INTO user (idType, nom, pwd) VALUES (:idType, :nom, :pwd)"
+            "INSERT INTO user (idType, nom, pwd, cree_le) VALUES (:idType, :nom, :pwd, :cree_le)"
         );
+        $stmt->bindValue(':cree_le', time(), PDO::PARAM_INT);
         $stmt->bindValue(':idType', (int) $idType, PDO::PARAM_INT);
         $stmt->bindValue(':nom', trim($nom));
         $stmt->bindValue(':pwd', $hash);
