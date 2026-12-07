@@ -89,6 +89,7 @@ class LoginController
 
     public function register()
     {
+        $model = new LoginModel(Flight::db());
         $request = Flight::request();
 
         if ($request->method === 'GET') {
@@ -99,19 +100,12 @@ class LoginController
         $nom      = trim($request->data->nom ?? '');
         $pwd      = $request->data->pwd ?? '';
 
-        // Validation côté serveur (l'attribut minlength du formulaire se contourne facilement)
         $error = null;
-        if ($nom === '' || mb_strlen($nom) > 50) {
-            $error = 'Le nom est obligatoire (50 caractères maximum).';
-        } elseif (mb_strlen($pwd) < self::PWD_MIN) {
-            $error = 'Le mot de passe doit contenir au moins ' . self::PWD_MIN . ' caractères.';
-        }
         if ($error !== null) {
             Flight::render('register', ['error' => $error, 'nom' => $nom]);
             return;
         }
 
-        $model = new LoginModel(Flight::db());
         $model->createUser($nom, $pwd, self::ROLE_CLIENT);
 
         Flight::redirect('/login');
