@@ -40,11 +40,11 @@
 | Suppression | Cascade mal maîtrisée | ✅ |
 | Suppression | Suppression sans contrôle de droit | ✅ |
 | Suppression | Restauration impossible | ✅ |
-| Tableau de bord | Trop d'indicateurs | ❌ |
-| Tableau de bord | Chiffres sans date ni source | ❌ |
-| Tableau de bord | Calculs lourds à chaque ouverture | ❌ |
-| Tableau de bord | Graphique inadapté aux données | ❌ |
-| Tableau de bord | Totaux différents de ceux des listes | ❌ |
+| Tableau de bord | Trop d'indicateurs | ✅ |
+| Tableau de bord | Chiffres sans date ni source | ✅ |
+| Tableau de bord | Calculs lourds à chaque ouverture | ✅ |
+| Tableau de bord | Graphique inadapté aux données | ✅ |
+| Tableau de bord | Totaux différents de ceux des listes | ✅ |
 | Profil | Mot de passe changé sans vérifier l'ancien | ❌ |
 | Profil | Rôle modifiable depuis le profil | ✅ |
 | Profil | Préférences perdues à la déconnexion | ➖ |
@@ -374,30 +374,46 @@ ligne et fichier image effacés ; URL définitive sur un produit actif → 404.
 
 ---
 
-## 7. Tableau de bord ❌
+## 7. Tableau de bord ✅
 
-**État :** pas encore de tableau de bord. Solution prévue pour l'écran `/admin` (administrateur) :
+Écran **`/admin`** (administrateur seulement, lien « Tableau de bord » dans le menu ;
+`AdminController::tableauDeBord()`, vue `admin_tableau_de_bord.php`). Les liens « Utilisateurs »,
+« Corbeille » (avec le nombre de produits dedans) et « Gestion des produits » sont sur cet écran.
 
-### Trop d'indicateurs ❌
-**Prévu :** **3 chiffres** seulement : produits ajoutés, nouveaux membres, comptes bloqués
-(trop de tentatives).
+### Trop d'indicateurs ✅
+**Solution :** **3 chiffres** seulement : produits ajoutés, nouveaux membres, comptes bloqués
+(trop de tentatives de connexion). Un choix de période : **7 jours** ou **30 jours**
+(`?periode=7|30`, toute autre valeur revient à 7).
 
-### Chiffres sans date ni source ❌
-**Prévu :** sous chaque chiffre, la période (« 7 derniers jours ») et l'heure du calcul.
-Demande les colonnes `cree_le` sur `Ev_products` et `user`.
+### Chiffres sans date ni source ✅
+**Solution :** sous chaque chiffre, la **période** (« 7 derniers jours »), l'**heure du calcul**
+(« Calculé le 07/12/2026 à 21:42 ») et la **table** d'où il vient (`Ev_products`, `user`,
+`tentative_connexion`).
+- Colonne **`cree_le`** ajoutée sur `Ev_products` et `user` (`database/base.sql`), remplie à
+  chaque création (`ProductModel::create()`, `LoginModel::createUser()`).
+- Une base plus ancienne reçoit la colonne automatiquement au premier chargement ; les lignes
+  déjà présentes ont `cree_le` vide et ne sont pas comptées comme « ajoutées ».
 
-### Calculs lourds à chaque ouverture ❌
-**Prévu :** de simples `COUNT(*)` avec un `WHERE` sur une date indexée ; pas de chargement de
-toutes les lignes en PHP.
+### Calculs lourds à chaque ouverture ✅
+**Solution :** uniquement des `SELECT COUNT(*)` avec un `WHERE` sur une date **indexée**
+(`idx_products_cree_le`, `idx_user_cree_le`) ; le graphique est un seul `GROUP BY`. Aucune ligne
+n'est chargée en PHP pour être comptée.
 
-### Graphique inadapté aux données ❌
-**Prévu :** barres « produits ajoutés par semaine » (évolution dans le temps, peu de points).
-Pas de camembert.
+### Graphique inadapté aux données ✅
+**Solution :** **barres** « Produits ajoutés par semaine » sur les **8 dernières semaines**
+(évolution dans le temps, peu de points), en SVG dans la page (pas de bibliothèque, compatible
+avec la CSP). Chaque barre porte sa valeur, la semaine est sous la barre. Pas de camembert.
 
-### Totaux différents de ceux des listes ❌
-**Prévu :** réutiliser les mêmes requêtes que les listes (`ProductModel`, même filtre
-`supprime_le IS NULL`), pour que « 13 produits » soit le même
-chiffre partout.
+### Totaux différents de ceux des listes ✅
+**Solution :** les comptes passent par les **mêmes conditions** que la liste
+(`ProductModel::conditions()`, donc le filtre `supprime_le IS NULL`) : `compter()`,
+`compterAjoutesDepuis()`, `ajoutesParSemaine()`. Le « 12 en ligne » du tableau de bord est le
+« 12 produits » de l'accueil. Le blocage reprend `LoginController::MAX_TENTATIVES` et
+`DUREE_BLOCAGE`, les mêmes règles que la page de connexion.
+
+**Vérifié :** chiffres 7 j et 30 j identiques aux requêtes directes en base ; total du tableau
+de bord = total de l'accueil ; 5 mauvais mots de passe → « Comptes bloqués : 1 » ; membre sur
+`/admin` → 403, visiteur → `/login`.
 
 ---
 
@@ -482,4 +498,4 @@ Par ordre d'importance :
 1. **Tracy en mode automatique** : page de débogage complète en local (Retour utilisateur).
 2. **Pas de message** après la déconnexion (Retour utilisateur).
 3. **Contrainte `UNIQUE` sur `user.nom`** en base, en plus du contrôle `nomExiste()`.
-4. **À construire** : tableau de bord `/admin` et écran `/profil`.
+4. **À construire** : écran `/profil`.

@@ -16,8 +16,11 @@ create table user
     idType INTEGER      NOT NULL,
     nom    varchar(200) NOT NULL,
     pwd    varchar(255) NOT NULL,
+    cree_le INTEGER     NULL DEFAULT (strftime('%s', 'now')),
     FOREIGN KEY (idType) REFERENCES role (id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_user_cree_le ON user (cree_le);
 
 create table tentative_connexion
 (
@@ -35,8 +38,11 @@ create table Ev_products
     image  varchar(255)   NOT NULL,
     idUser INTEGER        NULL,
     supprime_le INTEGER   NULL,
+    cree_le INTEGER       NULL DEFAULT (strftime('%s', 'now')),
     FOREIGN KEY (idUser) REFERENCES user (id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_products_cree_le ON Ev_products (cree_le);
 
 CREATE TABLE IF NOT EXISTS auth_tokens
 (

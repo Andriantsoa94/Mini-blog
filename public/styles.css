@@ -31,3 +31,7 @@
 .navbar-nav .nav-link.active {
     color: #212529;
 }
+
+code {
+    color: #495057;
+}
