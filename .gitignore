@@ -5,3 +5,8 @@ composer.lock
 .vagrant/
 .runway-creds.json
 .idea/
+# Base de données locale (contient les comptes) : jamais dans git
+*.sqlite
+*.sqlite3
+app/log/
+.env

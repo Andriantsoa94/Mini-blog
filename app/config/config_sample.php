@@ -70,10 +70,11 @@ return [
 		// 'host'     => 'localhost',      // Database host (e.g., 'localhost', 'db.example.com')
 		// 'dbname'   => 'your_db_name',   // Database name (e.g., 'flightphp')
 		// 'user'     => 'your_username',  // Database user (e.g., 'root')
-		// 'password' => 'your_password',  // Database password (never commit real passwords)
+		// 'password' => getenv('DB_PASSWORD'), // Mot de passe : variable d'environnement, jamais en dur
 
 		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		// Chemin lu depuis une variable d'environnement si elle existe (jamais de secret écrit en dur ici)
+		'file_path' => getenv('DB_FILE') ?: __DIR__ . $ds . '..' . $ds . 'database.sqlite',
 	],
 
 	// Google OAuth Credentials
