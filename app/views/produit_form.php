@@ -17,6 +17,7 @@ include __DIR__ . '/partials/header.php';
                     <div class="alert alert-danger py-2"><?= htmlspecialchars($error) ?></div>
                 <?php endif; ?>
                 <form method="post" action="<?= $action ?>" enctype="multipart/form-data">
+                    <?= \app\utils\Csrf::champ() ?>
                     <div class="mb-3">
                         <label for="name" class="form-label">Nom</label>
                         <input type="text" class="form-control" id="name" name="name" value="<?= htmlspecialchars($valeurs['name'] ?? '') ?>" maxlength="255" required>

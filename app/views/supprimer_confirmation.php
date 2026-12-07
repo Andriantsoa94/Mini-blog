@@ -12,6 +12,7 @@ include __DIR__ . '/partials/header.php';
                 <h1 class="h5">Supprimer ce produit ?</h1>
                 <p class="fw-semibold mb-1"><?= htmlspecialchars($product['name']) ?></p>
                 <form method="post" action="/produit/<?= (int) $product['id'] ?>/supprimer" class="d-flex justify-content-center gap-2">
+                    <?= \app\utils\Csrf::champ() ?>
                     <a class="btn btn-outline-secondary" href="<?= htmlspecialchars($retour) ?>">Annuler</a>
                     <button type="submit" class="btn btn-danger">Supprimer</button>
                 </form>

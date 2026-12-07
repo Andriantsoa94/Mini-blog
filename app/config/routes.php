@@ -2,6 +2,7 @@
 
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\AuthMiddleware;
+use app\middlewares\CsrfMiddleware;
 use app\middlewares\RequireValidTokenMiddleware;
 use app\models\LoginModel;
 use app\middlewares\AdminMiddleware;
@@ -29,7 +30,7 @@ $router->group('', function (Router $router) {
     $product = new ProductController();
     $router->get('/', [$product, 'allProducts']);
     $router->get('/produit/@id:[0-9]+', [$product, 'produit']);
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('', function (Router $router) {
     $product = new ProductController();
@@ -40,7 +41,7 @@ $router->group('', function (Router $router) {
     $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->get('/produit/@id:[0-9]+/supprimer', [$product, 'confirmerSuppression']);
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
-}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
     $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
