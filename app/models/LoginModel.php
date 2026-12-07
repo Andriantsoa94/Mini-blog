@@ -67,6 +67,19 @@ class LoginModel
         $stmt->execute();
     }
 
+    public function creerJeton($userId, $tokenHash, $expiresAt, $now) {
+        $stmt = $this->db->prepare(
+            'INSERT INTO auth_tokens (user_id, token_hash, expires_at, created_at)
+             VALUES (:user_id, :token_hash, :expires_at, :created_at)'
+        );
+        $stmt->execute([
+            'user_id'    => $userId,
+            'token_hash' => $tokenHash,
+            'expires_at' => $expiresAt,
+            'created_at' => $now,
+        ]);
+    }
+
     public function nomExiste($nom) {
         $stmt = $this->db->prepare("SELECT 1 FROM user WHERE nom = :nom LIMIT 1");
         $stmt->bindValue(':nom', trim($nom));

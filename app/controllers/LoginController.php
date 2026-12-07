@@ -12,7 +12,7 @@ class LoginController
 {
     const MAX_TENTATIVES = 5;
     const DUREE_BLOCAGE = 60 * 15;
-    const PWD_MIN = 8;
+    const DUREE_JETON = 60 * 30;
 
     public function __construct()
     {
@@ -81,6 +81,21 @@ class LoginController
 
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
+
+        $rawToken  = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $rawToken);
+        $now       = time();
+        $expiresAt = $now + self::DUREE_JETON;
+
+        $model->creerJeton((int) $user['id'], $tokenHash, $expiresAt, $now);
+
+        setcookie('auth_token', $rawToken, [
+            'expires'  => $expiresAt,
+            'path'     => '/',
+            'httponly' => true,
+            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'samesite' => 'Lax',
+        ]);
 
         $retour = $_SESSION['retour'] ?? '/';
         unset($_SESSION['retour']);
