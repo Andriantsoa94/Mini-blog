@@ -17,6 +17,7 @@ create table user
     nom    varchar(200) NOT NULL,
     email  varchar(200) NULL,
     pwd    varchar(255) NOT NULL,
+    cree_le INTEGER     NULL,
     deleted_at INTEGER  NULL,
     FOREIGN KEY (idType) REFERENCES role (id)
 );
@@ -46,6 +47,7 @@ create table Ev_products
     image  varchar(255)   NOT NULL,
     idUser INTEGER        NULL,
     idCategory INTEGER    NULL,
+    cree_le    INTEGER    NULL,
     deleted_at INTEGER    NULL,
     FOREIGN KEY (idUser) REFERENCES user (id),
     FOREIGN KEY (idCategory) REFERENCES category (id)
