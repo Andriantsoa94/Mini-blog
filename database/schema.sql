@@ -15,6 +15,7 @@ create table user
     id     INTEGER PRIMARY KEY AUTOINCREMENT,
     idType INTEGER      NOT NULL,
     nom    varchar(200) NOT NULL,
+    email  varchar(200) NULL,
     pwd    varchar(255) NOT NULL,
     deleted_at INTEGER  NULL,
     FOREIGN KEY (idType) REFERENCES role (id)
