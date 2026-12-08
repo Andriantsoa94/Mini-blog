@@ -109,9 +109,17 @@ class ProductController
             return;
         }
 
-        $id = (new ProductModel(Flight::db()))->create(
-            $valeurs['name'], (float)$valeurs['price'], $valeurs['image'], (int)$_SESSION['user']['id']
-        );
+        try {
+            $id = (new ProductModel(Flight::db()))->create(
+                $valeurs['name'], (float)$valeurs['price'], $valeurs['image'], (int)$_SESSION['user']['id']
+            );
+        } catch (\PDOException $e) {
+            error_log('Ajout produit : ' . $e->getMessage());
+            ImageUpload::supprimer($valeurs['image']);
+            Flash::erreur('Enregistrement impossible. Vérifiez les champs.', $valeurs);
+            Flight::redirect('/produits/nouveau');
+            return;
+        }
         Flash::succes('Produit ajouté.');
         Flight::redirect('/produit/' . $id);
     }
@@ -145,7 +153,17 @@ class ProductController
             return;
         }
 
-        $model->update((int)$product['id'], $valeurs['name'], (float)$valeurs['price'], $valeurs['image']);
+        try {
+            $model->update((int)$product['id'], $valeurs['name'], (float)$valeurs['price'], $valeurs['image']);
+        } catch (\PDOException $e) {
+            error_log('Modification produit : ' . $e->getMessage());
+            if ($valeurs['image'] !== $product['image']) {
+                ImageUpload::supprimer($valeurs['image']);
+            }
+            Flash::erreur('Enregistrement impossible. Vérifiez les champs.', ['name' => $valeurs['name'], 'price' => $valeurs['price']]);
+            Flight::redirect('/produit/' . (int)$product['id'] . '/modifier');
+            return;
+        }
         if ($valeurs['image'] !== $product['image']) {
             ImageUpload::supprimer($product['image']);
         }
@@ -157,7 +175,14 @@ class ProductController
     {
         $model = new ProductModel(Flight::db());
         $product = $this->produitAutorise($model, $id);
-        $model->delete((int)$product['id']);
+        try {
+            $model->delete((int)$product['id']);
+        } catch (\PDOException $e) {
+            error_log('Suppression produit : ' . $e->getMessage());
+            Flash::erreur('Suppression impossible. Réessayez.');
+            Flight::redirect('/produit/' . (int)$product['id']);
+            return;
+        }
         ImageUpload::supprimer($product['image']);
         Flash::succes('Produit supprimé.');
         Flight::redirect(self::retourListe());

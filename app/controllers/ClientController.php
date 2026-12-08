@@ -63,10 +63,17 @@ class ClientController
             return;
         }
 
-        if ($id === null) {
-            $id = $model->create($nom, $pwd);
-        } else {
-            $model->update($id, $nom, $pwd);
+        try {
+            if ($id === null) {
+                $id = $model->create($nom, $pwd);
+            } else {
+                $model->update($id, $nom, $pwd);
+            }
+        } catch (\PDOException $e) {
+            error_log('Enregistrement client : ' . $e->getMessage());
+            Flash::erreur('Enregistrement impossible. Réessayez.', ['nom' => $nom]);
+            Flight::redirect($id === null ? '/admin/clients/nouveau' : "/admin/clients/$id/modifier");
+            return;
         }
 
         Flash::succes('Client enregistré.');
@@ -88,7 +95,14 @@ class ClientController
             return;
         }
 
-        $model->delete($id);
+        try {
+            $model->delete($id);
+        } catch (\PDOException $e) {
+            error_log('Suppression client : ' . $e->getMessage());
+            Flash::erreur('Suppression impossible. Réessayez.');
+            Flight::redirect("/admin/clients/$id");
+            return;
+        }
         foreach ($produits as $produit) {
             ImageUpload::supprimer($produit['image']);
         }

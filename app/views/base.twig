@@ -61,6 +61,13 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
             </div>
         {% endif %}
+        {% set erreur = flash('erreur') %}
+        {% if erreur %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ erreur }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        {% endif %}
         {% block contenu %}{% endblock %}
     </main>
     <footer class="border-top bg-white py-3 text-center small text-body-secondary">
