@@ -27,6 +27,15 @@
                             <span class="input-group-text">Ar</span>
                         </div>
                     </div>
+                    <div class="mb-3">
+                        <label for="idCategory" class="form-label">Catégorie</label>
+                        <select class="form-select" id="idCategory" name="idCategory">
+                            <option value="">Sans catégorie</option>
+                            {% for c in categories %}
+                                <option value="{{ c.id }}"{% if valeurs.idCategory|default(null) == c.id %} selected{% endif %}>{{ c.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
                     <div class="mb-4">
                         <label for="image" class="form-label">{{ id ? 'Nouvelle image (facultatif)' : 'Image' }}</label>
                         {% if imageActuelle %}

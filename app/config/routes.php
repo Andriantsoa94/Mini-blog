@@ -9,6 +9,7 @@ use app\middlewares\ApiAuthMiddleware;
 use app\controllers\ApiProductController;
 use app\controllers\AdminController;
 use app\controllers\ClientController;
+use app\controllers\CategoryController;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
@@ -54,6 +55,15 @@ $router->group('/admin', function (Router $router) {
     $router->post('/clients/@id:[0-9]+/modifier', [$client, 'form']);
     $router->get('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
     $router->post('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
+
+    $categorie = new CategoryController();
+    $router->get('/categories', [$categorie, 'index']);
+    $router->get('/categories/nouveau', [$categorie, 'form']);
+    $router->post('/categories/nouveau', [$categorie, 'form']);
+    $router->get('/categories/@id:[0-9]+/modifier', [$categorie, 'form']);
+    $router->post('/categories/@id:[0-9]+/modifier', [$categorie, 'form']);
+    $router->get('/categories/@id:[0-9]+/supprimer', [$categorie, 'delete']);
+    $router->post('/categories/@id:[0-9]+/supprimer', [$categorie, 'delete']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
 
 $router->group('/api', function (Router $router) use ($app) {

@@ -11,13 +11,20 @@ class ProductModel
 
     public const TRIS = ['recent' => 'p.id', 'nom' => 'p.name', 'prix' => 'p.price'];
 
-    private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, COALESCE(u.nom, 'E-Varotra') AS vendeur
+    private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, p.idCategory, c.nom AS categorie,
+            COALESCE(u.nom, 'E-Varotra') AS vendeur
         FROM Ev_products p
-        LEFT JOIN user u ON u.id = p.idUser";
+        LEFT JOIN user u ON u.id = p.idUser
+        LEFT JOIN category c ON c.id = p.idCategory";
 
     public function __construct($db)
     {
         $this->db = $db;
+        CategoryModel::creerTable($this->db);
+        $colonnes = $this->db->query("PRAGMA table_info(Ev_products)")->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!in_array('idCategory', $colonnes, true)) {
+            $this->db->exec("ALTER TABLE Ev_products ADD COLUMN idCategory INTEGER NULL");
+        }
     }
 
     public function rechercher(array $criteres, int $parPage): array
@@ -56,6 +63,11 @@ class ProductModel
             $params[':q'] = '%' . strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
         }
 
+        if (($criteres['categorie'] ?? null) !== null) {
+            $where[] = 'p.idCategory = :categorie';
+            $params[':categorie'] = $criteres['categorie'];
+        }
+
         if (($criteres['prix_min'] ?? null) !== null) {
             $where[] = 'p.price >= :prix_min';
             $params[':prix_min'] = $criteres['prix_min'];
@@ -75,7 +87,7 @@ class ProductModel
 
     public function getByUser($idUser)
     {
-        $stmt = $this->db->prepare("SELECT id, name, price, image, idUser FROM Ev_products WHERE idUser = :idUser ORDER BY name");
+        $stmt = $this->db->prepare(self::SELECT . " WHERE p.idUser = :idUser ORDER BY p.name");
         $stmt->bindValue(':idUser', (int)$idUser, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -104,11 +116,12 @@ class ProductModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function create($name, $price, $image, $idUser)
+    public function create($name, $price, $image, $idUser, $idCategory = null)
     {
         $stmt = $this->db->prepare(
-            "INSERT INTO Ev_products (name, price, image, idUser) VALUES (:name, :price, :image, :idUser)"
+            "INSERT INTO Ev_products (name, price, image, idUser, idCategory) VALUES (:name, :price, :image, :idUser, :idCategory)"
         );
+        $stmt->bindValue(':idCategory', $idCategory, $idCategory === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':name', $name);
         $stmt->bindValue(':price', $price);
         $stmt->bindValue(':image', $image);
@@ -118,11 +131,12 @@ class ProductModel
         return (int)$this->db->lastInsertId();
     }
 
-    public function update($id, $name, $price, $image)
+    public function update($id, $name, $price, $image, $idCategory = null)
     {
         $stmt = $this->db->prepare(
-            "UPDATE Ev_products SET name = :name, price = :price, image = :image WHERE id = :id"
+            "UPDATE Ev_products SET name = :name, price = :price, image = :image, idCategory = :idCategory WHERE id = :id"
         );
+        $stmt->bindValue(':idCategory', $idCategory, $idCategory === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':name', $name);
         $stmt->bindValue(':price', $price);
         $stmt->bindValue(':image', $image);

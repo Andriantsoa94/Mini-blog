@@ -22,6 +22,9 @@
             <div class="card-body p-4">
                 <h1 class="h3">{{ product.name }}</h1>
                 <p class="text-body-secondary mb-2">Vendu par {{ product.vendeur }}</p>
+                {% if product.categorie %}
+                    <p class="mb-2"><a class="badge text-bg-light border text-decoration-none" href="/?categorie={{ product.idCategory }}">{{ product.categorie }}</a></p>
+                {% endif %}
                 <p class="fs-4 fw-semibold">{{ product.price|number_format(0, ',', ' ') }} Ar</p>
 
                 <div class="input-group mb-3">

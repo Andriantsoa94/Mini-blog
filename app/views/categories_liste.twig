@@ -1,0 +1,36 @@
+{% extends 'base.twig' %}
+{% set titre = 'Catégories' %}
+{% set ariane = [['/', 'Accueil'], [null, 'Catégories']] %}
+
+{% block contenu %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Catégories</h1>
+    <a class="btn btn-dark" href="/admin/categories/nouveau">Ajouter une catégorie</a>
+</div>
+
+{% if categories is empty %}
+    <div class="text-center text-body-secondary py-5">Aucune catégorie.</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Nom</th><th class="text-end">Produits</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in categories %}
+                    <tr>
+                        <td><a class="link-dark" href="/?categorie={{ c.id }}">{{ c.nom }}</a></td>
+                        <td class="text-end">{{ c.nb_produits }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" href="/admin/categories/{{ c.id }}/modifier">Modifier</a>
+                            <a class="btn btn-sm btn-outline-danger" href="/admin/categories/{{ c.id }}/supprimer">Supprimer</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
