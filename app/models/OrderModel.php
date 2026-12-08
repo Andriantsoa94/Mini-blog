@@ -1,6 +1,7 @@
 <?php
 namespace app\models;
 
+use app\utils\SoftDelete;
 use PDO;
 
 class OrderModel
@@ -14,14 +15,15 @@ class OrderModel
     public function __construct($db)
     {
         $this->db = $db;
+        SoftDelete::assurerColonnes($db);
     }
 
     public function getAll($idUser = null)
     {
         if ($idUser === null) {
-            return $this->db->query(self::SELECT . ' ORDER BY o.id DESC')->fetchAll(PDO::FETCH_ASSOC);
+            return $this->db->query(self::SELECT . ' WHERE o.deleted_at IS NULL ORDER BY o.id DESC')->fetchAll(PDO::FETCH_ASSOC);
         }
-        $stmt = $this->db->prepare(self::SELECT . ' WHERE o.idUser = :idUser ORDER BY o.id DESC');
+        $stmt = $this->db->prepare(self::SELECT . ' WHERE o.deleted_at IS NULL AND o.idUser = :idUser ORDER BY o.id DESC');
         $stmt->bindValue(':idUser', (int) $idUser, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -29,7 +31,7 @@ class OrderModel
 
     public function getById($id)
     {
-        $stmt = $this->db->prepare(self::SELECT . ' WHERE o.id = :id');
+        $stmt = $this->db->prepare(self::SELECT . ' WHERE o.deleted_at IS NULL AND o.id = :id');
         $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetch(PDO::FETCH_ASSOC);

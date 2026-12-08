@@ -11,4 +11,5 @@ return [
     'app/views/produit.twig'             => 'Suppression fiche produit (JS anti-double-clic actif)',
     'app/views/commande.twig'            => 'Gestion commande par le collègue (JS anti-double-clic actif)',
     'app/views/commandes_liste.twig'     => 'Création commande par le collègue (JS anti-double-clic actif)',
+    'app/views/admin_corbeille.twig'     => 'Corbeille admin : restaurer / supprimer définitivement (JS anti-double-clic actif)',
 ];

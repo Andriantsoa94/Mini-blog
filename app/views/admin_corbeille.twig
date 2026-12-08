@@ -1,0 +1,72 @@
+{% extends 'base.twig' %}
+{% set titre = 'Corbeille' %}
+{% set ariane = [['/', 'Accueil'], [null, 'Corbeille']] %}
+
+{% block contenu %}
+<h1 class="h3 mb-3">Corbeille (suppression logique)</h1>
+<p class="text-body-secondary small mb-4">Seul l'administrateur peut restaurer un élément ou le supprimer définitivement.</p>
+
+<h2 class="h5 mt-4">Produits supprimés</h2>
+<table class="table bg-white">
+    <tr><th>Nom</th><th class="text-end">Prix</th><th>Supprimé le</th><th class="text-end">Actions</th></tr>
+    {% for p in produits %}
+        <tr>
+            <td>{{ p.name }}</td>
+            <td class="text-end">{{ p.price|number_format(0, ',', ' ') }} Ar</td>
+            <td>{{ p.deleted_at|date('d/m/Y H:i') }}</td>
+            <td class="text-end d-flex justify-content-end gap-2">
+                <form method="post" action="/admin/corbeille/produit/{{ p.id }}/restaurer">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Restaurer</button>
+                </form>
+                <form method="post" action="/admin/corbeille/produit/{{ p.id }}/supprimer-definitivement">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer définitivement</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4" class="text-center text-body-secondary">Aucun produit dans la corbeille.</td></tr>
+    {% endfor %}
+</table>
+
+<h2 class="h5 mt-4">Catégories supprimées</h2>
+<table class="table bg-white">
+    <tr><th>Nom</th><th>Supprimée le</th><th class="text-end">Actions</th></tr>
+    {% for c in categories %}
+        <tr>
+            <td>{{ c.nom }}</td>
+            <td>{{ c.deleted_at|date('d/m/Y H:i') }}</td>
+            <td class="text-end d-flex justify-content-end gap-2">
+                <form method="post" action="/admin/corbeille/categorie/{{ c.id }}/restaurer">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Restaurer</button>
+                </form>
+                <form method="post" action="/admin/corbeille/categorie/{{ c.id }}/supprimer-definitivement">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer définitivement</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3" class="text-center text-body-secondary">Aucune catégorie dans la corbeille.</td></tr>
+    {% endfor %}
+</table>
+
+<h2 class="h5 mt-4">Clients supprimés</h2>
+<table class="table bg-white">
+    <tr><th>Nom</th><th>Supprimé le</th><th class="text-end">Actions</th></tr>
+    {% for u in clients %}
+        <tr>
+            <td>{{ u.nom }}</td>
+            <td>{{ u.deleted_at|date('d/m/Y H:i') }}</td>
+            <td class="text-end d-flex justify-content-end gap-2">
+                <form method="post" action="/admin/corbeille/client/{{ u.id }}/restaurer">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Restaurer</button>
+                </form>
+                <form method="post" action="/admin/corbeille/client/{{ u.id }}/supprimer-definitivement">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer définitivement</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3" class="text-center text-body-secondary">Aucun client dans la corbeille.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

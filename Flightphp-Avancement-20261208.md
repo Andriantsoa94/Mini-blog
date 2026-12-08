@@ -39,8 +39,8 @@
 | 1 | Produits et catégories | À faire | … |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 4 | Formulaires complets | Terminé | 08/12/2026 |
+| 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -128,15 +128,16 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+- **Suppression logique (normale)** : aucun lien n'est détruit (`deleted_at` horodaté sur `Ev_products`, `category`, `user`, `"Order"`). Les listes et recherches filtrent `deleted_at IS NULL`, tandis que les lignes de commande (`OrderLine`) conservent leur historique (`unit_price`) et les jetons d'un client supprimé sont révoqués (`auth_tokens.revoked_at`). Ainsi, une restauration depuis `/admin/corbeille` retrouve l'élément intact avec ses liens.
+- **Suppression définitive (admin uniquement)** : détachement (`SET NULL`) pour les produits d'une catégorie (`Ev_products.idCategory = NULL`) et pour les lignes de commande (`OrderLine.idProduct = NULL` via `ON DELETE SET NULL`), et suppression en cascade transactionnelle pour les produits/jetons/commandes d'un client supprimé définitivement (et suppression de l'image produit sur disque).
 
 ---
 
