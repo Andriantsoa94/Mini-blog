@@ -114,9 +114,15 @@
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
+<!-- @form-guard:doc-start -->
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Connexion (`login.twig`) | `nom` (obligatoire) ; `pwd` (obligatoire) | « Le nom est obligatoire. » / « Le mot de passe est obligatoire. » |
+| Inscription (`register.twig`) | `nom` (obligatoire, max 50 car., unique en base) ; `pwd` (obligatoire, min 8 car.) | « Le nom est obligatoire. » / « Le nom ne doit pas dépasser 50 caractères. » / « Le mot de passe est obligatoire. » / « Le mot de passe doit contenir au moins 8 caractères. » |
+| Produit (`produit_form.twig`) | `name` (obligatoire, max 255 car.) ; `price` (obligatoire, >= 1, entier) ; `idCategory` (optionnel) ; `image` (obligatoire à la création) | « Le nom du produit est obligatoire. » / « Le nom ne doit pas dépasser 255 caractères. » / « Le prix est obligatoire. » / « Le prix doit être un nombre valide. » / « Le prix doit être supérieur ou égal à 1. » / « L'image est obligatoire à la création. » |
+| Catégorie (`categorie_form.twig`) | `nom` (obligatoire, max 50 car., unique en base) | « Le nom de la catégorie est obligatoire. » / « Le nom ne doit pas dépasser 50 caractères. » |
+| Client (`client_form.twig`) | `nom` (obligatoire, unique en base) ; `pwd` (obligatoire à la création) | « Le nom du client est obligatoire. » / « Le mot de passe est obligatoire à la création. » |
+<!-- @form-guard:doc-end -->
 
 ---
 
