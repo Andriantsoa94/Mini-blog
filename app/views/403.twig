@@ -1,0 +1,11 @@
+{% extends 'base.twig' %}
+{% set titre = 'Accès refusé' %}
+
+{% block contenu %}
+<div class="text-center py-5">
+    <p class="display-6 text-body-secondary mb-2">403</p>
+    <h1 class="h4">Accès refusé</h1>
+    <p class="text-body-secondary">{{ message|default("Vous n'avez pas accès à cette page.") }}</p>
+    <a class="btn btn-dark" href="/">Accueil</a>
+</div>
+{% endblock %}

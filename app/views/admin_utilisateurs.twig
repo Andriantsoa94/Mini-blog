@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+{% set titre = 'Utilisateurs' %}
+{% set ariane = [['/', 'Accueil'], [null, 'Utilisateurs']] %}
+
+{% block contenu %}
+<h1 class="h3 mb-3">Utilisateurs</h1>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Nom</th><th>Rôle</th><th class="text-end">Produits</th></tr>
+            </thead>
+            <tbody>
+                {% for u in utilisateurs %}
+                    <tr>
+                        <td class="text-body-secondary">{{ u.id }}</td>
+                        <td>{{ u.nom }}</td>
+                        <td><span class="badge text-bg-{{ u.role == 'admin' ? 'dark' : 'light border' }}">{{ u.role }}</span></td>
+                        <td class="text-end">{{ u.nb_produits }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

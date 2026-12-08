@@ -1,0 +1,69 @@
+{% extends 'base.twig' %}
+{% set titre = product.name %}
+{% set ariane = [[retour, 'Accueil'], [null, product.name]] %}
+{% set lien = site ~ '/produit/' ~ product.id %}
+
+{% block head %}
+    <link rel="canonical" href="{{ lien }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ lien }}">
+    <meta property="og:title" content="{{ product.name }}">
+    <meta property="og:description" content="{{ product.price|number_format(0, ',', ' ') }} Ar - vendu par {{ product.vendeur }}">
+    <meta property="og:image" content="{{ site }}/{{ product.image }}">
+{% endblock %}
+
+{% block contenu %}
+<div class="card shadow-sm mb-4">
+    <div class="row g-0">
+        <div class="col-md-5">
+            <img class="img-fluid rounded-start fiche-img" src="/{{ product.image }}" alt="{{ product.name }}">
+        </div>
+        <div class="col-md-7">
+            <div class="card-body p-4">
+                <h1 class="h3">{{ product.name }}</h1>
+                <p class="text-body-secondary mb-2">Vendu par {{ product.vendeur }}</p>
+                <p class="fs-4 fw-semibold">{{ product.price|number_format(0, ',', ' ') }} Ar</p>
+
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" id="lien-produit" value="{{ lien }}" readonly aria-label="Lien du produit">
+                    <button type="button" class="btn btn-outline-secondary" id="copier-lien">Copier le lien</button>
+                </div>
+
+                {% if peutModifier %}
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-dark" href="/produit/{{ product.id }}/modifier">Modifier</a>
+                        <form method="post" action="/produit/{{ product.id }}/supprimer">
+                            <button type="submit" class="btn btn-outline-danger">Supprimer</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if autres is not empty %}
+    <h2 class="h5 mb-3">Du même vendeur</h2>
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        {% for autre in autres %}
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <img class="card-img-top carte-img" src="/{{ autre.image }}" alt="{{ autre.name }}">
+                    <div class="card-body">
+                        <h3 class="h6 card-title mb-1">
+                            <a class="link-dark text-decoration-none stretched-link" href="/produit/{{ autre.id }}">{{ autre.name }}</a>
+                        </h3>
+                        <p class="fw-semibold mb-0">{{ autre.price|number_format(0, ',', ' ') }} Ar</p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<a class="link-secondary" href="{{ retour }}">&larr; Retour</a>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/partage.js" nonce="{{ nonce }}"></script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.twig' %}
+{% set titre = client.nom %}
+{% set ariane = [['/', 'Accueil'], ['/admin/clients', 'Clients'], [null, client.nom]] %}
+
+{% block contenu %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{{ client.nom }}</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-dark" href="/admin/clients/{{ client.id }}/modifier">Modifier</a>
+        <a class="btn btn-outline-danger" href="/admin/clients/{{ client.id }}/supprimer">Supprimer</a>
+    </div>
+</div>
+
+<h2 class="h6 mb-2">Produits ({{ produits|length }})</h2>
+{% if produits is empty %}
+    <div class="text-center text-body-secondary py-5">Aucun produit.</div>
+{% else %}
+<div class="card shadow-sm">
+    <ul class="list-group list-group-flush">
+        {% for p in produits %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a class="link-dark" href="/produit/{{ p.id }}">{{ p.name }}</a>
+                <span class="text-nowrap">{{ p.price|number_format(0, ',', ' ') }} Ar</span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<a class="btn btn-outline-secondary mt-3" href="/admin/clients">Retour à la liste</a>
+{% endblock %}
