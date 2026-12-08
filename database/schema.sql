@@ -31,7 +31,7 @@ create table Ev_products
 (
     id     INTEGER PRIMARY KEY AUTOINCREMENT,
     name   varchar(255)   NOT NULL,
-    price  DECIMAL(10, 2) NOT NULL,
+    price  DECIMAL(10, 2) NOT NULL CHECK (price > 0),
     image  varchar(255)   NOT NULL,
     idUser INTEGER        NULL,
     FOREIGN KEY (idUser) REFERENCES user (id)
