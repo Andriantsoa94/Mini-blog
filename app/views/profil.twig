@@ -1,0 +1,50 @@
+{% extends 'base.twig' %}
+{% set titre = 'Mon profil' %}
+{% set ariane = [['/', 'Accueil'], [null, 'Mon profil']] %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h1 class="h4 mb-0">Mon profil</h1>
+                    <span class="badge text-bg-secondary">{{ profil.role }}</span>
+                </div>
+                <form method="post" action="/profil">
+                    {# @form-guard:token #}
+                    <input type="hidden" name="_token" value="{{ csrf_token('profil_form') }}">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label">Nom</label>
+                        <input type="text" class="form-control{{ erreurs.nom is defined ? ' is-invalid' : '' }}" id="nom" name="nom" value="{{ valeurs.nom|default('') }}" maxlength="200" required>
+                        {# @form-guard:error:nom #}
+                        {% if erreurs.nom is defined %}<div class="invalid-feedback">{{ erreurs.nom }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">E-mail</label>
+                        <input type="email" class="form-control{{ erreurs.email is defined ? ' is-invalid' : '' }}" id="email" name="email" value="{{ valeurs.email|default('') }}" maxlength="200">
+                        {# @form-guard:error:email #}
+                        {% if erreurs.email is defined %}<div class="invalid-feedback">{{ erreurs.email }}</div>{% endif %}
+                    </div>
+                    <hr class="my-4">
+                    <h2 class="h6 text-body-secondary mb-3">Changer de mot de passe (facultatif)</h2>
+                    <div class="mb-3">
+                        <label for="ancien_pwd" class="form-label">Ancien mot de passe</label>
+                        <input type="password" class="form-control{{ erreurs.ancien_pwd is defined ? ' is-invalid' : '' }}" id="ancien_pwd" name="ancien_pwd">
+                        {# @form-guard:error:ancien_pwd #}
+                        {% if erreurs.ancien_pwd is defined %}<div class="invalid-feedback">{{ erreurs.ancien_pwd }}</div>{% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label for="nouveau_pwd" class="form-label">Nouveau mot de passe</label>
+                        <input type="password" class="form-control{{ erreurs.nouveau_pwd is defined ? ' is-invalid' : '' }}" id="nouveau_pwd" name="nouveau_pwd" minlength="8">
+                        {# @form-guard:error:nouveau_pwd #}
+                        {% if erreurs.nouveau_pwd is defined %}<div class="invalid-feedback">{{ erreurs.nouveau_pwd }}</div>{% endif %}
+                        <div class="form-text">8 caractères minimum</div>
+                    </div>
+                    <button type="submit" class="btn btn-dark">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

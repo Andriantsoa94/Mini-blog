@@ -41,8 +41,8 @@
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | Terminé | 08/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
+| 6 | Tableau de bord | Terminé | 08/12/2026 |
+| 7 | Profil et paramètres | Terminé | 08/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -122,6 +122,7 @@
 | Produit (`produit_form.twig`) | `name` (obligatoire, max 255 car.) ; `price` (obligatoire, >= 1, entier) ; `idCategory` (optionnel) ; `image` (obligatoire à la création) | « Le nom du produit est obligatoire. » / « Le nom ne doit pas dépasser 255 caractères. » / « Le prix est obligatoire. » / « Le prix doit être un nombre valide. » / « Le prix doit être supérieur ou égal à 1. » / « L'image est obligatoire à la création. » |
 | Catégorie (`categorie_form.twig`) | `nom` (obligatoire, max 50 car., unique en base) | « Le nom de la catégorie est obligatoire. » / « Le nom ne doit pas dépasser 50 caractères. » |
 | Client (`client_form.twig`) | `nom` (obligatoire, unique en base) ; `pwd` (obligatoire à la création) | « Le nom du client est obligatoire. » / « Le mot de passe est obligatoire à la création. » |
+| Profil (`profil.twig`) | `nom` (obligatoire, max 200 car., unique en base) ; `email` (max 200 car.) ; `ancien_pwd` (optionnel) ; `nouveau_pwd` (min 8 car.) | « Le nom est obligatoire. » / « Le nom ne doit pas dépasser 200 caractères. » / « L'adresse e-mail est invalide. » / « L'e-mail ne doit pas dépasser 200 caractères. » / « Le nouveau mot de passe doit contenir au moins 8 caractères. » |
 <!-- @form-guard:doc-end -->
 
 ---
@@ -145,31 +146,37 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 08/12/2026 | ETU 2 |
+| Chiffre d'affaires | [x] | 08/12/2026 | ETU 2 |
+| Commandes en attente | [x] | 08/12/2026 | ETU 2 |
+| Choix de la période | [x] | 08/12/2026 | ETU 2 |
+| Graphique d'évolution adapté à la donnée | [x] | 08/12/2026 | ETU 2 |
+| Totaux identiques à ceux des listes | [x] | 08/12/2026 | ETU 2 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Histogramme en barres chronologique (SVG natif sans dépendance externe) affichant le chiffre d'affaires et le nombre de commandes par jour, adapté à une série temporelle (contrairement à un camembert).
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT
+    COALESCE(SUM(CASE WHEN created_at >= :debut_jour THEN 1 ELSE 0 END), 0) AS commandes_jour,
+    COALESCE(SUM(CASE WHEN created_at >= :debut AND status IN ('validated', 'delivered') THEN total ELSE 0 END), 0) AS ca,
+    COALESCE(SUM(CASE WHEN created_at >= :debut AND status IN ('draft', 'validated') THEN 1 ELSE 0 END), 0) AS en_attente,
+    COALESCE(SUM(CASE WHEN created_at >= :debut THEN 1 ELSE 0 END), 0) AS total_commandes
+FROM "Order"
+WHERE deleted_at IS NULL;
 ```
 
 ---
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Envoi d'une requête POST vers `/profil` avec `role=admin` ou `idType=1` bloqué explicitement en `403` dans `ProfilController::index()` ; de plus `FormGuard::valider('profil_form')` n'accepte que la liste blanche (`nom`, `email`, `ancien_pwd`, `nouveau_pwd`) et `ProfilModel::updateProfil()` n'inclut jamais `idType`. Vérifié par test automatisé SQLite : le rôle en base reste `client`.
 
 ---
 
