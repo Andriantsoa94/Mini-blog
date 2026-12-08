@@ -15,8 +15,9 @@ create table user
     id     INTEGER PRIMARY KEY AUTOINCREMENT,
     idType INTEGER      NOT NULL,
     nom    varchar(200) NOT NULL,
+    email  varchar(200) NULL,
     pwd    varchar(255) NOT NULL,
-    cree_le INTEGER     NULL DEFAULT (strftime('%s', 'now')),
+    deleted_at INTEGER  NULL,
     FOREIGN KEY (idType) REFERENCES role (id)
 );
 
@@ -30,6 +31,13 @@ create table tentative_connexion
     date_tentative INTEGER     NOT NULL
 );
 
+create table category
+(
+    id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom varchar(50) NOT NULL UNIQUE,
+    deleted_at INTEGER NULL
+);
+
 create table Ev_products
 (
     id     INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,9 +45,32 @@ create table Ev_products
     price  DECIMAL(10, 2) NOT NULL CHECK (price > 0),
     image  varchar(255)   NOT NULL,
     idUser INTEGER        NULL,
-    supprime_le INTEGER   NULL,
-    cree_le INTEGER       NULL DEFAULT (strftime('%s', 'now')),
-    FOREIGN KEY (idUser) REFERENCES user (id)
+    idCategory INTEGER    NULL,
+    deleted_at INTEGER    NULL,
+    FOREIGN KEY (idUser) REFERENCES user (id),
+    FOREIGN KEY (idCategory) REFERENCES category (id)
+);
+
+create table "Order"
+(
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    idUser     INTEGER        NOT NULL,
+    status     varchar(20)    NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    total      DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    created_at INTEGER        NOT NULL,
+    deleted_at INTEGER        NULL,
+    FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE CASCADE
+);
+
+create table OrderLine
+(
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    idOrder    INTEGER        NOT NULL,
+    idProduct  INTEGER        NULL,
+    quantity   INTEGER        NOT NULL CHECK (quantity > 0),
+    unit_price DECIMAL(10, 2) NOT NULL CHECK (unit_price > 0),
+    FOREIGN KEY (idOrder) REFERENCES "Order" (id) ON DELETE CASCADE,
+    FOREIGN KEY (idProduct) REFERENCES Ev_products (id) ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_cree_le ON Ev_products (cree_le);

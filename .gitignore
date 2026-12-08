@@ -1,5 +1,6 @@
 vendor/
-.vscode/
+.vscode/*
+!.vscode/launch.json
 app/config/config.php
 composer.lock
 .vagrant/

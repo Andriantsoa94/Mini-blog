@@ -9,6 +9,10 @@ use app\middlewares\ApiAuthMiddleware;
 use app\controllers\ApiProductController;
 use app\controllers\AdminController;
 use app\controllers\ClientController;
+use app\controllers\CategoryController;
+use app\controllers\DashboardController;
+use app\controllers\OrderController;
+use app\controllers\ProfilController;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
@@ -40,10 +44,27 @@ $router->group('', function (Router $router) {
     $router->get('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
+
+    $commande = new OrderController();
+    $router->get('/commandes', [$commande, 'index']);
+    $router->post('/commandes/nouvelle', [$commande, 'nouvelle']);
+    $router->get('/commandes/@id:[0-9]+', [$commande, 'show']);
+    $router->post('/commandes/@id:[0-9]+/lignes', [$commande, 'ajouterLigne']);
+    $router->post('/commandes/@id:[0-9]+/lignes/@ligne:[0-9]+', [$commande, 'ligne']);
+    $router->post('/commandes/@id:[0-9]+/statut', [$commande, 'statut']);
+
+    $profil = new ProfilController();
+    $router->get('/profil', [$profil, 'index']);
+    $router->post('/profil', [$profil, 'index']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
-    $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
+    $admin = new AdminController();
+    $router->get('/utilisateurs', [$admin, 'utilisateurs']);
+    $router->get('/tableau-de-bord', [new DashboardController(), 'index']);
+    $router->get('/corbeille', [$admin, 'corbeille']);
+    $router->post('/corbeille/@type/@id:[0-9]+/restaurer', [$admin, 'restaurer']);
+    $router->post('/corbeille/@type/@id:[0-9]+/supprimer-definitivement', [$admin, 'supprimerDefinitivement']);
 
     $client = new ClientController();
     $router->get('/clients', [$client, 'index']);
@@ -54,6 +75,15 @@ $router->group('/admin', function (Router $router) {
     $router->post('/clients/@id:[0-9]+/modifier', [$client, 'form']);
     $router->get('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
     $router->post('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
+
+    $categorie = new CategoryController();
+    $router->get('/categories', [$categorie, 'index']);
+    $router->get('/categories/nouveau', [$categorie, 'form']);
+    $router->post('/categories/nouveau', [$categorie, 'form']);
+    $router->get('/categories/@id:[0-9]+/modifier', [$categorie, 'form']);
+    $router->post('/categories/@id:[0-9]+/modifier', [$categorie, 'form']);
+    $router->get('/categories/@id:[0-9]+/supprimer', [$categorie, 'delete']);
+    $router->post('/categories/@id:[0-9]+/supprimer', [$categorie, 'delete']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
 
 $router->group('/api', function (Router $router) use ($app) {

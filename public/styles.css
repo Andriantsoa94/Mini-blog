@@ -32,6 +32,11 @@
     color: #212529;
 }
 
-code {
-    color: #495057;
+.quantite {
+    width: 5rem;
+}
+
+.logo {
+    height: 36px;
+    width: auto;
 }

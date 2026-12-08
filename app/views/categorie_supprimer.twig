@@ -1,0 +1,23 @@
+{% extends 'base.twig' %}
+{% set titre = 'Supprimer' %}
+{% set ariane = [['/', 'Accueil'], ['/admin/categories', 'Catégories'], [null, 'Supprimer']] %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h1 class="h5">Supprimer cette catégorie ?</h1>
+                <p class="fw-semibold mb-1">{{ categorie.nom }}</p>
+                <p class="text-body-secondary small">
+                    {% if nbProduits > 0 %}Ses {{ nbProduits }} produit(s) seront « Sans catégorie ». {% endif %}Les produits ne sont pas supprimés.
+                </p>
+                <form method="post" action="/admin/categories/{{ categorie.id }}/supprimer" class="d-flex justify-content-center gap-2">
+                    <a class="btn btn-outline-secondary" href="/admin/categories">Annuler</a>
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

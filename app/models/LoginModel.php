@@ -117,7 +117,7 @@ class LoginModel
     }
 
     public function nomExiste($nom) {
-        $stmt = $this->db->prepare("SELECT 1 FROM user WHERE nom = :nom LIMIT 1");
+        $stmt = $this->db->prepare("SELECT 1 FROM user WHERE nom = :nom AND deleted_at IS NULL LIMIT 1");
         $stmt->bindValue(':nom', trim($nom));
         $stmt->execute();
         return $stmt->fetchColumn() !== false;
@@ -198,7 +198,7 @@ class LoginModel
             "SELECT u.id, u.nom, u.idType, r.libelle AS role
              FROM user u
              JOIN role r ON r.id = u.idType
-             WHERE u.id = :id
+             WHERE u.id = :id AND u.deleted_at IS NULL
              LIMIT 1"
         );
         $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
@@ -211,7 +211,8 @@ class LoginModel
             "SELECT u.id, u.nom, r.libelle AS role, COUNT(p.id) AS nb_produits
              FROM user u
              JOIN role r ON r.id = u.idType
-             LEFT JOIN Ev_products p ON p.idUser = u.id AND p.supprime_le IS NULL
+             LEFT JOIN Ev_products p ON p.idUser = u.id AND p.deleted_at IS NULL
+             WHERE u.deleted_at IS NULL
              GROUP BY u.id, u.nom, r.libelle
              ORDER BY u.nom"
         );
@@ -223,7 +224,7 @@ class LoginModel
             "SELECT u.id, u.nom, u.pwd, u.idType, r.libelle AS role
              FROM user u
              JOIN role r ON r.id = u.idType
-             WHERE u.nom = :nom
+             WHERE u.nom = :nom AND u.deleted_at IS NULL
              LIMIT 1"
         );
         $stmt->bindValue(':nom', trim($nom));

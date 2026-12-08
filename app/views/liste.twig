@@ -12,9 +12,18 @@
 
 <form class="card card-body shadow-sm mb-3" id="filtres" method="get" action="/">
     <div class="row g-2 align-items-end">
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-3">
             <label for="q" class="form-label small text-body-secondary mb-1">Recherche</label>
             <input type="search" class="form-control" id="q" name="q" value="{{ criteres.q }}" maxlength="100" placeholder="Nom du produit">
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="categorie" class="form-label small text-body-secondary mb-1">Catégorie</label>
+            <select class="form-select" id="categorie" name="categorie">
+                <option value="">Toutes</option>
+                {% for c in categories %}
+                    <option value="{{ c.id }}"{% if criteres.categorie == c.id %} selected{% endif %}>{{ c.nom }}</option>
+                {% endfor %}
+            </select>
         </div>
         <div class="col-6 col-md-2">
             <label for="prix_min" class="form-label small text-body-secondary mb-1">Prix min</label>
@@ -24,7 +33,7 @@
             <label for="prix_max" class="form-label small text-body-secondary mb-1">Prix max</label>
             <input type="number" class="form-control" id="prix_max" name="prix_max" min="0" step="1" value="{{ criteres.prix_max }}">
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-1">
             <label for="tri" class="form-label small text-body-secondary mb-1">Tri</label>
             <select class="form-select" id="tri" name="tri">
                 {% for valeur, libelle in {'recent': 'Récents', 'nom': 'Nom', 'prix': 'Prix'} %}
@@ -78,6 +87,7 @@
                     </h2>
                     <p class="fw-semibold mb-0">{{ product.price|number_format(0, ',', ' ') }} Ar</p>
                     <small class="text-body-secondary">{{ product.vendeur }}</small>
+                    {% if product.categorie %}<span class="badge text-bg-light border ms-1">{{ product.categorie }}</span>{% endif %}
                 </div>
             </div>
         </div>

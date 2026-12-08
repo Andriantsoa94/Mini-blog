@@ -2,6 +2,7 @@
 
 namespace app\models;
 
+use app\utils\SoftDelete;
 use Flight;
 use PDO;
 
@@ -11,25 +12,22 @@ class ProductModel
 
     public const TRIS = ['recent' => 'p.id', 'nom' => 'p.name', 'prix' => 'p.price'];
 
-    private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, COALESCE(u.nom, 'E-Varotra') AS vendeur
+    private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, p.idCategory, c.nom AS categorie,
+            COALESCE(u.nom, 'E-Varotra') AS vendeur
         FROM Ev_products p
-        LEFT JOIN user u ON u.id = p.idUser";
+        LEFT JOIN user u ON u.id = p.idUser AND u.deleted_at IS NULL
+        LEFT JOIN category c ON c.id = p.idCategory AND c.deleted_at IS NULL";
 
     private static bool $schemaVerifie = false;
 
     public function __construct($db)
     {
         $this->db = $db;
-
-        if (!self::$schemaVerifie) {
-            $colonnes = $this->db->query("PRAGMA table_info(Ev_products)")->fetchAll(PDO::FETCH_COLUMN, 1);
-            foreach (['supprime_le', 'cree_le'] as $colonne) {
-                if (!in_array($colonne, $colonnes, true)) {
-                    $this->db->exec("ALTER TABLE Ev_products ADD COLUMN $colonne INTEGER NULL");
-                }
-            }
-            $this->db->exec("CREATE INDEX IF NOT EXISTS idx_products_cree_le ON Ev_products (cree_le)");
-            self::$schemaVerifie = true;
+        CategoryModel::creerTable($this->db);
+        SoftDelete::assurerColonnes($this->db);
+        $colonnes = $this->db->query("PRAGMA table_info(Ev_products)")->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!in_array('idCategory', $colonnes, true)) {
+            $this->db->exec("ALTER TABLE Ev_products ADD COLUMN idCategory INTEGER NULL");
         }
     }
 
@@ -60,13 +58,18 @@ class ProductModel
 
     private static function conditions(array $criteres): array
     {
-        $where = ['p.supprime_le IS NULL'];
+        $where = ['p.deleted_at IS NULL'];
         $params = [];
 
         $q = trim((string)($criteres['q'] ?? ''));
         if ($q !== '') {
             $where[] = "p.name LIKE :q ESCAPE '!'";
             $params[':q'] = '%' . strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        }
+
+        if (($criteres['categorie'] ?? null) !== null) {
+            $where[] = 'p.idCategory = :categorie';
+            $params[':categorie'] = $criteres['categorie'];
         }
 
         if (($criteres['prix_min'] ?? null) !== null) {
@@ -118,12 +121,12 @@ class ProductModel
 
     public function getAll(): array
     {
-        return $this->db->query(self::SELECT . " WHERE p.supprime_le IS NULL ORDER BY p.name")->fetchAll(PDO::FETCH_ASSOC);
+        return $this->db->query(self::SELECT . " WHERE p.deleted_at IS NULL ORDER BY p.name")->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getByUser($idUser)
     {
-        $stmt = $this->db->prepare("SELECT id, name, price, image, idUser FROM Ev_products WHERE idUser = :idUser AND supprime_le IS NULL ORDER BY name");
+        $stmt = $this->db->prepare(self::SELECT . " WHERE p.deleted_at IS NULL AND p.idUser = :idUser ORDER BY p.name");
         $stmt->bindValue(':idUser', (int)$idUser, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -131,7 +134,7 @@ class ProductModel
 
     public function getProduct($id)
     {
-        $stmt = $this->db->prepare(self::SELECT . " WHERE p.id = :id AND p.supprime_le IS NULL LIMIT 1");
+        $stmt = $this->db->prepare(self::SELECT . " WHERE p.deleted_at IS NULL AND p.id = :id LIMIT 1");
         $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -143,7 +146,7 @@ class ProductModel
     public function autresDuVendeur(array $product, int $limite = 4): array
     {
         $stmt = $this->db->prepare(
-            self::SELECT . " WHERE p.id <> :id AND p.idUser IS :idUser AND p.supprime_le IS NULL ORDER BY p.id DESC LIMIT :limite"
+            self::SELECT . " WHERE p.deleted_at IS NULL AND p.id <> :id AND p.idUser IS :idUser ORDER BY p.id DESC LIMIT :limite"
         );
         $stmt->bindValue(':id', (int)$product['id'], PDO::PARAM_INT);
         $stmt->bindValue(':idUser', $product['idUser'], $product['idUser'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
@@ -152,12 +155,12 @@ class ProductModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function create($name, $price, $image, $idUser)
+    public function create($name, $price, $image, $idUser, $idCategory = null)
     {
         $stmt = $this->db->prepare(
-            "INSERT INTO Ev_products (name, price, image, idUser, cree_le) VALUES (:name, :price, :image, :idUser, :cree_le)"
+            "INSERT INTO Ev_products (name, price, image, idUser, idCategory) VALUES (:name, :price, :image, :idUser, :idCategory)"
         );
-        $stmt->bindValue(':cree_le', time(), PDO::PARAM_INT);
+        $stmt->bindValue(':idCategory', $idCategory, $idCategory === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':name', $name);
         $stmt->bindValue(':price', $price);
         $stmt->bindValue(':image', $image);
@@ -167,11 +170,12 @@ class ProductModel
         return (int)$this->db->lastInsertId();
     }
 
-    public function update($id, $name, $price, $image)
+    public function update($id, $name, $price, $image, $idCategory = null)
     {
         $stmt = $this->db->prepare(
-            "UPDATE Ev_products SET name = :name, price = :price, image = :image WHERE id = :id"
+            "UPDATE Ev_products SET name = :name, price = :price, image = :image, idCategory = :idCategory WHERE id = :id"
         );
+        $stmt->bindValue(':idCategory', $idCategory, $idCategory === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':name', $name);
         $stmt->bindValue(':price', $price);
         $stmt->bindValue(':image', $image);
@@ -181,53 +185,38 @@ class ProductModel
 
     public function delete($id)
     {
-        $stmt = $this->db->prepare("UPDATE Ev_products SET supprime_le = :now WHERE id = :id AND supprime_le IS NULL");
-        $stmt->bindValue(':now', time(), PDO::PARAM_INT);
+        $stmt = $this->db->prepare("UPDATE Ev_products SET deleted_at = :now WHERE id = :id AND deleted_at IS NULL");
+        $stmt->bindValue(':now', SoftDelete::horodatage(), PDO::PARAM_INT);
         $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
         $stmt->execute();
     }
 
-    public function compterSupprimes(): int
-    {
-        return (int)$this->db->query("SELECT COUNT(*) FROM Ev_products WHERE supprime_le IS NOT NULL")->fetchColumn();
-    }
-
-    public function getSupprimes(): array
+    public function getCorbeille(): array
     {
         return $this->db->query(
-            "SELECT p.id, p.name, p.price, p.image, p.idUser, p.supprime_le, COALESCE(u.nom, 'E-Varotra') AS vendeur
-             FROM Ev_products p
-             LEFT JOIN user u ON u.id = p.idUser
-             WHERE p.supprime_le IS NOT NULL
-             ORDER BY p.supprime_le DESC"
+            "SELECT id, name, price, image, deleted_at FROM Ev_products WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC"
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getSupprime($id)
+    public function restaurer(int $id): void
     {
-        $stmt = $this->db->prepare(
-            "SELECT p.id, p.name, p.price, p.image, p.idUser, p.supprime_le, COALESCE(u.nom, 'E-Varotra') AS vendeur
-             FROM Ev_products p
-             LEFT JOIN user u ON u.id = p.idUser
-             WHERE p.id = :id AND p.supprime_le IS NOT NULL
-             LIMIT 1"
-        );
-        $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
-        $stmt->execute();
-        return $stmt->fetch(PDO::FETCH_ASSOC);
-    }
-
-    public function restaurer($id)
-    {
-        $stmt = $this->db->prepare("UPDATE Ev_products SET supprime_le = NULL WHERE id = :id AND supprime_le IS NOT NULL");
-        $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
+        $stmt = $this->db->prepare("UPDATE Ev_products SET deleted_at = NULL WHERE id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
     }
 
-    public function supprimerDefinitivement($id)
+    public function supprimerDefinitivement(int $id): ?string
     {
-        $stmt = $this->db->prepare("DELETE FROM Ev_products WHERE id = :id AND supprime_le IS NOT NULL");
-        $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
+        $stmt = $this->db->prepare("SELECT image FROM Ev_products WHERE id = :id AND deleted_at IS NOT NULL");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
+        $image = $stmt->fetchColumn();
+        if ($image === false) {
+            return null;
+        }
+        $del = $this->db->prepare("DELETE FROM Ev_products WHERE id = :id");
+        $del->bindValue(':id', $id, PDO::PARAM_INT);
+        $del->execute();
+        return is_string($image) ? $image : null;
     }
 }

@@ -1,6 +1,8 @@
 <?php
 namespace app\controllers;
 
+use app\models\CategoryModel;
+use app\models\ClientModel;
 use app\models\LoginModel;
 use app\models\ProductModel;
 use app\utils\Flash;
@@ -51,46 +53,53 @@ class AdminController
 
     public function corbeille()
     {
-        $model = new ProductModel(Flight::db());
-        Flight::render('admin_corbeille', ['products' => $model->getSupprimes()]);
-    }
-
-    public function restaurer($id)
-    {
-        $model   = new ProductModel(Flight::db());
-        $product = $this->produitSupprime($model, $id);
-        $model->restaurer((int) $product['id']);
-        Flash::succes('Produit restauré.');
-        Flight::redirect('/admin/corbeille');
-    }
-
-    public function confirmerSuppressionDefinitive($id)
-    {
-        $product = $this->produitSupprime(new ProductModel(Flight::db()), $id);
-        Flight::render('supprimer_confirmation', [
-            'product'      => $product,
-            'retour'       => '/admin/corbeille',
-            'action'       => '/admin/corbeille/' . (int) $product['id'] . '/supprimer',
-            'avertissement' => 'Action définitive.',
+        $db = Flight::db();
+        Flight::render('admin_corbeille', [
+            'produits'   => (new ProductModel($db))->getCorbeille(),
+            'categories' => (new CategoryModel($db))->getCorbeille(),
+            'clients'    => (new ClientModel($db))->getCorbeille(),
         ]);
     }
 
-    public function supprimerDefinitivement($id)
+    public function restaurer($type, $id)
     {
-        $model   = new ProductModel(Flight::db());
-        $product = $this->produitSupprime($model, $id);
-        $model->supprimerDefinitivement((int) $product['id']);
-        ImageUpload::supprimer($product['image']);
-        Flash::succes('Produit supprimé définitivement.');
+        $db = Flight::db();
+        $id = (int) $id;
+        match ($type) {
+            'produit'   => (new ProductModel($db))->restaurer($id),
+            'categorie' => (new CategoryModel($db))->restaurer($id),
+            'client'    => (new ClientModel($db))->restaurer($id),
+            default     => Flight::notFound(),
+        };
+        Flash::succes('Élément restauré.');
         Flight::redirect('/admin/corbeille');
     }
 
-    private function produitSupprime(ProductModel $model, $id): array
+    public function supprimerDefinitivement($type, $id)
     {
-        $product = $model->getSupprime($id);
-        if (!$product) {
-            Flight::halt(404, Flight::view()->fetch('404', ['message' => "Ce produit n'est pas dans la corbeille."]));
+        $db = Flight::db();
+        $id = (int) $id;
+        try {
+            if ($type === 'produit') {
+                $image = (new ProductModel($db))->supprimerDefinitivement($id);
+                if ($image !== null) {
+                    ImageUpload::supprimer($image);
+                }
+            } elseif ($type === 'categorie') {
+                (new CategoryModel($db))->supprimerDefinitivement($id);
+            } elseif ($type === 'client') {
+                (new ClientModel($db))->supprimerDefinitivement($id);
+            } else {
+                Flight::notFound();
+                return;
+            }
+        } catch (\PDOException $e) {
+            error_log('Suppression définitive : ' . $e->getMessage());
+            Flash::erreur('Suppression définitive impossible.');
+            Flight::redirect('/admin/corbeille');
+            return;
         }
-        return $product;
+        Flash::succes('Élément supprimé définitivement.');
+        Flight::redirect('/admin/corbeille');
     }
 }
