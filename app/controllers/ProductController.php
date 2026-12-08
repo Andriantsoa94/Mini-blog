@@ -6,6 +6,7 @@ use app\models\CategoryModel;
 use app\models\ProductModel;
 use app\utils\Droits;
 use app\utils\Flash;
+use app\utils\FormGuard;
 use app\utils\ImageUpload;
 use app\utils\Liste;
 use app\utils\Role;
@@ -108,12 +109,26 @@ class ProductController
             'price' => $request->data->price ?? '',
             'idCategory' => self::idOuNull($request->data->idCategory ?? null),
         ];
+
+        if (!FormGuard::verifierJeton('produit_form', $request->data->_token ?? null)) {
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', $valeurs);
+            Flight::redirect('/produits/nouveau');
+            return;
+        }
+
+        $check = FormGuard::valider('produit_form', $valeurs, false);
+        if ($check['erreurs'] !== []) {
+            Flash::erreurs($check['erreurs'], $valeurs);
+            Flight::redirect('/produits/nouveau');
+            return;
+        }
+
         $error = $this->valider($valeurs);
         if ($error === null) {
             [$valeurs['image'], $error] = ImageUpload::enregistrer($request->files->image);
         }
         if ($error !== null) {
-            Flash::erreur($error, $valeurs);
+            Flash::erreurs(['image' => $error], $valeurs);
             Flight::redirect('/produits/nouveau');
             return;
         }
@@ -152,14 +167,29 @@ class ProductController
             'image' => $product['image'],
             'idCategory' => self::idOuNull($request->data->idCategory ?? null),
         ];
+        $redirectUrl = '/produit/' . (int)$product['id'] . '/modifier';
+
+        if (!FormGuard::verifierJeton('produit_form', $request->data->_token ?? null)) {
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
+            Flight::redirect($redirectUrl);
+            return;
+        }
+
+        $check = FormGuard::valider('produit_form', $valeurs, true);
+        if ($check['erreurs'] !== []) {
+            Flash::erreurs($check['erreurs'], ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
+            Flight::redirect($redirectUrl);
+            return;
+        }
+
         $error = $this->valider($valeurs);
         $fichier = $request->files->image;
         if ($error === null && ($fichier['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             [$valeurs['image'], $error] = ImageUpload::enregistrer($fichier);
         }
         if ($error !== null) {
-            Flash::erreur($error, ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
-            Flight::redirect('/produit/' . (int)$product['id'] . '/modifier');
+            Flash::erreurs(['image' => $error], ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
+            Flight::redirect($redirectUrl);
             return;
         }
 

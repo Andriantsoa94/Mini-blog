@@ -11,6 +11,7 @@
             "name": "Launch Built-in Web Server (FlightPHP)",
             "type": "php",
             "request": "launch",
+            "preLaunchTask": "Prepare & Free Port 8000",
             "runtimeArgs": [
                 "-dxdebug.mode=debug",
                 "-dxdebug.start_with_request=yes",

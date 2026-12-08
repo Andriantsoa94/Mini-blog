@@ -16,13 +16,19 @@
                     <div class="alert alert-danger py-2">{{ error }}</div>
                 {% endif %}
                 <form method="post" action="{{ action }}">
+                    {# @form-guard:token #}
+                    <input type="hidden" name="_token" value="{{ csrf_token('client_form') }}">
                     <div class="mb-3">
                         <label for="nom" class="form-label">Nom</label>
-                        <input type="text" class="form-control" id="nom" name="nom" value="{{ valeurs.nom|default('') }}" required autofocus>
+                        <input type="text" class="form-control{{ erreurs.nom is defined ? ' is-invalid' : '' }}" id="nom" name="nom" value="{{ valeurs.nom|default('') }}" required autofocus>
+                        {# @form-guard:error:nom #}
+                        {% if erreurs.nom is defined %}<div class="invalid-feedback">{{ erreurs.nom }}</div>{% endif %}
                     </div>
                     <div class="mb-4">
                         <label for="pwd" class="form-label">Mot de passe{% if id %} <span class="text-body-secondary small">(vide = inchangé)</span>{% endif %}</label>
-                        <input type="password" class="form-control" id="pwd" name="pwd"{% if not id %} required{% endif %}>
+                        <input type="password" class="form-control{{ erreurs.pwd is defined ? ' is-invalid' : '' }}" id="pwd" name="pwd"{% if not id %} required{% endif %}>
+                        {# @form-guard:error:pwd #}
+                        {% if erreurs.pwd is defined %}<div class="invalid-feedback">{{ erreurs.pwd }}</div>{% endif %}
                     </div>
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-dark">Enregistrer</button>

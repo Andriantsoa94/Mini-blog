@@ -11,6 +11,19 @@ final class Flash
 		$_SESSION['flash']['saisie'] = $saisie;
 	}
 
+	public static function erreurs(array $erreurs, array $saisie = []): void
+	{
+		$_SESSION['flash']['erreurs'] = $erreurs;
+		$_SESSION['flash']['saisie'] = $saisie;
+	}
+
+	public static function prendreErreurs(): array
+	{
+		$erreurs = $_SESSION['flash']['erreurs'] ?? [];
+		unset($_SESSION['flash']['erreurs']);
+		return is_array($erreurs) ? $erreurs : [];
+	}
+
 	public static function succes(string $message): void
 	{
 		$_SESSION['flash']['succes'] = $message;
