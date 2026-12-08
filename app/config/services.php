@@ -5,6 +5,7 @@ use flight\database\PdoWrapper;
 use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
+use app\utils\TwigView;
 
 $ds = DIRECTORY_SEPARATOR;
 
@@ -112,3 +113,5 @@ $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $co
 // $app->register('redis', Redis::class, [ $config['redis']['host'], $config['redis']['port'] ]);
 
 // Add more service registrations below as needed
+
+$app->register('view', TwigView::class, [$app->get('flight.views.path')]);

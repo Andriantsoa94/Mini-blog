@@ -1,0 +1,79 @@
+{% set menu = [['/', 'Accueil']] %}
+{% if utilisateur is null %}
+    {% set menu = menu|merge([['/login', 'Connexion'], ['/register', 'Inscription']]) %}
+{% else %}
+    {% set menu = menu|merge([['/mes-produits', est_admin(utilisateur) ? 'Gestion' : 'Mes produits'], ['/produits/nouveau', 'Ajouter']]) %}
+    {% if est_admin(utilisateur) %}
+        {% set menu = menu|merge([['/admin/clients', 'Clients'], ['/admin/utilisateurs', 'Utilisateurs']]) %}
+    {% endif %}
+{% endif %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titre|default('E-Varotra') }} - E-Varotra</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/styles.css">
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-body-tertiary d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-md bg-white border-bottom">
+        <div class="container">
+            <a class="navbar-brand fw-semibold" href="/">E-Varotra</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav ms-auto">
+                    {% for item in menu %}
+                        <li class="nav-item">
+                            <a class="nav-link{{ item[0] == chemin ? ' active fw-semibold' }}" href="{{ item[0] }}"{% if item[0] == chemin %} aria-current="page"{% endif %}>{{ item[1] }}</a>
+                        </li>
+                    {% endfor %}
+                    {% if utilisateur %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/logout">Déconnexion <span class="text-body-secondary">({{ utilisateur.nom }})</span></a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <main class="container py-4 flex-grow-1">
+        {% if ariane is defined %}
+            <nav aria-label="Fil d'Ariane">
+                <ol class="breadcrumb small">
+                    {% for etape in ariane %}
+                        {% if etape[0] is not null %}
+                            <li class="breadcrumb-item"><a class="link-secondary" href="{{ etape[0] }}">{{ etape[1] }}</a></li>
+                        {% else %}
+                            <li class="breadcrumb-item active" aria-current="page">{{ etape[1] }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ol>
+            </nav>
+        {% endif %}
+        {% set succes = flash('succes') %}
+        {% if succes %}
+            <div class="alert alert-secondary alert-dismissible fade show" role="status">
+                {{ succes }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        {% endif %}
+        {% set erreur = flash('erreur') %}
+        {% if erreur %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ erreur }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        {% endif %}
+        {% block contenu %}{% endblock %}
+    </main>
+    <footer class="border-top bg-white py-3 text-center small text-body-secondary">
+        &copy; {{ "now"|date("Y") }} E-Varotra
+    </footer>
+    <script src="/js/bootstrap.bundle.min.js" nonce="{{ nonce }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
