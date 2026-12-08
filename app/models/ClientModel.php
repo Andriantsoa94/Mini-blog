@@ -77,11 +77,16 @@ class ClientModel
     public function delete($id)
     {
         $this->db->beginTransaction();
-        foreach (['DELETE FROM Ev_products WHERE idUser = :id', 'DELETE FROM auth_tokens WHERE user_id = :id', 'DELETE FROM user WHERE id = :id'] as $sql) {
-            $stmt = $this->db->prepare($sql);
-            $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
-            $stmt->execute();
+        try {
+            foreach (['DELETE FROM Ev_products WHERE idUser = :id', 'DELETE FROM auth_tokens WHERE user_id = :id', 'DELETE FROM user WHERE id = :id'] as $sql) {
+                $stmt = $this->db->prepare($sql);
+                $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+                $stmt->execute();
+            }
+            $this->db->commit();
+        } catch (\PDOException $e) {
+            $this->db->rollBack();
+            throw $e;
         }
-        $this->db->commit();
     }
 }
