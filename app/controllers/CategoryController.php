@@ -3,6 +3,7 @@ namespace app\controllers;
 
 use app\models\CategoryModel;
 use app\utils\Flash;
+use app\utils\FormGuard;
 use Flight;
 
 class CategoryController
@@ -33,17 +34,24 @@ class CategoryController
 
         $nom = Flight::request()->data->nom;
         $nom = is_string($nom) ? trim($nom) : '';
+        $redirectUrl = $id === null ? '/admin/categories/nouveau' : "/admin/categories/$id/modifier";
 
-        $error = null;
-        if ($nom === '' || mb_strlen($nom) > 50) {
-            $error = 'Nom obligatoire (50 caractères max).';
-        } elseif ($model->nomPris($nom, $id ?? 0)) {
-            $error = 'Cette catégorie existe déjà.';
+        if (!FormGuard::verifierJeton('categorie_form', Flight::request()->data->_token ?? null)) {
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom]);
+            Flight::redirect($redirectUrl);
+            return;
         }
 
-        if ($error) {
-            Flash::erreur($error, ['nom' => $nom]);
-            Flight::redirect($id === null ? '/admin/categories/nouveau' : "/admin/categories/$id/modifier");
+        $check = FormGuard::valider('categorie_form', ['nom' => $nom], $id !== null);
+        if ($check['erreurs'] !== []) {
+            Flash::erreurs($check['erreurs'], $check['valeurs']);
+            Flight::redirect($redirectUrl);
+            return;
+        }
+
+        if ($model->nomPris($nom, $id ?? 0)) {
+            Flash::erreurs(['nom' => 'Cette catégorie existe déjà.'], ['nom' => $nom]);
+            Flight::redirect($redirectUrl);
             return;
         }
 

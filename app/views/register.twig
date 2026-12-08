@@ -11,13 +11,19 @@
                     <div class="alert alert-danger py-2">{{ error }}</div>
                 {% endif %}
                 <form method="post" action="/register">
+                    {# @form-guard:token #}
+                    <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
                     <div class="mb-3">
                         <label for="nom" class="form-label">Nom</label>
-                        <input type="text" class="form-control" id="nom" name="nom" value="{{ nom }}" maxlength="50" required autofocus>
+                        <input type="text" class="form-control{{ erreurs.nom is defined ? ' is-invalid' : '' }}" id="nom" name="nom" value="{{ nom }}" maxlength="50" required autofocus>
+                        {# @form-guard:error:nom #}
+                        {% if erreurs.nom is defined %}<div class="invalid-feedback">{{ erreurs.nom }}</div>{% endif %}
                     </div>
                     <div class="mb-3">
                         <label for="pwd" class="form-label">Mot de passe</label>
-                        <input type="password" class="form-control" id="pwd" name="pwd" minlength="8" required>
+                        <input type="password" class="form-control{{ erreurs.pwd is defined ? ' is-invalid' : '' }}" id="pwd" name="pwd" minlength="8" required>
+                        {# @form-guard:error:pwd #}
+                        {% if erreurs.pwd is defined %}<div class="invalid-feedback">{{ erreurs.pwd }}</div>{% endif %}
                         <div class="form-text">8 caractères minimum</div>
                     </div>
                     <button type="submit" class="btn btn-dark w-100">S'inscrire</button>

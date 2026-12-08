@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\LoginModel;
 use app\utils\Flash;
+use app\utils\FormGuard;
 use app\utils\Role;
 use Flight;
 use Flight\Engine;
@@ -47,8 +48,15 @@ class LoginController
         $nom = trim($request->data->nom ?? '');
         $pwd = $request->data->pwd ?? '';
 
-        if ($nom === '' || $pwd === '') {
-            Flash::erreur('Veuillez remplir tous les champs.', ['nom' => $nom]);
+        if (!FormGuard::verifierJeton('login', $request->data->_token ?? null)) {
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom]);
+            Flight::redirect('/login');
+            return;
+        }
+
+        $check = FormGuard::valider('login', ['nom' => $nom, 'pwd' => $pwd]);
+        if ($check['erreurs'] !== []) {
+            Flash::erreurs($check['erreurs'], $check['valeurs']);
             Flight::redirect('/login');
             return;
         }
@@ -120,9 +128,21 @@ class LoginController
         $nom      = trim($request->data->nom ?? '');
         $pwd      = $request->data->pwd ?? '';
 
-        $error = null;
-        if ($error !== null) {
-            Flash::erreur($error, ['nom' => $nom]);
+        if (!FormGuard::verifierJeton('register', $request->data->_token ?? null)) {
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom]);
+            Flight::redirect('/register');
+            return;
+        }
+
+        $check = FormGuard::valider('register', ['nom' => $nom, 'pwd' => $pwd]);
+        if ($check['erreurs'] !== []) {
+            Flash::erreurs($check['erreurs'], $check['valeurs']);
+            Flight::redirect('/register');
+            return;
+        }
+
+        if ($model->nomExiste($nom)) {
+            Flash::erreurs(['nom' => 'Ce nom est déjà utilisé.'], ['nom' => $nom]);
             Flight::redirect('/register');
             return;
         }

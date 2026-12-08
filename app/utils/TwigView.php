@@ -17,6 +17,7 @@ class TwigView
         $this->twig->addFunction(new TwigFunction('flash', [Flash::class, 'prendre']));
         $this->twig->addFunction(new TwigFunction('liste_url', [Liste::class, 'url']));
         $this->twig->addFunction(new TwigFunction('est_admin', [Role::class, 'estAdmin']));
+        $this->twig->addFunction(new TwigFunction('csrf_token', [FormGuard::class, 'genererJeton']));
     }
 
     public function render(string $vue, ?array $donnees = null): void
@@ -27,6 +28,7 @@ class TwigView
     public function fetch(string $vue, ?array $donnees = null): string
     {
         return $this->twig->render($vue . '.twig', ($donnees ?? []) + [
+            'erreurs'     => Flash::prendreErreurs(),
             'utilisateur' => $_SESSION['user'] ?? null,
             'chemin'      => parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH),
             'nonce'       => (string) Flight::get('csp_nonce'),

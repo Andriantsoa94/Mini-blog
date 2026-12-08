@@ -16,32 +16,43 @@
                     <div class="alert alert-danger py-2">{{ error }}</div>
                 {% endif %}
                 <form method="post" action="{{ action }}" enctype="multipart/form-data">
+                    {# @form-guard:token #}
+                    <input type="hidden" name="_token" value="{{ csrf_token('produit_form') }}">
                     <div class="mb-3">
                         <label for="name" class="form-label">Nom</label>
-                        <input type="text" class="form-control" id="name" name="name" value="{{ valeurs.name|default('') }}" maxlength="255" required>
+                        <input type="text" class="form-control{{ erreurs.name is defined ? ' is-invalid' : '' }}" id="name" name="name" value="{{ valeurs.name|default('') }}" maxlength="255" required>
+                        {# @form-guard:error:name #}
+                        {% if erreurs.name is defined %}<div class="invalid-feedback">{{ erreurs.name }}</div>{% endif %}
                     </div>
                     <div class="mb-3">
                         <label for="price" class="form-label">Prix</label>
-                        <div class="input-group">
-                            <input type="number" class="form-control" id="price" name="price" value="{{ valeurs.price|default('') }}" min="1" step="1" required>
+                        <div class="input-group has-validation">
+                            <input type="number" class="form-control{{ erreurs.price is defined ? ' is-invalid' : '' }}" id="price" name="price" value="{{ valeurs.price|default('') }}" min="1" step="1" required>
                             <span class="input-group-text">Ar</span>
+                        
+                        {# @form-guard:error:price #}
+                        {% if erreurs.price is defined %}<div class="invalid-feedback">{{ erreurs.price }}</div>{% endif %}
                         </div>
                     </div>
                     <div class="mb-3">
                         <label for="idCategory" class="form-label">Catégorie</label>
-                        <select class="form-select" id="idCategory" name="idCategory">
+                        <select class="form-select{{ erreurs.idCategory is defined ? ' is-invalid' : '' }}" id="idCategory" name="idCategory">
                             <option value="">Sans catégorie</option>
                             {% for c in categories %}
                                 <option value="{{ c.id }}"{% if valeurs.idCategory|default(null) == c.id %} selected{% endif %}>{{ c.nom }}</option>
                             {% endfor %}
                         </select>
+                        {# @form-guard:error:idCategory #}
+                        {% if erreurs.idCategory is defined %}<div class="invalid-feedback">{{ erreurs.idCategory }}</div>{% endif %}
                     </div>
                     <div class="mb-4">
                         <label for="image" class="form-label">{{ id ? 'Nouvelle image (facultatif)' : 'Image' }}</label>
                         {% if imageActuelle %}
                             <div class="mb-2"><img class="miniature rounded border" src="/{{ imageActuelle }}" alt="Image actuelle"></div>
                         {% endif %}
-                        <input type="file" class="form-control" id="image" name="image" accept="image/jpeg,image/png,image/webp"{% if not id %} required{% endif %}>
+                        <input type="file" class="form-control{{ erreurs.image is defined ? ' is-invalid' : '' }}" id="image" name="image" accept="image/jpeg,image/png,image/webp"{% if not id %} required{% endif %}>
+                        {# @form-guard:error:image #}
+                        {% if erreurs.image is defined %}<div class="invalid-feedback">{{ erreurs.image }}</div>{% endif %}
                         <div class="form-text">JPEG, PNG, WebP · 2 Mo max</div>
                     </div>
                     <div class="d-flex gap-2">

@@ -4,6 +4,7 @@ namespace app\controllers;
 use app\models\ClientModel;
 use app\models\ProductModel;
 use app\utils\Flash;
+use app\utils\FormGuard;
 use app\utils\ImageUpload;
 use Flight;
 
@@ -47,19 +48,24 @@ class ClientController
         $data = Flight::request()->data;
         $nom = is_string($data->nom) ? trim($data->nom) : '';
         $pwd = is_string($data->pwd) ? $data->pwd : '';
+        $redirectUrl = $id === null ? '/admin/clients/nouveau' : "/admin/clients/$id/modifier";
 
-        $error = null;
-        if ($nom === '') {
-            $error = 'Nom obligatoire.';
-        } elseif ($model->nomPris($nom, $id ?? 0)) {
-            $error = 'Ce nom est déjà pris.';
-        } elseif ($id === null && $pwd === '') {
-            $error = 'Mot de passe obligatoire.';
+        if (!FormGuard::verifierJeton('client_form', $data->_token ?? null)) {
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom]);
+            Flight::redirect($redirectUrl);
+            return;
         }
 
-        if ($error) {
-            Flash::erreur($error, ['nom' => $nom]);
-            Flight::redirect($id === null ? '/admin/clients/nouveau' : "/admin/clients/$id/modifier");
+        $check = FormGuard::valider('client_form', ['nom' => $nom, 'pwd' => $pwd], $id !== null);
+        if ($check['erreurs'] !== []) {
+            Flash::erreurs($check['erreurs'], $check['valeurs']);
+            Flight::redirect($redirectUrl);
+            return;
+        }
+
+        if ($model->nomPris($nom, $id ?? 0)) {
+            Flash::erreurs(['nom' => 'Ce nom est déjà pris.'], ['nom' => $nom]);
+            Flight::redirect($redirectUrl);
             return;
         }
 
