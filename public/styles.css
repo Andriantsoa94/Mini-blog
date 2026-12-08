@@ -35,3 +35,8 @@
 .quantite {
     width: 5rem;
 }
+
+.logo {
+    height: 36px;
+    width: auto;
+}
