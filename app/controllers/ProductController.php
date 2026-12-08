@@ -223,8 +223,7 @@ class ProductController
             Flight::redirect('/produit/' . (int)$product['id']);
             return;
         }
-        ImageUpload::supprimer($product['image']);
-        Flash::succes('Produit supprimé.');
+        Flash::succes('Produit déplacé dans la corbeille.');
         Flight::redirect(self::retourListe());
     }
 

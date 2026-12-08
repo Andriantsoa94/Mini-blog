@@ -53,7 +53,11 @@ $router->group('', function (Router $router) {
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
-    $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
+    $admin = new AdminController();
+    $router->get('/utilisateurs', [$admin, 'utilisateurs']);
+    $router->get('/corbeille', [$admin, 'corbeille']);
+    $router->post('/corbeille/@type/@id:[0-9]+/restaurer', [$admin, 'restaurer']);
+    $router->post('/corbeille/@type/@id:[0-9]+/supprimer-definitivement', [$admin, 'supprimerDefinitivement']);
 
     $client = new ClientController();
     $router->get('/clients', [$client, 'index']);

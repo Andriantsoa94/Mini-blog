@@ -16,6 +16,7 @@ create table user
     idType INTEGER      NOT NULL,
     nom    varchar(200) NOT NULL,
     pwd    varchar(255) NOT NULL,
+    deleted_at INTEGER  NULL,
     FOREIGN KEY (idType) REFERENCES role (id)
 );
 
@@ -30,7 +31,8 @@ create table tentative_connexion
 create table category
 (
     id  INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom varchar(50) NOT NULL UNIQUE
+    nom varchar(50) NOT NULL UNIQUE,
+    deleted_at INTEGER NULL
 );
 
 create table Ev_products
@@ -41,6 +43,7 @@ create table Ev_products
     image  varchar(255)   NOT NULL,
     idUser INTEGER        NULL,
     idCategory INTEGER    NULL,
+    deleted_at INTEGER    NULL,
     FOREIGN KEY (idUser) REFERENCES user (id),
     FOREIGN KEY (idCategory) REFERENCES category (id)
 );
@@ -52,6 +55,7 @@ create table "Order"
     status     varchar(20)    NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     total      DECIMAL(10, 2) NOT NULL DEFAULT 0,
     created_at INTEGER        NOT NULL,
+    deleted_at INTEGER        NULL,
     FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE CASCADE
 );
 
