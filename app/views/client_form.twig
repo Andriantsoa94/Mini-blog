@@ -1,0 +1,36 @@
+{% extends 'base.twig' %}
+{% set titre = id ? 'Modifier le client' : 'Nouveau client' %}
+{% set action = id ? '/admin/clients/' ~ id ~ '/modifier' : '/admin/clients/nouveau' %}
+{% set retour = id ? '/admin/clients/' ~ id : '/admin/clients' %}
+{% set ariane = id
+    ? [['/', 'Accueil'], ['/admin/clients', 'Clients'], [retour, valeurs.nom|default('Client')], [null, 'Modifier']]
+    : [['/', 'Accueil'], ['/admin/clients', 'Clients'], [null, 'Nouveau']] %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">{{ titre }}</h1>
+                {% if error %}
+                    <div class="alert alert-danger py-2">{{ error }}</div>
+                {% endif %}
+                <form method="post" action="{{ action }}">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label">Nom</label>
+                        <input type="text" class="form-control" id="nom" name="nom" value="{{ valeurs.nom|default('') }}" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label for="pwd" class="form-label">Mot de passe{% if id %} <span class="text-body-secondary small">(vide = inchangé)</span>{% endif %}</label>
+                        <input type="password" class="form-control" id="pwd" name="pwd"{% if not id %} required{% endif %}>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark">Enregistrer</button>
+                        <a class="btn btn-outline-secondary" href="{{ retour }}">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

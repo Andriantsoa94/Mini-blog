@@ -1,17 +1,19 @@
-<?php $titre = 'Inscription'; include __DIR__ . '/partials/header.php'; ?>
+{% extends 'base.twig' %}
+{% set titre = 'Inscription' %}
 
+{% block contenu %}
 <div class="row justify-content-center">
     <div class="col-sm-8 col-md-6 col-lg-4">
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h4 mb-3">Inscription</h1>
-                <?php if (!empty($error)): ?>
-                    <div class="alert alert-danger py-2"><?= htmlspecialchars($error) ?></div>
-                <?php endif; ?>
+                {% if error %}
+                    <div class="alert alert-danger py-2">{{ error }}</div>
+                {% endif %}
                 <form method="post" action="/register">
                     <div class="mb-3">
                         <label for="nom" class="form-label">Nom</label>
-                        <input type="text" class="form-control" id="nom" name="nom" value="<?= htmlspecialchars($nom ?? '') ?>" maxlength="50" required autofocus>
+                        <input type="text" class="form-control" id="nom" name="nom" value="{{ nom }}" maxlength="50" required autofocus>
                     </div>
                     <div class="mb-3">
                         <label for="pwd" class="form-label">Mot de passe</label>
@@ -25,5 +27,4 @@
         </div>
     </div>
 </div>
-
-<?php include __DIR__ . '/partials/footer.php'; ?>
+{% endblock %}
