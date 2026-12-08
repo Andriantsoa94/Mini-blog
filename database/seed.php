@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../app/utils/Role.php';
+require __DIR__ . '/../app/models/ClientModel.php';
 
 use app\utils\Role;
 
@@ -45,3 +46,19 @@ foreach ($comptes as $nom => [$role, $pwd, $produits]) {
     printf("Créé : %-6s (%s) mot de passe : %s, %d produit(s)\n", $nom, Role::LIBELLES[$role], $pwd, count($produits));
 }
 $db->commit();
+
+new \app\models\ClientModel($db);
+$clients = [
+    ['Rakoto Jean', '034 12 345 67', 'rakoto@example.mg', 'Lot II A 45, Antananarivo'],
+    ['Rasoa Marie', '032 98 765 43', null, 'Ambohijatovo, Antananarivo'],
+    ['Randria Paul', null, 'paul.randria@example.mg', null],
+];
+$client = $db->prepare('INSERT INTO client (nom, telephone, email, adresse) VALUES (?, ?, ?, ?)');
+if ((int) $db->query('SELECT COUNT(*) FROM client')->fetchColumn() === 0) {
+    foreach ($clients as $ligne) {
+        $client->execute($ligne);
+    }
+    echo 'Créé : ' . count($clients) . " client(s)\n";
+} else {
+    echo "Clients déjà présents\n";
+}
