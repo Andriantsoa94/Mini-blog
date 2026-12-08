@@ -1,5 +1,6 @@
 {% extends 'base.twig' %}
 {% set titre = 'Commande #' ~ commande.id %}
+{% set ariane = [['/', 'Accueil'], [null, 'Commande']] %}
 
 {% block contenu %}
 <h1 class="h3">Commande #{{ commande.id }} <span class="badge text-bg-secondary fs-6">{{ statuts[commande.status] }}</span></h1>
