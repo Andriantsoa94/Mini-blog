@@ -28,3 +28,11 @@ insert into Ev_products (name, price, image, idUser, idCategory)
 values ('Tablette Samsung Galaxy Tab A8', 650000, 'images/1.jpg', 2, 3),
        ('Housse de protection tablette', 30000, 'images/2.jpg', 2, 4),
        ('Disque SSD Kingston 480GB', 210000, 'images/3.jpg', 3, 2);
+
+-- Une commande validée d'alice (prix unitaires copiés, total = 2 x 210000 + 45000)
+insert into "Order" (id, idUser, status, total, created_at)
+values (1, 2, 'validated', 465000, strftime('%s', 'now'));
+
+insert into OrderLine (idOrder, idProduct, quantity, unit_price)
+values (1, 13, 2, 210000),
+       (1, 7, 1, 45000);

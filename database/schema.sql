@@ -45,6 +45,27 @@ create table Ev_products
     FOREIGN KEY (idCategory) REFERENCES category (id)
 );
 
+create table "Order"
+(
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    idUser     INTEGER        NOT NULL,
+    status     varchar(20)    NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    total      DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    created_at INTEGER        NOT NULL,
+    FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE CASCADE
+);
+
+create table OrderLine
+(
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    idOrder    INTEGER        NOT NULL,
+    idProduct  INTEGER        NULL,
+    quantity   INTEGER        NOT NULL CHECK (quantity > 0),
+    unit_price DECIMAL(10, 2) NOT NULL CHECK (unit_price > 0),
+    FOREIGN KEY (idOrder) REFERENCES "Order" (id) ON DELETE CASCADE,
+    FOREIGN KEY (idProduct) REFERENCES Ev_products (id) ON DELETE SET NULL
+);
+
 CREATE TABLE IF NOT EXISTS auth_tokens
 (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
