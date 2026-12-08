@@ -87,6 +87,11 @@ final class FormGuard
                 continue;
             }
 
+            if ($type === 'email' && filter_var($str, FILTER_VALIDATE_EMAIL) === false) {
+                $erreurs[$name] = $messages['email'] ?? "$label doit être une adresse e-mail valide.";
+                continue;
+            }
+
             if ($type === 'number') {
                 if (!empty($rules['integer'])) {
                     if (filter_var($str, FILTER_VALIDATE_INT) === false) {

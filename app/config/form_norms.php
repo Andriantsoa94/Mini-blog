@@ -155,4 +155,51 @@ return [
             ],
         ],
     ],
+    'profil_form' => [
+        'label' => 'Profil',
+        'view' => 'app/views/profil.twig',
+        'controller' => 'app/controllers/ProfilController.php',
+        'value_var' => 'valeurs',
+        'fields' => [
+            'nom' => [
+                'label' => 'Nom',
+                'type' => 'text',
+                'required' => true,
+                'maxlength' => 200,
+                'preserve' => true,
+                'unique_note' => 'unique en base',
+                'messages' => [
+                    'required' => 'Le nom est obligatoire.',
+                    'maxlength' => 'Le nom ne doit pas dépasser 200 caractères.',
+                ],
+            ],
+            'email' => [
+                'label' => 'E-mail',
+                'type' => 'email',
+                'required' => false,
+                'maxlength' => 200,
+                'preserve' => true,
+                'messages' => [
+                    'email' => "L'adresse e-mail est invalide.",
+                    'maxlength' => "L'e-mail ne doit pas dépasser 200 caractères.",
+                ],
+            ],
+            'ancien_pwd' => [
+                'label' => 'Ancien mot de passe',
+                'type' => 'password',
+                'required' => false,
+                'preserve' => false,
+            ],
+            'nouveau_pwd' => [
+                'label' => 'Nouveau mot de passe',
+                'type' => 'password',
+                'required' => false,
+                'minlength' => 8,
+                'preserve' => false,
+                'messages' => [
+                    'minlength' => 'Le nouveau mot de passe doit contenir au moins 8 caractères.',
+                ],
+            ],
+        ],
+    ],
 ];

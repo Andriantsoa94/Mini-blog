@@ -1,0 +1,88 @@
+{% extends 'base.twig' %}
+{% set titre = 'Tableau de bord' %}
+{% set ariane = [['/', 'Accueil'], [null, 'Tableau de bord']] %}
+
+{% block contenu %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Tableau de bord</h1>
+        <p class="text-body-secondary small mb-0">
+            Période : <strong>{{ libellePeriode }}</strong> · Source : commandes actives (hors supprimées). CA calculé sur les commandes validées et livrées.
+        </p>
+    </div>
+    <form method="get" action="/admin/tableau-de-bord" class="d-flex align-items-center gap-2">
+        <label for="periode" class="form-label mb-0 small text-body-secondary">Période</label>
+        <select id="periode" name="periode" class="form-select form-select-sm">
+            {% for cle, libelle in periodes %}
+                <option value="{{ cle }}"{% if cle == periode %} selected{% endif %}>{{ libelle }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-dark">Appliquer</button>
+    </form>
+</div>
+
+{% if kpis.en_attente > 0 %}
+    <div class="alert alert-warning d-flex justify-content-between align-items-center" role="status">
+        <span><strong>{{ kpis.en_attente }}</strong> commande(s) en attente de validation ou de livraison sur la période.</span>
+        <a class="btn btn-sm btn-outline-dark" href="/commandes">Voir les commandes</a>
+    </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-body-secondary small">Commandes du jour</div>
+                <div class="fs-2 fw-semibold mt-1">{{ kpis.commandes_jour }}</div>
+                <div class="small text-body-secondary mt-1">Créées aujourd'hui</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-body-secondary small">Chiffre d'affaires ({{ libellePeriode }})</div>
+                <div class="fs-2 fw-semibold mt-1">{{ kpis.ca|number_format(0, ',', ' ') }} Ar</div>
+                <div class="small text-body-secondary mt-1">Sur {{ kpis.total_commandes }} commande(s)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-body-secondary small">Commandes en attente</div>
+                <div class="fs-2 fw-semibold mt-1">{{ kpis.en_attente }}</div>
+                <div class="small text-body-secondary mt-1">Statuts brouillon ou validée</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Évolution du chiffre d'affaires par jour</h2>
+        {% if serie is empty %}
+            <p class="text-body-secondary mb-0">Aucune commande enregistrée sur la période sélectionnée.</p>
+        {% else %}
+            <div class="table-responsive">
+                <svg viewBox="0 0 {{ serie|length * 64 + 20 }} 160" width="100%" height="180" role="img" aria-label="Histogramme du chiffre d'affaires par jour">
+                    {% for pt in serie %}
+                        {% set h = ((pt.ca / maxCa) * 110)|round(0, 'floor') %}
+                        {% set x = loop.index0 * 64 + 16 %}
+                        <rect x="{{ x }}" y="{{ 125 - h }}" width="40" height="{{ h > 0 ? h : 2 }}" rx="3" fill="#212529"></rect>
+                        <text x="{{ x + 20 }}" y="145" text-anchor="middle" font-size="10" fill="#6c757d">{{ pt.jour|slice(5, 5) }}</text>
+                        <text x="{{ x + 20 }}" y="{{ 120 - h }}" text-anchor="middle" font-size="9" fill="#212529">{{ pt.nb_commandes }}</text>
+                    {% endfor %}
+                </svg>
+            </div>
+            <p class="small text-body-secondary mb-0 mt-2">Chaque barre représente le chiffre d'affaires du jour (nombre de commandes indiqué au-dessus).</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-dark" href="/commandes">Gérer les commandes</a>
+    <a class="btn btn-outline-secondary" href="/produits/nouveau">Ajouter un produit</a>
+    <a class="btn btn-outline-secondary" href="/admin/corbeille">Ouvrir la corbeille</a>
+</div>
+{% endblock %}

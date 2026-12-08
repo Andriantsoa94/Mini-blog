@@ -2,9 +2,9 @@
 {% if utilisateur is null %}
     {% set menu = menu|merge([['/login', 'Connexion'], ['/register', 'Inscription']]) %}
 {% else %}
-    {% set menu = menu|merge([['/mes-produits', est_admin(utilisateur) ? 'Gestion' : 'Mes produits'], ['/produits/nouveau', 'Ajouter'], ['/commandes', 'Commandes']]) %}
+    {% set menu = menu|merge([['/mes-produits', est_admin(utilisateur) ? 'Gestion' : 'Mes produits'], ['/produits/nouveau', 'Ajouter'], ['/commandes', 'Commandes'], ['/profil', 'Profil']]) %}
     {% if est_admin(utilisateur) %}
-        {% set menu = menu|merge([['/admin/clients', 'Clients'], ['/admin/categories', 'Catégories'], ['/admin/utilisateurs', 'Utilisateurs']]) %}
+        {% set menu = menu|merge([['/admin/tableau-de-bord', 'Tableau de bord'], ['/admin/clients', 'Clients'], ['/admin/categories', 'Catégories'], ['/admin/utilisateurs', 'Utilisateurs'], ['/admin/corbeille', 'Corbeille']]) %}
     {% endif %}
 {% endif %}
 <!DOCTYPE html>
