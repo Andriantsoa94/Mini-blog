@@ -19,6 +19,8 @@
                         <td><span class="badge text-bg-{{ u.role == 'admin' ? 'dark' : 'light border' }}">{{ u.role }}</span></td>
                         <td class="text-end">{{ u.nb_produits }}</td>
                     </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center text-body-secondary py-4">Aucun utilisateur enregistré. Créez un compte depuis l'inscription ou la gestion des clients.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
