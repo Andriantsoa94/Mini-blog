@@ -65,7 +65,11 @@ $ds = DIRECTORY_SEPARATOR;
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+Debugger::enable(getenv('APP_ENV') === 'dev' ? Debugger::Development : Debugger::Production);
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . '500.php';
+if (!is_dir(__DIR__ . $ds . '..' . $ds . 'log')) {
+	mkdir(__DIR__ . $ds . '..' . $ds . 'log', 0775, true);
+}
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory

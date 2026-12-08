@@ -14,6 +14,10 @@ $erreurs = 0;
 foreach ($router->getRoutes() as $route) {
     $ecriture = array_diff($route->methods, ['GET', 'HEAD', 'OPTIONS']) !== [];
     $admin    = str_starts_with($route->pattern, '/admin');
+    if (in_array('POST', $route->methods, true) && !in_array('app\middlewares\CsrfMiddleware', $route->middleware, true)) {
+        echo 'SANS CSRF : POST ' . $route->pattern . PHP_EOL;
+        $erreurs++;
+    }
     if ((!$ecriture && !$admin) || in_array($route->pattern, $publiques, true)) {
         continue;
     }

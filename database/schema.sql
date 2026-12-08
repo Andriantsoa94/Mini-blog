@@ -21,6 +21,8 @@ create table user
     FOREIGN KEY (idType) REFERENCES role (id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_user_cree_le ON user (cree_le);
+
 create table tentative_connexion
 (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,6 +72,8 @@ create table OrderLine
     FOREIGN KEY (idOrder) REFERENCES "Order" (id) ON DELETE CASCADE,
     FOREIGN KEY (idProduct) REFERENCES Ev_products (id) ON DELETE SET NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_products_cree_le ON Ev_products (cree_le);
 
 CREATE TABLE IF NOT EXISTS auth_tokens
 (

@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\LoginModel;
+use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\FormGuard;
 use app\utils\Role;
@@ -15,6 +16,8 @@ class LoginController
     const DUREE_BLOCAGE = 60 * 15;
     const DUREE_JETON = 60 * 30;
     const ROLE_CLIENT = Role::CLIENT;
+    const NOM_MAX = 50;
+    const PWD_MIN = 8;
 
     public function __construct()
     {
@@ -90,6 +93,7 @@ class LoginController
 
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
+        Csrf::renouveler();
 
         $rawToken  = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $rawToken);
@@ -147,8 +151,16 @@ class LoginController
             return;
         }
 
-        $model->createUser($nom, $pwd, self::ROLE_CLIENT);
+        try {
+            $model->createUser($nom, $pwd, self::ROLE_CLIENT);
+        } catch (\PDOException $e) {
+            error_log('Inscription impossible : ' . $e->getMessage());
+            Flash::erreur('Inscription impossible, réessayez.', ['nom' => $nom]);
+            Flight::redirect('/register');
+            return;
+        }
 
+        Flash::succes('Compte créé, connectez-vous.');
         Flight::redirect('/login');
     }
 
@@ -161,6 +173,10 @@ class LoginController
 
         $_SESSION = [];
         session_destroy();
+
+        session_start();
+        session_regenerate_id(true);
+        Flash::succes('Vous êtes déconnecté.');
         Flight::redirect('/login');
     }
 }

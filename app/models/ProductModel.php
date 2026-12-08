@@ -18,6 +18,8 @@ class ProductModel
         LEFT JOIN user u ON u.id = p.idUser AND u.deleted_at IS NULL
         LEFT JOIN category c ON c.id = p.idCategory AND c.deleted_at IS NULL";
 
+    private static bool $schemaVerifie = false;
+
     public function __construct($db)
     {
         $this->db = $db;
@@ -79,7 +81,42 @@ class ProductModel
             $params[':prix_max'] = $criteres['prix_max'];
         }
 
-        return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
+        return ['WHERE ' . implode(' AND ', $where), $params];
+    }
+
+    public function compter(array $criteres = []): int
+    {
+        [$where, $params] = self::conditions($criteres);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Ev_products p $where");
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function compterAjoutesDepuis(int $depuis): int
+    {
+        [$where, $params] = self::conditions([]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Ev_products p $where AND p.cree_le >= :depuis");
+        $stmt->execute($params + [':depuis' => $depuis]);
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function ajoutesParSemaine(int $debut, int $nbSemaines): array
+    {
+        [$where, $params] = self::conditions([]);
+        $stmt = $this->db->prepare(
+            "SELECT (p.cree_le - :debut) / 604800 AS semaine, COUNT(*) AS nb
+             FROM Ev_products p $where AND p.cree_le >= :debut
+             GROUP BY semaine"
+        );
+        $stmt->execute($params + [':debut' => $debut]);
+        $semaines = array_fill(0, $nbSemaines, 0);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+            $i = (int)$ligne['semaine'];
+            if ($i >= 0 && $i < $nbSemaines) {
+                $semaines[$i] = (int)$ligne['nb'];
+            }
+        }
+        return $semaines;
     }
 
     public function getAll(): array
