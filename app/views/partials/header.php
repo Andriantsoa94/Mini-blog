@@ -11,6 +11,7 @@ if ($utilisateur === null) {
     $menu[] = ['/mes-produits', Role::estAdmin($utilisateur) ? 'Gestion' : 'Mes produits'];
     $menu[] = ['/produits/nouveau', 'Ajouter'];
     if (Role::estAdmin($utilisateur)) {
+        $menu[] = ['/admin/clients', 'Clients'];
         $menu[] = ['/admin/utilisateurs', 'Utilisateurs'];
     }
 }
