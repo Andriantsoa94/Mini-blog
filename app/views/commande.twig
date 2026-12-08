@@ -6,28 +6,34 @@
 <h1 class="h3">Commande #{{ commande.id }} <span class="badge text-bg-secondary fs-6">{{ statuts[commande.status] }}</span></h1>
 <p class="text-body-secondary">Client : {{ commande.client }} · {{ commande.created_at|date('d/m/Y H:i') }}</p>
 
-<table class="table bg-white">
-    <tr><th>Produit</th><th class="text-end">Prix unitaire</th><th>Quantité</th><th class="text-end">Sous-total</th></tr>
-    {% for l in lignes %}
-        <tr>
-            <td>{{ l.produit }}</td>
-            <td class="text-end">{{ l.unit_price|number_format(0, ',', ' ') }} Ar</td>
-            <td>
-                {% if modifiable %}
-                    <form method="post" action="/commandes/{{ commande.id }}/lignes/{{ l.id }}" class="d-flex gap-1">
-                        <input type="number" class="form-control form-control-sm quantite" name="quantite" value="{{ l.quantity }}" min="1" max="999">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">OK</button>
-                        <button type="submit" name="supprimer" value="1" class="btn btn-sm btn-outline-danger">Retirer</button>
-                    </form>
-                {% else %}
-                    {{ l.quantity }}
-                {% endif %}
-            </td>
-            <td class="text-end">{{ (l.quantity * l.unit_price)|number_format(0, ',', ' ') }} Ar</td>
-        </tr>
-    {% endfor %}
-    <tr class="fw-semibold"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ commande.total|number_format(0, ',', ' ') }} Ar</td></tr>
-</table>
+<div class="card shadow-sm mb-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Produit</th><th class="text-end">Prix unitaire</th><th>Quantité</th><th class="text-end">Sous-total</th></tr></thead>
+            <tbody>
+            {% for l in lignes %}
+                <tr>
+                    <td>{{ l.produit }}</td>
+                    <td class="text-end">{{ l.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                    <td>
+                        {% if modifiable %}
+                            <form method="post" action="/commandes/{{ commande.id }}/lignes/{{ l.id }}" class="d-flex gap-1">
+                                <input type="number" class="form-control form-control-sm quantite" name="quantite" value="{{ l.quantity }}" min="1" max="999">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">OK</button>
+                                <button type="submit" name="supprimer" value="1" class="btn btn-sm btn-outline-danger">Retirer</button>
+                            </form>
+                        {% else %}
+                            {{ l.quantity }}
+                        {% endif %}
+                    </td>
+                    <td class="text-end">{{ (l.quantity * l.unit_price)|number_format(0, ',', ' ') }} Ar</td>
+                </tr>
+            {% endfor %}
+            <tr class="fw-semibold"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ commande.total|number_format(0, ',', ' ') }} Ar</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 
 {% if modifiable %}
     <form method="post" action="/commandes/{{ commande.id }}/lignes" class="d-flex gap-2 mb-3">
@@ -38,16 +44,16 @@
             {% endfor %}
         </select>
         <input type="number" class="form-control quantite" name="quantite" value="1" min="1" max="999">
-        <button type="submit" class="btn btn-dark">Ajouter</button>
+        <button type="submit" class="btn btn-primary">Ajouter</button>
     </form>
 {% endif %}
 
 <form method="post" action="/commandes/{{ commande.id }}/statut" class="d-flex gap-2">
     {% if modifiable and lignes is not empty %}
-        <button type="submit" name="statut" value="validated" class="btn btn-dark">Valider la commande</button>
+        <button type="submit" name="statut" value="validated" class="btn btn-primary">Valider la commande</button>
     {% endif %}
     {% if admin and commande.status == 'validated' %}
-        <button type="submit" name="statut" value="delivered" class="btn btn-success">Marquer livrée</button>
+        <button type="submit" name="statut" value="delivered" class="btn btn-primary">Marquer livrée</button>
     {% endif %}
     {% if admin and commande.status in ['draft', 'validated'] %}
         <button type="submit" name="statut" value="cancelled" class="btn btn-outline-danger">Annuler la commande</button>

@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Produits</h1>
     {% if peutAjouter %}
-        <a class="btn btn-dark" href="/produits/nouveau">Ajouter</a>
+        <a class="btn btn-primary" href="/produits/nouveau">Ajouter</a>
     {% endif %}
 </div>
 
@@ -49,7 +49,7 @@
             </select>
         </div>
         <div class="col-12 d-flex gap-2">
-            <button type="submit" class="btn btn-dark">Appliquer</button>
+            <button type="submit" class="btn btn-primary">Appliquer</button>
             {% if filtre %}
                 <a class="btn btn-outline-secondary" href="/">Effacer</a>
             {% endif %}
@@ -68,7 +68,7 @@
         {% else %}
             <p>Aucun produit.</p>
             {% if peutAjouter %}
-                <a class="btn btn-dark" href="/produits/nouveau">Ajouter</a>
+                <a class="btn btn-primary" href="/produits/nouveau">Ajouter</a>
             {% endif %}
         {% endif %}
     </div>
