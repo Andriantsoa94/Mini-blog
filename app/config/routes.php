@@ -8,6 +8,7 @@ use app\middlewares\AdminMiddleware;
 use app\middlewares\ApiAuthMiddleware;
 use app\controllers\ApiProductController;
 use app\controllers\AdminController;
+use app\controllers\ClientController;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
@@ -43,6 +44,16 @@ $router->group('', function (Router $router) {
 
 $router->group('/admin', function (Router $router) {
     $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
+
+    $client = new ClientController();
+    $router->get('/clients', [$client, 'index']);
+    $router->get('/clients/nouveau', [$client, 'form']);
+    $router->post('/clients/nouveau', [$client, 'form']);
+    $router->get('/clients/@id:[0-9]+', [$client, 'show']);
+    $router->get('/clients/@id:[0-9]+/modifier', [$client, 'form']);
+    $router->post('/clients/@id:[0-9]+/modifier', [$client, 'form']);
+    $router->get('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
+    $router->post('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
 
 $router->group('/api', function (Router $router) use ($app) {
