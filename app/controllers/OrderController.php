@@ -1,0 +1,137 @@
+<?php
+namespace app\controllers;
+
+use app\models\OrderModel;
+use app\models\ProductModel;
+use app\utils\Flash;
+use app\utils\Role;
+use Flight;
+
+class OrderController
+{
+    public function index()
+    {
+        $user = $_SESSION['user'];
+        Flight::render('commandes_liste', [
+            'commandes' => (new OrderModel(Flight::db()))->getAll(Role::estAdmin($user) ? null : $user['id']),
+            'statuts' => OrderModel::STATUTS,
+        ]);
+    }
+
+    public function nouvelle()
+    {
+        $id = (new OrderModel(Flight::db()))->create($_SESSION['user']['id']);
+        Flight::redirect("/commandes/$id");
+    }
+
+    public function show($id)
+    {
+        $commande = $this->charger($id);
+        if (!$commande) {
+            return;
+        }
+        // On ne propose pas ses propres produits
+        $produits = array_filter((new ProductModel(Flight::db()))->getAll(), fn($p) => (int) $p['idUser'] !== (int) $_SESSION['user']['id']);
+
+        Flight::render('commande', [
+            'commande' => $commande,
+            'lignes' => (new OrderModel(Flight::db()))->getLignes($id),
+            'produits' => $produits,
+            'modifiable' => $this->modifiable($commande),
+            'admin' => Role::estAdmin($_SESSION['user']),
+            'statuts' => OrderModel::STATUTS,
+        ]);
+    }
+
+    public function ajouterLigne($id)
+    {
+        if (!$this->charger($id, true)) {
+            return;
+        }
+        $data = Flight::request()->data;
+        $produit = (new ProductModel(Flight::db()))->getProduct((int) $data->idProduct);
+        $quantite = filter_var($data->quantite, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
+
+        if (!$produit || (int) $produit['idUser'] === (int) $_SESSION['user']['id'] || !$quantite) {
+            Flash::erreur('Produit ou quantité invalide (1 à 999).');
+            Flight::redirect("/commandes/$id");
+            return;
+        }
+        // Le prix est copié dans la ligne : il ne change plus si le vendeur modifie son prix
+        $this->ecrire($id, fn($model) => $model->ajouterLigne($id, $produit['id'], $quantite, $produit['price']));
+    }
+
+    public function ligne($id, $ligne)
+    {
+        if (!$this->charger($id, true)) {
+            return;
+        }
+        $data = Flight::request()->data;
+        $quantite = isset($data->supprimer) ? 0 : filter_var($data->quantite, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
+
+        if ($quantite === false) {
+            Flash::erreur('La quantité doit être entre 1 et 999.');
+            Flight::redirect("/commandes/$id");
+            return;
+        }
+        $this->ecrire($id, fn($model) => $model->modifierLigne($id, $ligne, $quantite));
+    }
+
+    public function statut($id)
+    {
+        $commande = $this->charger($id);
+        if (!$commande) {
+            return;
+        }
+        $statut = Flight::request()->data->statut;
+        $admin = Role::estAdmin($_SESSION['user']);
+
+        $autorise = ($statut === 'validated' && $this->modifiable($commande) && $commande['total'] > 0)
+            || ($statut === 'delivered' && $admin && $commande['status'] === 'validated')
+            || ($statut === 'cancelled' && $admin && in_array($commande['status'], ['draft', 'validated'], true));
+
+        if (!$autorise) {
+            Flash::erreur('Changement de statut impossible.');
+            Flight::redirect("/commandes/$id");
+            return;
+        }
+        $this->ecrire($id, fn($model) => $model->changerStatut($id, $statut));
+    }
+
+    // Renvoie la commande si l'utilisateur y a droit (l'admin voit tout, seul le propriétaire modifie)
+    private function charger($id, $pourModifier = false)
+    {
+        $commande = (new OrderModel(Flight::db()))->getById($id);
+        if (!$commande) {
+            Flight::notFound();
+            return null;
+        }
+        if ((int) $commande['idUser'] !== (int) $_SESSION['user']['id'] && !Role::estAdmin($_SESSION['user'])) {
+            Flight::response()->status(403);
+            Flight::render('403', ['message' => 'Cette commande ne vous appartient pas.']);
+            return null;
+        }
+        if ($pourModifier && !$this->modifiable($commande)) {
+            Flash::erreur('Vous ne pouvez pas modifier cette commande.');
+            Flight::redirect("/commandes/$id");
+            return null;
+        }
+        return $commande;
+    }
+
+    private function modifiable($commande)
+    {
+        return $commande['status'] === 'draft' && (int) $commande['idUser'] === (int) $_SESSION['user']['id'];
+    }
+
+    private function ecrire($id, $action)
+    {
+        try {
+            $action(new OrderModel(Flight::db()));
+        } catch (\PDOException $e) {
+            error_log('Commande : ' . $e->getMessage());
+            Flash::erreur('Enregistrement impossible. Réessayez.');
+        }
+        Flight::redirect("/commandes/$id");
+    }
+}

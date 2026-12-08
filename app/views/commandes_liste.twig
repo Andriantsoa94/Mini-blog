@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+{% set titre = 'Commandes' %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Commandes</h1>
+    <form method="post" action="/commandes/nouvelle">
+        <button type="submit" class="btn btn-dark">Nouvelle commande</button>
+    </form>
+</div>
+
+<table class="table bg-white">
+    <tr><th>N°</th><th>Client</th><th>Date</th><th>Statut</th><th class="text-end">Total</th><th></th></tr>
+    {% for c in commandes %}
+        <tr>
+            <td>#{{ c.id }}</td>
+            <td>{{ c.client }}</td>
+            <td>{{ c.created_at|date('d/m/Y H:i') }}</td>
+            <td>{{ statuts[c.status] }}</td>
+            <td class="text-end">{{ c.total|number_format(0, ',', ' ') }} Ar</td>
+            <td class="text-end"><a href="/commandes/{{ c.id }}">Voir</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="text-center text-body-secondary">Aucune commande.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

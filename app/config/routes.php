@@ -10,6 +10,7 @@ use app\controllers\ApiProductController;
 use app\controllers\AdminController;
 use app\controllers\ClientController;
 use app\controllers\CategoryController;
+use app\controllers\OrderController;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
@@ -41,6 +42,14 @@ $router->group('', function (Router $router) {
     $router->get('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
+
+    $commande = new OrderController();
+    $router->get('/commandes', [$commande, 'index']);
+    $router->post('/commandes/nouvelle', [$commande, 'nouvelle']);
+    $router->get('/commandes/@id:[0-9]+', [$commande, 'show']);
+    $router->post('/commandes/@id:[0-9]+/lignes', [$commande, 'ajouterLigne']);
+    $router->post('/commandes/@id:[0-9]+/lignes/@ligne:[0-9]+', [$commande, 'ligne']);
+    $router->post('/commandes/@id:[0-9]+/statut', [$commande, 'statut']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
