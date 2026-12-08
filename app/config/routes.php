@@ -2,14 +2,13 @@
 
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\AuthMiddleware;
-use app\middlewares\CsrfMiddleware;
 use app\middlewares\RequireValidTokenMiddleware;
 use app\models\LoginModel;
 use app\middlewares\AdminMiddleware;
 use app\middlewares\ApiAuthMiddleware;
 use app\controllers\ApiProductController;
 use app\controllers\AdminController;
-use app\controllers\ProfilController;
+use app\controllers\ClientController;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
@@ -31,31 +30,31 @@ $router->group('', function (Router $router) {
     $product = new ProductController();
     $router->get('/', [$product, 'allProducts']);
     $router->get('/produit/@id:[0-9]+', [$product, 'produit']);
-}, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
+}, [SecurityHeadersMiddleware::class]);
 
 $router->group('', function (Router $router) {
     $product = new ProductController();
     $router->get('/mes-produits', [$product, 'mesProduits']);
-    $profil = new ProfilController();
-    $router->get('/profil', [$profil, 'afficher']);
-    $router->post('/profil/mot-de-passe', [$profil, 'changerMotDePasse']);
     $router->get('/produits/nouveau', [$product, 'nouveau']);
     $router->post('/produits/nouveau', [$product, 'nouveau']);
     $router->get('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
     $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
-    $router->get('/produit/@id:[0-9]+/supprimer', [$product, 'confirmerSuppression']);
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
-}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, CsrfMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
-    $admin = new AdminController();
-    $router->get('', [$admin, 'tableauDeBord']);
-    $router->get('/utilisateurs', [$admin, 'utilisateurs']);
-    $router->get('/corbeille', [$admin, 'corbeille']);
-    $router->post('/corbeille/@id:[0-9]+/restaurer', [$admin, 'restaurer']);
-    $router->get('/corbeille/@id:[0-9]+/supprimer', [$admin, 'confirmerSuppressionDefinitive']);
-    $router->post('/corbeille/@id:[0-9]+/supprimer', [$admin, 'supprimerDefinitivement']);
-}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class, CsrfMiddleware::class]);
+    $router->get('/utilisateurs', [new AdminController(), 'utilisateurs']);
+
+    $client = new ClientController();
+    $router->get('/clients', [$client, 'index']);
+    $router->get('/clients/nouveau', [$client, 'form']);
+    $router->post('/clients/nouveau', [$client, 'form']);
+    $router->get('/clients/@id:[0-9]+', [$client, 'show']);
+    $router->get('/clients/@id:[0-9]+/modifier', [$client, 'form']);
+    $router->post('/clients/@id:[0-9]+/modifier', [$client, 'form']);
+    $router->get('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
+    $router->post('/clients/@id:[0-9]+/supprimer', [$client, 'delete']);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
 
 $router->group('/api', function (Router $router) use ($app) {
     $router->get('/profil', function () use ($app) {

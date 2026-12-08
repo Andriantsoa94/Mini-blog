@@ -11,7 +11,7 @@ if ($utilisateur === null) {
     $menu[] = ['/mes-produits', Role::estAdmin($utilisateur) ? 'Gestion' : 'Mes produits'];
     $menu[] = ['/produits/nouveau', 'Ajouter'];
     if (Role::estAdmin($utilisateur)) {
-        $menu[] = ['/admin', 'Tableau de bord'];
+        $menu[] = ['/admin/utilisateurs', 'Utilisateurs'];
     }
 }
 
@@ -50,10 +50,7 @@ $cheminCourant = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
                     <?php endforeach; ?>
                     <?php if ($utilisateur !== null): ?>
                         <li class="nav-item">
-                            <a class="nav-link<?= $cheminCourant === '/profil' ? ' active fw-semibold' : '' ?>" href="/profil"<?= $cheminCourant === '/profil' ? ' aria-current="page"' : '' ?> title="Mon profil"><?= htmlspecialchars($utilisateur['nom']) ?></a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/logout">Déconnexion</a>
+                            <a class="nav-link" href="/logout">Déconnexion <span class="text-body-secondary">(<?= htmlspecialchars($utilisateur['nom']) ?>)</span></a>
                         </li>
                     <?php endif; ?>
                 </ul>
