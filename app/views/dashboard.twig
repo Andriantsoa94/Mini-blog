@@ -17,14 +17,14 @@
                 <option value="{{ cle }}"{% if cle == periode %} selected{% endif %}>{{ libelle }}</option>
             {% endfor %}
         </select>
-        <button type="submit" class="btn btn-sm btn-dark">Appliquer</button>
+        <button type="submit" class="btn btn-sm btn-primary">Appliquer</button>
     </form>
 </div>
 
 {% if kpis.en_attente > 0 %}
     <div class="alert alert-warning d-flex justify-content-between align-items-center" role="status">
         <span><strong>{{ kpis.en_attente }}</strong> commande(s) en attente de validation ou de livraison sur la période.</span>
-        <a class="btn btn-sm btn-outline-dark" href="/commandes">Voir les commandes</a>
+        <a class="btn btn-sm btn-outline-secondary" href="/commandes">Voir les commandes</a>
     </div>
 {% endif %}
 
@@ -69,9 +69,9 @@
                     {% for pt in serie %}
                         {% set h = ((pt.ca / maxCa) * 110)|round(0, 'floor') %}
                         {% set x = loop.index0 * 64 + 16 %}
-                        <rect x="{{ x }}" y="{{ 125 - h }}" width="40" height="{{ h > 0 ? h : 2 }}" rx="3" fill="#212529"></rect>
-                        <text x="{{ x + 20 }}" y="145" text-anchor="middle" font-size="10" fill="#6c757d">{{ pt.jour|slice(5, 5) }}</text>
-                        <text x="{{ x + 20 }}" y="{{ 120 - h }}" text-anchor="middle" font-size="9" fill="#212529">{{ pt.nb_commandes }}</text>
+                        <rect x="{{ x }}" y="{{ 125 - h }}" width="40" height="{{ h > 0 ? h : 2 }}" rx="3" class="graph-barre"></rect>
+                        <text x="{{ x + 20 }}" y="145" text-anchor="middle" font-size="10" class="graph-legende">{{ pt.jour|slice(5, 5) }}</text>
+                        <text x="{{ x + 20 }}" y="{{ 120 - h }}" text-anchor="middle" font-size="9" class="graph-valeur">{{ pt.nb_commandes }}</text>
                     {% endfor %}
                 </svg>
             </div>
@@ -81,7 +81,7 @@
 </div>
 
 <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-dark" href="/commandes">Gérer les commandes</a>
+    <a class="btn btn-primary" href="/commandes">Gérer les commandes</a>
     <a class="btn btn-outline-secondary" href="/produits/nouveau">Ajouter un produit</a>
     <a class="btn btn-outline-secondary" href="/admin/corbeille">Ouvrir la corbeille</a>
 </div>

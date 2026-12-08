@@ -1,3 +1,58 @@
+/* ============================================================
+   COULEURS DU SITE : c'est le seul endroit à modifier.
+   ============================================================ */
+:root {
+    --action: #0a6f9b;            /* bleu du logo : boutons, pagination, champs actifs, graphique */
+    --danger: #dc3545;            /* rouge : suppression */
+    --texte: #212529;             /* texte principal */
+    --texte-secondaire: #6c757d;  /* texte gris */
+
+    /* Teintes calculées automatiquement à partir des couleurs ci-dessus */
+    --action-fonce: color-mix(in srgb, var(--action) 80%, black);
+    --action-halo: color-mix(in srgb, var(--action) 25%, transparent);
+    --danger-fonce: color-mix(in srgb, var(--danger) 85%, black);
+    --danger-halo: color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+/* Bouton principal (action) */
+.btn-primary {
+    --bs-btn-bg: var(--action);
+    --bs-btn-border-color: var(--action);
+    --bs-btn-hover-bg: var(--action-fonce);
+    --bs-btn-hover-border-color: var(--action-fonce);
+    --bs-btn-active-bg: var(--action-fonce);
+    --bs-btn-active-border-color: var(--action-fonce);
+    --bs-btn-disabled-bg: var(--action);
+    --bs-btn-disabled-border-color: var(--action);
+    --bs-btn-focus-box-shadow: 0 0 0 .25rem var(--action-halo);
+}
+
+/* Bouton de suppression */
+.btn-outline-danger {
+    --bs-btn-color: var(--danger);
+    --bs-btn-border-color: var(--danger);
+    --bs-btn-hover-bg: var(--danger);
+    --bs-btn-hover-border-color: var(--danger);
+    --bs-btn-active-bg: var(--danger-fonce);
+    --bs-btn-active-border-color: var(--danger-fonce);
+    --bs-btn-disabled-color: var(--danger);
+    --bs-btn-disabled-border-color: var(--danger);
+    --bs-btn-focus-box-shadow: 0 0 0 .25rem var(--danger-halo);
+}
+
+/* Graphique du tableau de bord */
+.graph-barre {
+    fill: var(--action);
+}
+
+.graph-valeur {
+    fill: var(--texte);
+}
+
+.graph-legende {
+    fill: var(--texte-secondaire);
+}
+
 .carte-img {
     height: 180px;
     object-fit: cover;
@@ -17,19 +72,19 @@
 }
 
 .pagination {
-    --bs-pagination-active-bg: #212529;
-    --bs-pagination-active-border-color: #212529;
-    --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(108, 117, 125, .25);
+    --bs-pagination-active-bg: var(--action);
+    --bs-pagination-active-border-color: var(--action);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem var(--action-halo);
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-color: #adb5bd;
-    box-shadow: 0 0 0 .25rem rgba(108, 117, 125, .25);
+    border-color: var(--action);
+    box-shadow: 0 0 0 .25rem var(--action-halo);
 }
 
 .navbar-nav .nav-link.active {
-    color: #212529;
+    color: var(--texte);
 }
 
 .quantite {
