@@ -36,6 +36,7 @@
                     <div class="d-flex gap-2">
                         <a class="btn btn-primary" href="/produit/{{ product.id }}/modifier">Modifier</a>
                         <form method="post" action="/produit/{{ product.id }}/supprimer">
+                            {{ csrf_field() }}
                             <button type="submit" class="btn btn-outline-danger">Supprimer</button>
                         </form>
                     </div>

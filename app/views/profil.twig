@@ -12,6 +12,7 @@
                     <span class="badge text-bg-secondary">{{ profil.role }}</span>
                 </div>
                 <form method="post" action="/profil">
+                    {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('profil_form') }}">
                     <div class="mb-3">

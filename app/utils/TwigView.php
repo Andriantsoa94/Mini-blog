@@ -18,6 +18,7 @@ class TwigView
         $this->twig->addFunction(new TwigFunction('liste_url', [Liste::class, 'url']));
         $this->twig->addFunction(new TwigFunction('est_admin', [Role::class, 'estAdmin']));
         $this->twig->addFunction(new TwigFunction('csrf_token', [FormGuard::class, 'genererJeton']));
+        $this->twig->addFunction(new TwigFunction('csrf_field', [Csrf::class, 'champ'], ['is_safe' => ['html']]));
     }
 
     public function render(string $vue, ?array $donnees = null): void
