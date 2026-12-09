@@ -34,7 +34,10 @@
                     {% endfor %}
                     {% if utilisateur %}
                         <li class="nav-item">
-                            <a class="nav-link" href="/logout">Déconnexion <span class="text-body-secondary">({{ utilisateur.nom }})</span></a>
+                            <form method="post" action="/logout" class="d-inline">
+                                {{ csrf_field() }}
+                                <button type="submit" class="nav-link btn btn-link">Déconnexion <span class="text-body-secondary">({{ utilisateur.nom }})</span></button>
+                            </form>
                         </li>
                     {% endif %}
                 </ul>

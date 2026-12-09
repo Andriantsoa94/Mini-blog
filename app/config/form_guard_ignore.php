@@ -5,6 +5,7 @@
  * Elles bénéficient tout de même de la protection JS anti-double-clic (/js/form-guard.js).
  */
 return [
+    'app/views/base.twig'                => 'Déconnexion (POST + CSRF, sans saisie utilisateur)',
     'app/views/categorie_supprimer.twig' => 'Confirmation de suppression (JS anti-double-clic actif)',
     'app/views/client_supprimer.twig'    => 'Confirmation de suppression (JS anti-double-clic actif)',
     'app/views/mes_produits.twig'        => 'Suppression rapide produit (JS anti-double-clic actif)',

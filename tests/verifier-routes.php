@@ -7,7 +7,7 @@ $app->path(__DIR__ . $ds . '..');
 $router = $app->router();
 require __DIR__ . '/../app/config/routes.php';
 
-$publiques = ['/login', '/register'];
+$publiques = ['/login', '/register', '/logout'];
 $auth      = ['app\middlewares\AuthMiddleware', 'app\middlewares\ApiAuthMiddleware', 'app\middlewares\RequireValidTokenMiddleware'];
 
 $erreurs = 0;
