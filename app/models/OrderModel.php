@@ -8,7 +8,16 @@ class OrderModel
 {
     public const STATUTS = ['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'];
 
-    private const SELECT = 'SELECT o.id, o.idUser, o.status, o.total, o.created_at, u.nom AS client FROM "Order" o JOIN user u ON u.id = o.idUser';
+    // Colonnes de tri autorisées (liste blanche : jamais de nom de colonne venant de l'URL)
+    public const TRIS = [
+        'recent' => 'o.created_at',
+        'client' => 'u.nom COLLATE NOCASE',
+        'statut' => 'o.status',
+        'total'  => 'o.total',
+    ];
+
+    private const FROM = ' FROM "Order" o JOIN user u ON u.id = o.idUser';
+    private const SELECT = 'SELECT o.id, o.idUser, o.status, o.total, o.created_at, u.nom AS client' . self::FROM;
 
     private $db;
 
@@ -27,6 +36,65 @@ class OrderModel
         $stmt->bindValue(':idUser', (int) $idUser, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Une page de commandes : recherche, filtre de statut et tri en SQL, puis LIMIT/OFFSET.
+    // $idUser = null pour l'admin (toutes les commandes), sinon seulement celles de ce client.
+    public function rechercher(array $criteres, int $parPage, ?int $idUser = null): array
+    {
+        $colonne = self::TRIS[$criteres['tri'] ?? 'recent'] ?? self::TRIS['recent'];
+        $sens = ($criteres['ordre'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
+        $page = max(1, (int) ($criteres['page'] ?? 1));
+        [$where, $params] = self::conditions($criteres, $idUser);
+
+        $stmt = $this->db->prepare('SELECT COUNT(*)' . self::FROM . " $where");
+        self::lier($stmt, $params);
+        $stmt->execute();
+        $total = (int) $stmt->fetchColumn();
+
+        $stmt = $this->db->prepare(self::SELECT . " $where ORDER BY $colonne $sens, o.id $sens LIMIT :limite OFFSET :decalage");
+        self::lier($stmt, $params);
+        $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(':decalage', ($page - 1) * $parPage, PDO::PARAM_INT);
+        $stmt->execute();
+        return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
+    }
+
+    private static function conditions(array $criteres, ?int $idUser): array
+    {
+        $where = ['o.deleted_at IS NULL'];
+        $params = [];
+        if ($idUser !== null) {
+            $where[] = 'o.idUser = :idUser';
+            $params[':idUser'] = $idUser;
+        }
+        $statut = $criteres['statut'] ?? null;
+        if (is_string($statut) && array_key_exists($statut, self::STATUTS)) {
+            $where[] = 'o.status = :statut';
+            $params[':statut'] = $statut;
+        }
+        // Recherche : par numéro (« 12 » ou « #12 ») et, pour l'admin seulement, par nom de client.
+        $q = ltrim(trim((string) ($criteres['q'] ?? '')), '#');
+        if ($q !== '') {
+            $morceaux = [];
+            if (ctype_digit($q)) {
+                $morceaux[] = 'o.id = :numero';
+                $params[':numero'] = (int) $q;
+            }
+            if ($idUser === null) {
+                $morceaux[] = "u.nom LIKE :q ESCAPE '!'";
+                $params[':q'] = '%' . strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            }
+            $where[] = $morceaux ? '(' . implode(' OR ', $morceaux) . ')' : '0 = 1';
+        }
+        return ['WHERE ' . implode(' AND ', $where), $params];
+    }
+
+    private static function lier($stmt, array $params): void
+    {
+        foreach ($params as $cle => $valeur) {
+            $stmt->bindValue($cle, $valeur, is_int($valeur) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
     }
 
     public function getById($id)
