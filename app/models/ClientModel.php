@@ -7,6 +7,13 @@ use PDO;
 
 class ClientModel
 {
+    // Colonnes de tri autorisées (liste blanche : jamais de nom de colonne venant de l'URL)
+    public const TRIS = [
+        'nom'       => 'u.nom COLLATE NOCASE',
+        'produits'  => 'nb_produits',
+        'commandes' => 'nb_commandes',
+    ];
+
     private $db;
 
     public function __construct($db)
@@ -15,24 +22,38 @@ class ClientModel
         SoftDelete::assurerColonnes($db);
     }
 
-    public function getAll($recherche = '')
+    // Une page de clients : recherche, tri et comptages en SQL, puis LIMIT/OFFSET.
+    // COUNT(DISTINCT …) : avec deux LEFT JOIN, COUNT(*) multiplierait les lignes.
+    public function rechercher(array $criteres, int $parPage): array
     {
-        if (!is_string($recherche)) {
-            $recherche = '';
-        }
+        $colonne = self::TRIS[$criteres['tri'] ?? 'nom'] ?? self::TRIS['nom'];
+        $sens = ($criteres['ordre'] ?? 'asc') === 'desc' ? 'DESC' : 'ASC';
+        $page = max(1, (int) ($criteres['page'] ?? 1));
+        $where = "WHERE u.deleted_at IS NULL AND u.idType = :role AND u.nom LIKE :q ESCAPE '!'";
+        $q = '%' . strtr(trim((string) ($criteres['q'] ?? '')), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM user u $where");
+        $stmt->bindValue(':role', Role::CLIENT, PDO::PARAM_INT);
+        $stmt->bindValue(':q', $q, PDO::PARAM_STR);
+        $stmt->execute();
+        $total = (int) $stmt->fetchColumn();
 
         $stmt = $this->db->prepare("
-            SELECT u.id, u.nom, COUNT(p.id) AS nb_produits
+            SELECT u.id, u.nom, COUNT(DISTINCT p.id) AS nb_produits, COUNT(DISTINCT o.id) AS nb_commandes
             FROM user u
             LEFT JOIN Ev_products p ON p.idUser = u.id AND p.deleted_at IS NULL
-            WHERE u.deleted_at IS NULL AND u.idType = :role AND u.nom LIKE :q ESCAPE '!'
+            LEFT JOIN \"Order\" o ON o.idUser = u.id AND o.deleted_at IS NULL
+            $where
             GROUP BY u.id, u.nom
-            ORDER BY u.nom ASC
+            ORDER BY $colonne $sens, u.id $sens
+            LIMIT :limite OFFSET :decalage
         ");
         $stmt->bindValue(':role', Role::CLIENT, PDO::PARAM_INT);
-        $stmt->bindValue(':q', '%' . strtr(trim($recherche), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%', PDO::PARAM_STR);
+        $stmt->bindValue(':q', $q, PDO::PARAM_STR);
+        $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(':decalage', ($page - 1) * $parPage, PDO::PARAM_INT);
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
     }
 
     public function getById($id)
