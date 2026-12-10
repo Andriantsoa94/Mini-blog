@@ -59,6 +59,11 @@ class AdminController
                 Flight::notFound();
                 return;
             }
+        } catch (\DomainException $e) {
+            // Code de l'exception = nombre de commandes du client
+            Flash::erreur("Ce client a {$e->getCode()} commande(s) : il ne peut pas être supprimé définitivement (l'historique des ventes est conservé).");
+            Flight::redirect('/admin/corbeille');
+            return;
         } catch (\PDOException $e) {
             error_log('Suppression définitive : ' . $e->getMessage());
             Flash::erreur('Suppression définitive impossible.');

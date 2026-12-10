@@ -61,7 +61,7 @@ create table "Order"
     total      DECIMAL(10, 2) NOT NULL DEFAULT 0,
     created_at INTEGER        NOT NULL,
     deleted_at INTEGER        NULL,
-    FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE CASCADE
+    FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE RESTRICT
 );
 
 create table OrderLine
