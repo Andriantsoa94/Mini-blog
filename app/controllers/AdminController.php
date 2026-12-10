@@ -7,14 +7,37 @@ use app\models\LoginModel;
 use app\models\ProductModel;
 use app\utils\Flash;
 use app\utils\ImageUpload;
+use app\utils\Journal;
+use app\utils\Liste;
 use Flight;
 
 class AdminController
 {
+    private const PAR_PAGE_JOURNAL = 20;
+
     public function utilisateurs()
     {
         $model = new LoginModel(Flight::db());
         Flight::render('admin_utilisateurs', ['utilisateurs' => $model->getAll()]);
+    }
+
+    public function journal()
+    {
+        $query = Flight::request()->query;
+        $action = (string) ($query->action ?? '');
+        $criteres = [
+            'action' => isset(Journal::ACTIONS[$action]) ? $action : null,
+            'page' => max(1, (int) ($query->page ?? 1)),
+        ];
+        $resultat = Journal::lister(Flight::db(), $criteres['action'], $criteres['page'], self::PAR_PAGE_JOURNAL);
+        Flight::render('admin_journal', [
+            'entrees' => $resultat['items'],
+            'total' => $resultat['total'],
+            'nbPages' => max(1, (int) ceil($resultat['total'] / self::PAR_PAGE_JOURNAL)),
+            'criteres' => $criteres,
+            'actions' => Journal::ACTIONS,
+            'cibles' => Journal::CIBLES,
+        ]);
     }
 
     public function corbeille()
@@ -31,12 +54,16 @@ class AdminController
     {
         $db = Flight::db();
         $id = (int) $id;
+        $nom = Journal::nomCible($db, (string) $type, $id);
         match ($type) {
             'produit'   => (new ProductModel($db))->restaurer($id),
             'categorie' => (new CategoryModel($db))->restaurer($id),
             'client'    => (new ClientModel($db))->restaurer($id),
             default     => Flight::notFound(),
         };
+        if (isset(Journal::CIBLES[$type])) {
+            Journal::ecrire($db, 'restauration', $type, $id, $nom);
+        }
         Flash::succes('Élément restauré.');
         Flight::redirect('/admin/corbeille');
     }
@@ -45,6 +72,7 @@ class AdminController
     {
         $db = Flight::db();
         $id = (int) $id;
+        $nom = Journal::nomCible($db, (string) $type, $id);
         try {
             if ($type === 'produit') {
                 $image = (new ProductModel($db))->supprimerDefinitivement($id);
@@ -70,6 +98,7 @@ class AdminController
             Flight::redirect('/admin/corbeille');
             return;
         }
+        Journal::ecrire($db, 'suppression_definitive', $type, $id, $nom);
         Flash::succes('Élément supprimé définitivement.');
         Flight::redirect('/admin/corbeille');
     }

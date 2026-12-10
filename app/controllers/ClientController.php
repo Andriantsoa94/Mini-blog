@@ -5,6 +5,7 @@ use app\models\ClientModel;
 use app\models\OrderModel;
 use app\models\ProductModel;
 use app\utils\Flash;
+use app\utils\Journal;
 use app\utils\FormGuard;
 use app\utils\ImageUpload;
 use Flight;
@@ -143,6 +144,7 @@ class ClientController
             ImageUpload::supprimer($produit['image']);
         }
 
+        Journal::ecrire(Flight::db(), 'suppression', 'client', (int) $id, $client['nom']);
         Flash::succes('Client supprimé.');
         Flight::redirect('/admin/clients');
     }

@@ -64,6 +64,7 @@ $router->group('/admin', function (Router $router) {
     $router->get('/utilisateurs', [$admin, 'utilisateurs']);
     $router->get('/tableau-de-bord', [new DashboardController(), 'index']);
     $router->get('/corbeille', [$admin, 'corbeille']);
+    $router->get('/journal', [$admin, 'journal']);
     $router->post('/corbeille/@type/@id:[0-9]+/restaurer', [$admin, 'restaurer']);
     $router->post('/corbeille/@type/@id:[0-9]+/supprimer-definitivement', [$admin, 'supprimerDefinitivement']);
 

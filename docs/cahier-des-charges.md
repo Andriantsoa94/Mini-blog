@@ -235,7 +235,7 @@ Deux rôles seulement (piège « trop de rôles à maintenir ») + le visiteur a
 - [ ] **Suppression logique** — colonne `supprime_le` sur les produits
 - [ ] **Suppression définitive** — réservée à l'admin depuis la corbeille
 - [ ] **Corbeille** — `/admin/corbeille` : restaurer ou supprimer définitivement
-- [ ] **Journal de l'action** — qui a supprimé quoi et quand (`error_log` ou table `journal`)
+- [x] **Journal de l'action** — qui a supprimé quoi et quand (table `journal`, page `/admin/journal`)
 
 | Piège | Mesure prévue |
 |---|---|
@@ -343,7 +343,7 @@ Deux rôles seulement (piège « trop de rôles à maintenir ») + le visiteur a
 - [ ] Tableau de bord admin
 - [x] API JSON
 - [x] Fil d'Ariane
-- [ ] Journal des suppressions
+- [x] Journal des suppressions
 - [ ] Commentaires sur les produits *(optionnel)*
 
 ## 6. Critères de recette
