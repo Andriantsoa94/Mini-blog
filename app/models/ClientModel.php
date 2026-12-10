@@ -56,6 +56,16 @@ class ClientModel
         return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
     }
 
+    // Montant des commandes validées ou livrées du client
+    public function montantCommandes(int $id): float
+    {
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(total), 0) FROM \"Order\"
+            WHERE idUser = :id AND deleted_at IS NULL AND status IN ('validated', 'delivered')");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return (float) $stmt->fetchColumn();
+    }
+
     public function getById($id)
     {
         $stmt = $this->db->prepare("SELECT id, nom FROM user WHERE id = :id AND idType = :role AND deleted_at IS NULL");

@@ -2,6 +2,7 @@
 namespace app\controllers;
 
 use app\models\ClientModel;
+use app\models\OrderModel;
 use app\models\ProductModel;
 use app\utils\Flash;
 use app\utils\FormGuard;
@@ -44,7 +45,16 @@ class ClientController
             Flight::notFound();
             return;
         }
-        Flight::render('client_fiche', ['client' => $client, 'produits' => (new ProductModel(Flight::db()))->getByUser($id)]);
+        $commandes = (new OrderModel(Flight::db()))->rechercher(['tri' => 'recent', 'ordre' => 'desc'], 5, (int) $id);
+
+        Flight::render('client_fiche', [
+            'client' => $client,
+            'produits' => (new ProductModel(Flight::db()))->getByUser($id),
+            'commandes' => $commandes['items'],
+            'nbCommandes' => $commandes['total'],
+            'montantCommandes' => (new ClientModel(Flight::db()))->montantCommandes((int) $id),
+            'statuts' => OrderModel::STATUTS,
+        ]);
     }
 
     public function form($id = null)
