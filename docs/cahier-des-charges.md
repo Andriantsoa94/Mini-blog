@@ -151,6 +151,14 @@ Deux rôles seulement (piège « trop de rôles à maintenir ») + le visiteur a
 | Voir les utilisateurs — `/admin/utilisateurs` | ❌ → `/login` | ❌ 403 | ✅ |
 | Changer le rôle d'un compte | ❌ | ❌ (rôle fixé à l'inscription) | ✅ (interface à faire ; script `database/promouvoir-admin.php`) |
 | Tableau de bord — `/admin` | ❌ → `/login` | ❌ 403 | ✅ |
+| Lister les commandes (recherche, tri, pages) — `/commandes` | ❌ → `/login` | ✅ les siennes | ✅ toutes |
+| Créer une commande, ajouter / modifier des lignes — `/commandes/nouvelle`, `/commandes/{id}` | ❌ → `/login` | ✅ ses brouillons (sinon 403) | ✅ ses brouillons |
+| Valider une commande | ❌ → `/login` | ✅ ses brouillons non vides | ✅ ses brouillons non vides |
+| Livrer / annuler une commande | ❌ → `/login` | ❌ | ✅ |
+| Lister les clients (recherche, tri, pages) — `/admin/clients` | ❌ → `/login` | ❌ 403 | ✅ |
+| Voir la fiche d'un client (produits, 5 dernières commandes) — `/admin/clients/{id}` | ❌ → `/login` | ❌ 403 | ✅ |
+| Ajouter / modifier / supprimer un client | ❌ → `/login` | ❌ 403 | ✅ (corbeille) |
+| Supprimer définitivement un client | ❌ | ❌ | ✅ seulement s'il n'a aucune commande |
 
 ### Besoin 3 — Navigation
 *« L'utilisateur doit toujours savoir où il est et comment repartir. »*
