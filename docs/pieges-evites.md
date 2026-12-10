@@ -115,6 +115,19 @@ Il est appelé au début de `modifier()` et `supprimer()`.
 **Solution :** deux rôles seulement, `admin` (1) et `client` (2), définis à un seul endroit
 (`app/utils/Role.php`) et identiques à la table `role` de `database/base.sql`.
 
+**Pourquoi pas de rôle « gestionnaire » ?** Dans E-Varotra, toutes les tâches de gestion
+(clients, commandes, catégories, corbeille, tableau de bord) reviennent à l'administrateur, et
+un client ne gère que ses propres produits et commandes. Un troisième rôle n'aurait aucun droit
+qui lui soit propre : il ajouterait des cas à tester (middlewares, menus, vues) sans besoin réel.
+Si un jour il faut déléguer une partie de l'administration, on ajoutera `Role::GESTIONNAIRE`
+avec ses droits dans un patch dédié.
+
+**Pourquoi pas de table `Customer` ?** Un client est simplement un `user` de rôle `client`, et
+`Order.idUser` pointe directement dessus. Cela évite une jointure de plus et surtout une double
+identité (un compte de connexion d'un côté, une fiche client de l'autre, qu'il faudrait garder
+synchronisés). Limite connue : un administrateur ne peut pas passer une commande « pour » un
+autre client, puisqu'une commande appartient toujours au compte connecté.
+
 ---
 
 ## 2. Navigation
@@ -330,13 +343,23 @@ fenêtre s'adapte : « Un administrateur peut le restaurer. » pour une suppress
 **Solution :**
 - `PRAGMA foreign_keys = ON` à chaque connexion (callback de `$app->register('db', …)` dans
   `app/config/services.php`) : un produit ne peut pas pointer vers un utilisateur inexistant.
-- Aucun utilisateur n'est jamais supprimé : ses produits ne deviennent pas orphelins.
+- Un client n'est supprimé définitivement que depuis la corbeille, avec ses produits, et seulement s'il n'a aucune commande.
 - La suppression **définitive** d'un produit (corbeille) efface aussi son **image envoyée**
   (`ImageUpload::supprimer()`) : pas de fichiers orphelins dans `public/uploads/`. Les images fournies (`public/images/`) ne sont
   jamais effacées.
 
 ### Cascade mal maîtrisée ✅
-**Solution :** aucun `ON DELETE CASCADE` dans `database/base.sql`. Ce qui doit disparaître avec
+**Problème :** avec `Order.idUser … ON DELETE CASCADE`, supprimer définitivement un client
+effaçait aussi toutes ses commandes, donc l'historique des ventes.
+
+**Solution :** `Order.idUser` est en `ON DELETE RESTRICT` (`database/schema.sql`, actif car
+`PRAGMA foreign_keys = ON` à chaque connexion). Le contrôle est aussi fait dans le code :
+`ClientModel::supprimerDefinitivement()` compte d'abord les commandes du client (y compris
+celles à la corbeille) et refuse s'il y en a ; la corbeille affiche « Ce client a N commande(s) :
+il ne peut pas être supprimé définitivement ». Les lignes de commande (`OrderLine`) restent en
+cascade sur leur commande : elles n'ont pas de sens sans elle.
+
+Pour les produits : ce qui doit disparaître avec
 un produit (son image) est supprimé **explicitement** dans le code, et seulement lors de la
 suppression **définitive** depuis la corbeille : rien n'est effacé en chaîne sans qu'on l'ait
 décidé.

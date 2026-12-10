@@ -54,7 +54,7 @@ Vitrine de produits en FlightPHP et SQLite.
 
 | Commande | Effet |
 |---|---|
-| `php database/init.php --force` | Recrée la base (efface tout) |
+| `php database/init.php --force` | Recrée la base (efface tout). À lancer aussi après une modification de `database/schema.sql` : SQLite ne sait pas modifier une clé étrangère existante (ex. `Order.idUser` passé en `ON DELETE RESTRICT`) |
 | `php tests/verifier-routes.php` | Vérifie que les routes sensibles sont protégées |
 
 ## En cas de problème

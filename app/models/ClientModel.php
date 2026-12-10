@@ -66,6 +66,15 @@ class ClientModel
         return (float) $stmt->fetchColumn();
     }
 
+    // Toutes ses commandes, y compris celles à la corbeille
+    public function nbCommandesTotal(int $id): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM "Order" WHERE idUser = :id');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
     public function getById($id)
     {
         $stmt = $this->db->prepare("SELECT id, nom FROM user WHERE id = :id AND idType = :role AND deleted_at IS NULL");
@@ -150,6 +159,12 @@ class ClientModel
 
     public function supprimerDefinitivement(int $id): void
     {
+        // On ne perd jamais la trace des ventes : refus si le client a des commandes
+        $nb = $this->nbCommandesTotal($id);
+        if ($nb > 0) {
+            throw new \DomainException('Client avec commandes', $nb);
+        }
+
         $this->db->beginTransaction();
         try {
             foreach ([
