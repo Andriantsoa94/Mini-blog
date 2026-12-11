@@ -34,7 +34,7 @@ git switch -c feat/tracabilite       # membre B
 | [x] | A2 | Page de demande + vue + norme FormGuard, message identique si le compte existe ou non | 30 min | A1 |
 | [x] | A3 | Limite de demandes par adresse et par période (modèle : `tentative_connexion`) | 20 min | A2 |
 | [x] | A4 | Page du nouveau mot de passe, jeton à usage unique, révocation des `auth_tokens` | 50 min | A1 |
-| [ ] | A5 | Brancher le `Mailer` de B1 (lien dans le log), lien « mot de passe oublié » sur `/login` | 20 min | **B1**, A2 |
+| [x] | A5 | Brancher le `Mailer` de B1 (lien dans le log), lien « mot de passe oublié » sur `/login` | 20 min | **B1**, A2 |
 | [x] | A6 | `email_verified_at` + table des jetons de vérification. **À pousser en premier** : B10 en dépend | 15 min | |
 | [x] | A7 | E-mail obligatoire et unique à l'inscription (`register`, FormGuard) | 25 min | |
 | [ ] | A8 | Envoi du lien à l'inscription + route `/verifier-email/@token` | 40 min | **B1**, A6, A7 |

@@ -7,6 +7,7 @@ use app\models\PasswordResetModel;
 use app\utils\Flash;
 use app\utils\FormGuard;
 use app\utils\Liens;
+use app\utils\Mailer;
 use Flight;
 
 class PasswordResetController
@@ -71,12 +72,12 @@ class PasswordResetController
                 $brut = bin2hex(random_bytes(32));
                 $model->creer((int) $user['id'], hash('sha256', $brut), time() + PasswordResetModel::DUREE);
                 $lien = Liens::absolu('/reinitialiser/' . $brut);
-                // Provisoire : remplacé par Mailer::envoyer() en A5.
-                error_log('Lien de réinitialisation pour ' . $email . ' : ' . $lien);
-                // Pour tester : le dernier lien est aussi dans app/log/dernier-lien.txt (une seule ligne).
-                $dossier = dirname(__DIR__) . '/log';
-                if (is_dir($dossier) || mkdir($dossier, 0775, true)) {
-                    file_put_contents($dossier . '/dernier-lien.txt', $lien . PHP_EOL, LOCK_EX);
+                $corps = "Bonjour {$user['nom']},\n\n"
+                    . "Pour choisir un nouveau mot de passe, ouvrez ce lien (valable 30 minutes, usage unique) :\n"
+                    . $lien . "\n\n"
+                    . "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.";
+                if (!Mailer::envoyer($email, 'Réinitialisation de votre mot de passe', $corps)) {
+                    error_log('Réinitialisation : e-mail non écrit pour ' . $email);
                 }
             }
         } catch (\Throwable $e) {
