@@ -66,6 +66,19 @@ class ProfilController
             $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
+        // Changement d'adresse : la nouvelle adresse est confirmée par e-mail, l'ancienne reste active d'ici là.
+        $actuel = mb_strtolower((string) ($profil['email'] ?? ''));
+        $changement = $payload['email'] !== '' && $payload['email'] !== $actuel;
+        if (!isset($erreurs['email']) && $payload['email'] === '' && $actuel !== '') {
+            $erreurs['email'] = "L'adresse e-mail ne peut pas être vide.";
+        }
+        if (!isset($erreurs['email']) && $changement) {
+            $limite = VerificationEmailController::limiteAtteinte(Flight::db(), $userId);
+            if ($limite !== null) {
+                $erreurs['email'] = $limite;
+            }
+        }
+
         if ($payload['nouveau_pwd'] !== '') {
             if ($payload['ancien_pwd'] === '') {
                 $erreurs['ancien_pwd'] = "Saisissez votre ancien mot de passe pour le modifier.";
@@ -84,7 +97,6 @@ class ProfilController
             $model->updateProfil(
                 $userId,
                 $payload['nom'],
-                $payload['email'],
                 $payload['nouveau_pwd'] !== '' ? $payload['nouveau_pwd'] : null
             );
         } catch (\PDOException $e) {
@@ -95,6 +107,20 @@ class ProfilController
         }
 
         $_SESSION['user']['nom'] = $payload['nom'];
+
+        if ($changement) {
+            try {
+                $model->definirEmailEnAttente($userId, $payload['email']);
+                VerificationEmailController::envoyerLien(Flight::db(), $userId, $payload['nom'], $payload['email'], true);
+                Flash::succes('Profil mis à jour. Un lien de confirmation a été envoyé à ' . $payload['email'] . ' ; votre adresse actuelle reste active jusqu\'à la confirmation.');
+            } catch (\Throwable $e) {
+                error_log('Changement d\'adresse : ' . $e->getMessage());
+                Flash::erreur('Profil mis à jour, mais le lien de confirmation n\'a pas pu être envoyé. Utilisez « Renvoyer le lien ».');
+            }
+            Flight::redirect('/profil');
+            return;
+        }
+
         Flash::succes('Profil mis à jour.');
         Flight::redirect('/profil');
     }

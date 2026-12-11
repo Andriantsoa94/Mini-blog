@@ -63,20 +63,28 @@ class ProfilModel
     }
 
     /**
-     * Met à jour uniquement nom, email et éventuellement pwd.
+     * Met à jour uniquement nom et éventuellement pwd.
+     * L'adresse e-mail ne change jamais ici : voir definirEmailEnAttente() (confirmation par e-mail).
      * Le rôle (idType) n'est jamais modifiable ici.
      */
-    public function updateProfil(int $id, string $nom, ?string $email, ?string $nouveauPwd = null): void
+    public function updateProfil(int $id, string $nom, ?string $nouveauPwd = null): void
     {
-        $emailVal = ($email === null || $email === '') ? null : $email;
         if ($nouveauPwd !== null && $nouveauPwd !== '') {
-            $stmt = $this->db->prepare('UPDATE user SET nom = :nom, email = :email, pwd = :pwd WHERE id = :id AND deleted_at IS NULL');
+            $stmt = $this->db->prepare('UPDATE user SET nom = :nom, pwd = :pwd WHERE id = :id AND deleted_at IS NULL');
             $stmt->bindValue(':pwd', password_hash($nouveauPwd, PASSWORD_DEFAULT), PDO::PARAM_STR);
         } else {
-            $stmt = $this->db->prepare('UPDATE user SET nom = :nom, email = :email WHERE id = :id AND deleted_at IS NULL');
+            $stmt = $this->db->prepare('UPDATE user SET nom = :nom WHERE id = :id AND deleted_at IS NULL');
         }
         $stmt->bindValue(':nom', $nom, PDO::PARAM_STR);
-        $stmt->bindValue(':email', $emailVal, $emailVal === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    /** Note la nouvelle adresse à confirmer ; l'adresse actuelle reste active et vérifiée jusqu'à la confirmation. */
+    public function definirEmailEnAttente(int $id, string $email): void
+    {
+        $stmt = $this->db->prepare('UPDATE user SET pending_email = :email WHERE id = :id AND deleted_at IS NULL');
+        $stmt->bindValue(':email', mb_strtolower(trim($email)), PDO::PARAM_STR);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
     }
