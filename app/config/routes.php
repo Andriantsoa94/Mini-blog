@@ -15,6 +15,7 @@ use app\controllers\CategoryController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\PasswordResetController;
+use app\controllers\VerificationEmailController;
 use app\controllers\ProfilController;
 use flight\Engine;
 use flight\net\Router;
@@ -39,6 +40,9 @@ $router->group('', function (Router $router) {
     $router->post('/mot-de-passe-oublie', [$reset, 'demande']);
     $router->get('/reinitialiser/@token:[0-9a-f]{64}', [$reset, 'nouveau']);
     $router->post('/reinitialiser/@token:[0-9a-f]{64}', [$reset, 'nouveau']);
+
+    $verification = new VerificationEmailController();
+    $router->get('/verifier-email/@token:[0-9a-f]{64}', [$verification, 'verifier']);
 
     $product = new ProductController();
     $router->get('/', [$product, 'allProducts']);
