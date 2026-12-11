@@ -30,7 +30,7 @@ git switch -c feat/tracabilite       # membre B
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | A1 | Table `password_reset` (hash, `expires_at`, `used_at`) dans `schema.sql` + modèle | 35 min | |
+| [x] | A1 | Table `password_reset` (hash, `expires_at`, `used_at`) dans `schema.sql` + modèle | 35 min | |
 | [ ] | A2 | Page de demande + vue + norme FormGuard, message identique si le compte existe ou non | 30 min | A1 |
 | [ ] | A3 | Limite de demandes par adresse et par période (modèle : `tentative_connexion`) | 20 min | A2 |
 | [ ] | A4 | Page du nouveau mot de passe, jeton à usage unique, révocation des `auth_tokens` | 50 min | A1 |

@@ -43,3 +43,8 @@ update user set email_verified_at = strftime('%s', 'now') where id in (1, 2, 3);
 -- carol / carol1234 : adresse non vérifiée (démonstration de l'accès limité et du renvoi du lien)
 insert into user (id, idType, nom, email, pwd, cree_le)
 values (4, 2, 'carol', 'carol@evarotra.test', '$2y$10$GwZnhZxrAbbEBymroeIP7.v0x8NJpQY24bZFEZNvN2fZOcfHbQACC', strftime('%s', 'now'));
+
+-- Adresses e-mail de démonstration (domaine .test, réservé)
+update user set email = 'admin@evarotra.test' where id = 1;
+update user set email = 'alice@evarotra.test' where id = 2;
+update user set email = 'bob@evarotra.test' where id = 3;
