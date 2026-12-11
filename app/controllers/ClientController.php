@@ -2,19 +2,41 @@
 namespace app\controllers;
 
 use app\models\ClientModel;
+use app\models\OrderModel;
 use app\models\ProductModel;
 use app\utils\Flash;
+use app\utils\Journal;
 use app\utils\FormGuard;
 use app\utils\ImageUpload;
 use Flight;
 
 class ClientController
 {
+    const PAR_PAGE = 10;
+
     public function index()
     {
-        $q = Flight::request()->query->q ?? '';
-        $model = new ClientModel(Flight::db());
-        Flight::render('clients_liste', ['clients' => $model->getAll($q), 'q' => $q]);
+        $criteres = self::criteres(Flight::request()->query);
+        $resultat = (new ClientModel(Flight::db()))->rechercher($criteres, self::PAR_PAGE);
+
+        Flight::render('clients_liste', [
+            'clients' => $resultat['items'],
+            'total' => $resultat['total'],
+            'nbPages' => max(1, (int) ceil($resultat['total'] / self::PAR_PAGE)),
+            'criteres' => $criteres,
+        ]);
+    }
+
+    public static function criteres($query): array
+    {
+        $tri = (string) ($query->tri ?? 'nom');
+        $ordre = (string) ($query->ordre ?? '');
+        return [
+            'q' => mb_substr(trim((string) ($query->q ?? '')), 0, 100),
+            'tri' => array_key_exists($tri, ClientModel::TRIS) ? $tri : 'nom',
+            'ordre' => in_array($ordre, ['asc', 'desc'], true) ? $ordre : ($tri === 'nom' ? 'asc' : 'desc'),
+            'page' => max(1, (int) ($query->page ?? 1)),
+        ];
     }
 
     public function show($id)
@@ -24,7 +46,16 @@ class ClientController
             Flight::notFound();
             return;
         }
-        Flight::render('client_fiche', ['client' => $client, 'produits' => (new ProductModel(Flight::db()))->getByUser($id)]);
+        $commandes = (new OrderModel(Flight::db()))->rechercher(['tri' => 'recent', 'ordre' => 'desc'], 5, (int) $id);
+
+        Flight::render('client_fiche', [
+            'client' => $client,
+            'produits' => (new ProductModel(Flight::db()))->getByUser($id),
+            'commandes' => $commandes['items'],
+            'nbCommandes' => $commandes['total'],
+            'montantCommandes' => (new ClientModel(Flight::db()))->montantCommandes((int) $id),
+            'statuts' => OrderModel::STATUTS,
+        ]);
     }
 
     public function form($id = null)
@@ -113,6 +144,7 @@ class ClientController
             ImageUpload::supprimer($produit['image']);
         }
 
+        Journal::ecrire(Flight::db(), 'suppression', 'client', (int) $id, $client['nom']);
         Flash::succes('Client supprimé.');
         Flight::redirect('/admin/clients');
     }

@@ -18,6 +18,7 @@
                     <td>
                         {% if modifiable %}
                             <form method="post" action="/commandes/{{ commande.id }}/lignes/{{ l.id }}" class="d-flex gap-1">
+                                {{ csrf_field() }}
                                 <input type="number" class="form-control form-control-sm quantite" name="quantite" value="{{ l.quantity }}" min="1" max="999">
                                 <button type="submit" class="btn btn-sm btn-outline-secondary">OK</button>
                                 <button type="submit" name="supprimer" value="1" class="btn btn-sm btn-outline-danger">Retirer</button>
@@ -37,6 +38,7 @@
 
 {% if modifiable %}
     <form method="post" action="/commandes/{{ commande.id }}/lignes" class="d-flex gap-2 mb-3">
+        {{ csrf_field() }}
         <select class="form-select" name="idProduct" required>
             <option value="">Choisir un produit…</option>
             {% for p in produits %}
@@ -49,6 +51,7 @@
 {% endif %}
 
 <form method="post" action="/commandes/{{ commande.id }}/statut" class="d-flex gap-2">
+    {{ csrf_field() }}
     {% if modifiable and lignes is not empty %}
         <button type="submit" name="statut" value="validated" class="btn btn-primary">Valider la commande</button>
     {% endif %}

@@ -1,6 +1,7 @@
 <?php
 
 use app\middlewares\SecurityHeadersMiddleware;
+use app\middlewares\CsrfMiddleware;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RequireValidTokenMiddleware;
 use app\models\LoginModel;
@@ -29,12 +30,12 @@ $router->group('', function (Router $router) {
     $router->post('/login', [$login, 'login']);
     $router->get('/register', [$login, 'register']);
     $router->post('/register', [$login, 'register']);
-    $router->get('/logout', [$login, 'logout']);
+    $router->post('/logout', [$login, 'logout']);
 
     $product = new ProductController();
     $router->get('/', [$product, 'allProducts']);
     $router->get('/produit/@id:[0-9]+', [$product, 'produit']);
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('', function (Router $router) {
     $product = new ProductController();
@@ -56,13 +57,14 @@ $router->group('', function (Router $router) {
     $profil = new ProfilController();
     $router->get('/profil', [$profil, 'index']);
     $router->post('/profil', [$profil, 'index']);
-}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
     $admin = new AdminController();
     $router->get('/utilisateurs', [$admin, 'utilisateurs']);
     $router->get('/tableau-de-bord', [new DashboardController(), 'index']);
     $router->get('/corbeille', [$admin, 'corbeille']);
+    $router->get('/journal', [$admin, 'journal']);
     $router->post('/corbeille/@type/@id:[0-9]+/restaurer', [$admin, 'restaurer']);
     $router->post('/corbeille/@type/@id:[0-9]+/supprimer-definitivement', [$admin, 'supprimerDefinitivement']);
 
@@ -84,7 +86,7 @@ $router->group('/admin', function (Router $router) {
     $router->post('/categories/@id:[0-9]+/modifier', [$categorie, 'form']);
     $router->get('/categories/@id:[0-9]+/supprimer', [$categorie, 'delete']);
     $router->post('/categories/@id:[0-9]+/supprimer', [$categorie, 'delete']);
-}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, AdminMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('/api', function (Router $router) use ($app) {
     $router->get('/profil', function () use ($app) {

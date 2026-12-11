@@ -13,6 +13,7 @@
                     {% if nbProduits > 0 %}Ses {{ nbProduits }} produit(s) seront « Sans catégorie ». {% endif %}Les produits ne sont pas supprimés.
                 </p>
                 <form method="post" action="/admin/categories/{{ categorie.id }}/supprimer" class="d-flex justify-content-center gap-2">
+                    {{ csrf_field() }}
                     <a class="btn btn-outline-secondary" href="/admin/categories">Annuler</a>
                     <button type="submit" class="btn btn-outline-danger">Supprimer</button>
                 </form>

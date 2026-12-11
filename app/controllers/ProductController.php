@@ -6,6 +6,7 @@ use app\models\CategoryModel;
 use app\models\ProductModel;
 use app\utils\Droits;
 use app\utils\Flash;
+use app\utils\Journal;
 use app\utils\FormGuard;
 use app\utils\ImageUpload;
 use app\utils\Liste;
@@ -223,6 +224,7 @@ class ProductController
             Flight::redirect('/produit/' . (int)$product['id']);
             return;
         }
+        Journal::ecrire(Flight::db(), 'suppression', 'produit', (int)$product['id'], $product['name']);
         Flash::succes('Produit déplacé dans la corbeille.');
         Flight::redirect(self::retourListe());
     }

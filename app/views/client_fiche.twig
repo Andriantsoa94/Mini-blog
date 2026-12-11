@@ -27,5 +27,33 @@
 </div>
 {% endif %}
 
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-2">
+    <h2 class="h6 mb-0">Commandes ({{ nbCommandes }})</h2>
+    <span class="small text-body-secondary">Validées ou livrées : {{ montantCommandes|number_format(0, ',', ' ') }} Ar</span>
+</div>
+{% if commandes is empty %}
+    <div class="text-center text-body-secondary py-5">Aucune commande.</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>N°</th><th>Date</th><th>Statut</th><th class="text-end">Total</th><th></th></tr></thead>
+            <tbody>
+            {% for c in commandes %}
+                <tr>
+                    <td>#{{ c.id }}</td>
+                    <td>{{ c.created_at|date('d/m/Y H:i') }}</td>
+                    <td>{{ statuts[c.status] }}</td>
+                    <td class="text-end">{{ c.total|number_format(0, ',', ' ') }} Ar</td>
+                    <td class="text-end"><a href="/commandes/{{ c.id }}">Voir</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<a class="d-inline-block small mt-2" href="/commandes?q={{ client.nom|url_encode }}">Toutes ses commandes</a>
+{% endif %}
+
 <a class="btn btn-outline-secondary mt-3" href="/admin/clients">Retour à la liste</a>
 {% endblock %}

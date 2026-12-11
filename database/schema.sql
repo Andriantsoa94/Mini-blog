@@ -61,7 +61,7 @@ create table "Order"
     total      DECIMAL(10, 2) NOT NULL DEFAULT 0,
     created_at INTEGER        NOT NULL,
     deleted_at INTEGER        NULL,
-    FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE CASCADE
+    FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE RESTRICT
 );
 
 create table OrderLine
@@ -89,3 +89,17 @@ CREATE TABLE IF NOT EXISTS auth_tokens
 
 CREATE INDEX IF NOT EXISTS idx_auth_tokens_hash ON auth_tokens (token_hash);
 CREATE INDEX IF NOT EXISTS idx_auth_tokens_expires ON auth_tokens (expires_at);
+
+CREATE TABLE IF NOT EXISTS journal
+(
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NULL,
+    user_nom   VARCHAR(200) NULL,
+    action     VARCHAR(30)  NOT NULL,
+    cible_type VARCHAR(20)  NOT NULL,
+    cible_id   INTEGER      NOT NULL,
+    cible_nom  VARCHAR(255) NULL,
+    cree_le    INTEGER      NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_journal_cree_le ON journal (cree_le);

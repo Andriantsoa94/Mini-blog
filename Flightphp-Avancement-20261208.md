@@ -24,11 +24,11 @@
 
 - [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** une base existante garde l'ancien schéma tant qu'on ne lance pas `php database/init.php --force` (SQLite ne modifie pas une clé étrangère en place). Le profil de validation du nom à l'inscription est détaillé dans le cahier des charges (2.3).
 
 ---
 
@@ -36,9 +36,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 1 | Produits et catégories | Terminé | 11/12/2026 |
+| 2 | Commandes et lignes de commande | Terminé | 11/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 11/12/2026 |
 | 4 | Formulaires complets | Terminé | 08/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 08/12/2026 |
 | 6 | Tableau de bord | Terminé | 08/12/2026 |
@@ -53,15 +53,17 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Liste des produits avec leur catégorie | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Détail d'un produit | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire (ici : membre pour ses produits, administrateur pour tout) | [x] | 11/12/2026 | ETU 1 et ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+- **Clés étrangères** : `Ev_products.idCategory → category` (une catégorie supprimée définitivement détache ses produits : `NULL`) et `Ev_products.idUser → user`. `PRAGMA foreign_keys = ON` est activé à la connexion.
+- **Contraintes** : `CHECK (price > 0)` en base, doublée par la validation serveur (prix entier ≥ 1). Pas de colonne `stock` : E-Varotra est une vitrine, il n'y a pas de gestion de stock (voir cahier des charges).
+- **Rôles** : deux rôles (admin, client) au lieu d'un « gestionnaire » ; justification dans `docs/pieges-evites.md`.
 
 ---
 
@@ -69,22 +71,24 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Création d'une commande avec plusieurs lignes | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Annulation d'une commande par le gestionnaire (administrateur) | [x] | 11/12/2026 | ETU 1 et ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total d'une commande est recalculé en SQL après chaque ajout, modification ou retrait de ligne : `SUM(quantity * unit_price)` des lignes de cette commande, jamais saisi à la main.
+Le prix unitaire est copié dans `OrderLine.unit_price` au moment de l'ajout : si le prix du produit change ou si le produit est supprimé (`idProduct` passe à `NULL`), les anciennes commandes gardent leur montant d'origine.
+Le total reste donc cohérent avec l'historique et le tableau de bord donne les mêmes chiffres que la liste (`php scripts/dashboard-check.php`).
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+On se connecte en `bob` puis on ouvre `/commandes/{id}` d'une commande d'`alice` : la réponse est un `403` (« Cette commande ne vous appartient pas »). Une commande inexistante donne un `404`. Le même test en tant qu'`admin` donne `200`.
 
 ---
 
@@ -92,27 +96,28 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 11/12/2026 | ETU 1 et ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire `id="filtres"` envoie ses champs en GET (`q`, `tri`, `ordre`, `statut`, `page`). Le contrôleur les nettoie dans `criteres()`, puis le modèle les passe à `rechercher()` : le tri vient d'une liste blanche (`TRIS`), le texte est lié en paramètre avec les jokers `LIKE` échappés, et `LIMIT`/`OFFSET` ne ramène qu'une page.
+`Liste::url()` reconstruit les liens de tri et de pagination à partir de ces mêmes critères, donc tout reste dans l'adresse. Filtres disponibles : statut (commandes), catégorie et prix (produits) ; il n'y a pas de filtre par date sur les listes, la période ne se choisit que sur le tableau de bord.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** `php tests/verifier-listes.php 50000` : 50 000 produits, 50 000 commandes et 5 000 clients dans une base temporaire. Une page de produits ou de commandes s'obtient en 2 à 15 ms, une page de clients (avec comptage des produits et des commandes) en environ 125 ms. Les totaux et les comptages sont vérifiés par le script.
 
 ---
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 <!-- @form-guard:doc-start -->
 | Formulaire | Règles de validation | Message d'erreur affiché |
@@ -138,7 +143,7 @@
 **Règle choisie pour les données liées et justification :**
 
 - **Suppression logique (normale)** : aucun lien n'est détruit (`deleted_at` horodaté sur `Ev_products`, `category`, `user`, `"Order"`). Les listes et recherches filtrent `deleted_at IS NULL`, tandis que les lignes de commande (`OrderLine`) conservent leur historique (`unit_price`) et les jetons d'un client supprimé sont révoqués (`auth_tokens.revoked_at`). Ainsi, une restauration depuis `/admin/corbeille` retrouve l'élément intact avec ses liens.
-- **Suppression définitive (admin uniquement)** : détachement (`SET NULL`) pour les produits d'une catégorie (`Ev_products.idCategory = NULL`) et pour les lignes de commande (`OrderLine.idProduct = NULL` via `ON DELETE SET NULL`), et suppression en cascade transactionnelle pour les produits/jetons/commandes d'un client supprimé définitivement (et suppression de l'image produit sur disque).
+- **Suppression définitive (admin uniquement)** : détachement (`SET NULL`) pour les produits d'une catégorie (`Ev_products.idCategory = NULL`) et pour les lignes de commande (`OrderLine.idProduct = NULL`). Un client qui a des commandes (même à la corbeille) **ne peut pas** être supprimé définitivement : `Order.idUser` est en `ON DELETE RESTRICT` et `ClientModel::supprimerDefinitivement()` refuse avant d'effacer quoi que ce soit, avec un message clair. Un client sans commande est supprimé avec ses produits et ses jetons, dans une transaction. On garde ainsi la trace de toutes les ventes.
 
 ---
 
@@ -237,7 +242,13 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 4 (formulaires) | Claude | Jeton CSRF dans les formulaires POST et sur les groupes de routes (patchs 1 et 2) | `verifier-routes` à 0 (aucun POST sans CSRF) | `/logout` passé en POST |
+| 3 (listes) | Claude | Pagination, tri et recherche sur les commandes (patch 3) | Test avec beaucoup de lignes (`verifier-listes.php`), page inexistante | — |
+| 3 (listes) | Claude | Même chose pour les clients, commandes sur la fiche client (patch 4) | Tri par produits et par commandes, comptages vérifiés par `verifier-listes.php` | `COUNT(DISTINCT …)` pour éviter de multiplier les lignes |
+| 5 (suppression) | Claude | Empêcher la perte des commandes à la suppression définitive d'un client ; justifier les rôles et l'absence de `Customer` (patch 5) | Suppression refusée avec commande, acceptée sans commande, `soft-delete-guard` à 0 | Choix : refuser plutôt que détacher les commandes |
+| 10 (jalon) | Claude | Mise à jour de ce suivi, du README et test de volume (patch 6) | Relecture de chaque case contre le code, `verifier-listes.php` exécuté | Cases non vérifiables laissées vides |
+
+Chaque membre doit pouvoir expliquer ces six patchs.
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

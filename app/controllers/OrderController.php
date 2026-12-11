@@ -9,13 +9,37 @@ use Flight;
 
 class OrderController
 {
+    const PAR_PAGE = 10;
+
     public function index()
     {
         $user = $_SESSION['user'];
+        $admin = Role::estAdmin($user);
+        $criteres = self::criteres(Flight::request()->query);
+        $resultat = (new OrderModel(Flight::db()))->rechercher($criteres, self::PAR_PAGE, $admin ? null : (int) $user['id']);
+
         Flight::render('commandes_liste', [
-            'commandes' => (new OrderModel(Flight::db()))->getAll(Role::estAdmin($user) ? null : $user['id']),
+            'commandes' => $resultat['items'],
+            'total' => $resultat['total'],
+            'nbPages' => max(1, (int) ceil($resultat['total'] / self::PAR_PAGE)),
+            'criteres' => $criteres,
+            'admin' => $admin,
             'statuts' => OrderModel::STATUTS,
         ]);
+    }
+
+    public static function criteres($query): array
+    {
+        $tri = (string) ($query->tri ?? 'recent');
+        $ordre = (string) ($query->ordre ?? '');
+        $statut = (string) ($query->statut ?? '');
+        return [
+            'q' => mb_substr(trim((string) ($query->q ?? '')), 0, 100),
+            'statut' => array_key_exists($statut, OrderModel::STATUTS) ? $statut : null,
+            'tri' => array_key_exists($tri, OrderModel::TRIS) ? $tri : 'recent',
+            'ordre' => in_array($ordre, ['asc', 'desc'], true) ? $ordre : ($tri === 'recent' ? 'desc' : 'asc'),
+            'page' => max(1, (int) ($query->page ?? 1)),
+        ];
     }
 
     public function nouvelle()

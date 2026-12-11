@@ -1,0 +1,101 @@
+<?php
+declare(strict_types=1);
+
+namespace app\utils;
+
+use PDO;
+use PDOException;
+
+/**
+ * Journal des suppressions : qui a supprimé, restauré ou effacé quoi, et quand.
+ * Le nom de l'auteur et celui de la cible sont recopiés : ils restent lisibles
+ * même si le compte ou l'élément disparaît ensuite.
+ */
+final class Journal
+{
+    public const ACTIONS = [
+        'suppression' => 'Mise à la corbeille',
+        'restauration' => 'Restauration',
+        'suppression_definitive' => 'Suppression définitive',
+    ];
+
+    public const CIBLES = ['produit' => 'Produit', 'categorie' => 'Catégorie', 'client' => 'Client'];
+
+    private const TABLES = ['produit' => ['Ev_products', 'name'], 'categorie' => ['category', 'nom'], 'client' => ['user', 'nom']];
+
+    public static function assurerTable(PDO $db): void
+    {
+        $db->exec('CREATE TABLE IF NOT EXISTS journal (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id    INTEGER NULL,
+            user_nom   VARCHAR(200) NULL,
+            action     VARCHAR(30)  NOT NULL,
+            cible_type VARCHAR(20)  NOT NULL,
+            cible_id   INTEGER      NOT NULL,
+            cible_nom  VARCHAR(255) NULL,
+            cree_le    INTEGER      NOT NULL
+        )');
+        $db->exec('CREATE INDEX IF NOT EXISTS idx_journal_cree_le ON journal (cree_le)');
+    }
+
+    /** Nom de l'élément, qu'il soit supprimé logiquement ou non (à lire AVANT une suppression définitive). */
+    public static function nomCible(PDO $db, string $type, int $id): ?string
+    {
+        if (!isset(self::TABLES[$type])) {
+            return null;
+        }
+        [$table, $colonne] = self::TABLES[$type];
+        $stmt = $db->prepare("SELECT $colonne FROM $table WHERE id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $nom = $stmt->fetchColumn();
+        return $nom === false ? null : (string) $nom;
+    }
+
+    /** Une panne du journal ne doit jamais bloquer l'action elle-même. */
+    public static function ecrire(PDO $db, string $action, string $cibleType, int $cibleId, ?string $cibleNom = null): void
+    {
+        if (!isset(self::ACTIONS[$action]) || !isset(self::CIBLES[$cibleType])) {
+            return;
+        }
+        try {
+            self::assurerTable($db);
+            $user = $_SESSION['user'] ?? null;
+            $stmt = $db->prepare('INSERT INTO journal (user_id, user_nom, action, cible_type, cible_id, cible_nom, cree_le)
+                VALUES (:u, :un, :a, :t, :i, :n, :c)');
+            $stmt->bindValue(':u', $user['id'] ?? null, $user ? PDO::PARAM_INT : PDO::PARAM_NULL);
+            $stmt->bindValue(':un', $user['nom'] ?? null);
+            $stmt->bindValue(':a', $action);
+            $stmt->bindValue(':t', $cibleType);
+            $stmt->bindValue(':i', $cibleId, PDO::PARAM_INT);
+            $stmt->bindValue(':n', $cibleNom);
+            $stmt->bindValue(':c', time(), PDO::PARAM_INT);
+            $stmt->execute();
+        } catch (PDOException $e) {
+            error_log('Journal : ' . $e->getMessage());
+        }
+    }
+
+    /** Une page du journal, la plus récente d'abord, avec un filtre facultatif sur l'action. */
+    public static function lister(PDO $db, ?string $action, int $page, int $parPage): array
+    {
+        self::assurerTable($db);
+        $where = $action !== null && isset(self::ACTIONS[$action]) ? 'WHERE action = :a' : '';
+
+        $stmt = $db->prepare("SELECT COUNT(*) FROM journal $where");
+        if ($where !== '') {
+            $stmt->bindValue(':a', $action);
+        }
+        $stmt->execute();
+        $total = (int) $stmt->fetchColumn();
+
+        $stmt = $db->prepare("SELECT * FROM journal $where ORDER BY id DESC LIMIT :limite OFFSET :decalage");
+        if ($where !== '') {
+            $stmt->bindValue(':a', $action);
+        }
+        $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(':decalage', (max(1, $page) - 1) * $parPage, PDO::PARAM_INT);
+        $stmt->execute();
+        return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
+    }
+}

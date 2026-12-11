@@ -3,6 +3,7 @@ namespace app\controllers;
 
 use app\models\CategoryModel;
 use app\utils\Flash;
+use app\utils\Journal;
 use app\utils\FormGuard;
 use Flight;
 
@@ -95,6 +96,7 @@ class CategoryController
             return;
         }
 
+        Journal::ecrire(Flight::db(), 'suppression', 'categorie', (int) $id, $categorie['nom']);
         Flash::succes('Catégorie supprimée.');
         Flight::redirect('/admin/categories');
     }

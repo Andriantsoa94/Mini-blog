@@ -4,7 +4,7 @@
 {% else %}
     {% set menu = menu|merge([['/mes-produits', est_admin(utilisateur) ? 'Gestion' : 'Mes produits'], ['/produits/nouveau', 'Ajouter'], ['/commandes', 'Commandes'], ['/profil', 'Profil']]) %}
     {% if est_admin(utilisateur) %}
-        {% set menu = menu|merge([['/admin/tableau-de-bord', 'Tableau de bord'], ['/admin/clients', 'Clients'], ['/admin/categories', 'Catégories'], ['/admin/utilisateurs', 'Utilisateurs'], ['/admin/corbeille', 'Corbeille']]) %}
+        {% set menu = menu|merge([['/admin/tableau-de-bord', 'Tableau de bord'], ['/admin/clients', 'Clients'], ['/admin/categories', 'Catégories'], ['/admin/utilisateurs', 'Utilisateurs'], ['/admin/corbeille', 'Corbeille'], ['/admin/journal', 'Journal']]) %}
     {% endif %}
 {% endif %}
 <!DOCTYPE html>
@@ -34,7 +34,10 @@
                     {% endfor %}
                     {% if utilisateur %}
                         <li class="nav-item">
-                            <a class="nav-link" href="/logout">Déconnexion <span class="text-body-secondary">({{ utilisateur.nom }})</span></a>
+                            <form method="post" action="/logout" class="d-inline">
+                                {{ csrf_field() }}
+                                <button type="submit" class="nav-link btn btn-link">Déconnexion <span class="text-body-secondary">({{ utilisateur.nom }})</span></button>
+                            </form>
                         </li>
                     {% endif %}
                 </ul>
