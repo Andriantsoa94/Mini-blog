@@ -119,7 +119,7 @@ class OrderController
             Flight::redirect("/commandes/$id");
             return;
         }
-        $this->ecrire($id, fn($model) => $model->changerStatut($id, $statut));
+        $this->ecrire($id, fn($model) => $model->changerStatut($id, $statut, $_SESSION['user']['id']));
     }
 
     // Renvoie la commande si l'utilisateur y a droit (l'admin voit tout, seul le propriétaire modifie)

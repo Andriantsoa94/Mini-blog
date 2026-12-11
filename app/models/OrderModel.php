@@ -25,6 +25,17 @@ class OrderModel
     {
         $this->db = $db;
         SoftDelete::assurerColonnes($db);
+        // Pour une base créée avant l'ajout de l'historique (sinon : php database/init.php --force)
+        $db->exec('CREATE TABLE IF NOT EXISTS order_status_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            idOrder INTEGER NOT NULL,
+            ancien_statut VARCHAR(20) NULL,
+            nouveau_statut VARCHAR(20) NOT NULL,
+            user_id INTEGER NULL,
+            cree_le INTEGER NOT NULL,
+            FOREIGN KEY (idOrder) REFERENCES "Order" (id) ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE SET NULL
+        )');
     }
 
     public function getAll($idUser = null)
@@ -141,12 +152,32 @@ class OrderModel
         }
     }
 
-    public function changerStatut($id, $statut)
+    // Change le statut et l'ajoute à l'historique : les deux réussissent ou aucun (transaction)
+    public function changerStatut($id, $statut, $userId = null)
     {
-        $stmt = $this->db->prepare('UPDATE "Order" SET status = :statut WHERE id = :id');
-        $stmt->bindValue(':statut', $statut, PDO::PARAM_STR);
-        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
-        $stmt->execute();
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT status FROM "Order" WHERE id = :id');
+            $stmt->execute([':id' => (int) $id]);
+            $ancien = $stmt->fetchColumn();
+
+            $this->db->prepare('UPDATE "Order" SET status = :statut WHERE id = :id')
+                ->execute([':statut' => $statut, ':id' => (int) $id]);
+
+            $this->db->prepare('INSERT INTO order_status_history (idOrder, ancien_statut, nouveau_statut, user_id, cree_le)
+                    VALUES (:id, :ancien, :nouveau, :user, :now)')
+                ->execute([
+                    ':id' => (int) $id,
+                    ':ancien' => $ancien === false ? null : $ancien,
+                    ':nouveau' => $statut,
+                    ':user' => $userId === null ? null : (int) $userId,
+                    ':now' => time(),
+                ]);
+            $this->db->commit();
+        } catch (\PDOException $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     private function ecrireLigne($idOrder, $sql, $params)
