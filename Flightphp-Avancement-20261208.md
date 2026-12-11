@@ -266,7 +266,13 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 08/12/2026 (matin) | ≈ 1 h | ETU 1 : passage des vues en Twig, contrainte `CHECK (price > 0)`, correction de la suppression d'un produit, catégories de produits | Commandes et lignes de commande | Conflits de fusion sur `README.md`, `routes.php` et `header.php` lors du passage à Twig |
+| 08/12/2026 (après-midi) | ≈ 30 min | ETU 2 : configuration du débogage (`launch.json`). ETU 1 : tables `Order` et `OrderLine`, modèle et gestion des commandes | Formulaires, suppression logique, tableau de bord, profil, navigation | — |
+| 08/12/2026 (soir) | ≈ 2 h 15 | ETU 1 : fil d'Ariane, logo, couleur du bouton principal, nettoyage des anciennes vues `.php` et de la page 500. ETU 2 : étapes 4 à 8 (validation serveur et jetons anti-double envoi, suppression logique et corbeille, tableau de bord avec graphique SVG, profil avec blocage du rôle, navigation et états vides, scripts `form-guard` et `ui-guard`) | Protection CSRF sur toutes les routes, pagination des commandes, liste des clients | Colonnes `cree_le` absentes du `schema.sql` alors que des index les utilisaient (corrigé) ; fusions entre `dev` et `main` |
+| 09/12/2026 | ≈ 30 min | ETU 2 : champ CSRF dans tous les formulaires `POST`, `CsrfMiddleware` sur les groupes de routes, déconnexion en `POST`, pagination, tri et recherche des commandes | Liste et fiche des clients | — |
+| 10/12/2026 | ≈ 2 h | ETU 1 : tri par défaut configurable, liste des clients paginée avec tri et recherche, dernières commandes et montant validé sur la fiche client, refus de suppression définitive d'un client ayant des commandes, documentation des droits et des rôles, bouton d'envoi désactivé pendant la soumission | Mettre le suivi et le `README` à jour, test de volume | — |
+| 11/12/2026 (nuit) | ≈ 30 min | ETU 2 : suivi et `README` alignés sur l'état réel, test de volume, journal des suppressions (qui supprime, restaure ou efface définitivement) | Note de recherche, préparation du niveau 3 | — |
+| 11/12/2026 (matin) | ≈ 1 h | ETU 2 : décisions de conception et plan du niveau 3. ETU 1 : note de recherche avec sources (`docs/note-de-recherche.md`) | Test du parcours « prendre une commande » par une personne extérieure, maquettes et charte dans le dépôt, scénario de démonstration | — |
 
 ---
 
