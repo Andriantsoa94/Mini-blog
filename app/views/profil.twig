@@ -44,6 +44,22 @@
                     </div>
                     <button type="submit" class="btn btn-primary">Enregistrer</button>
                 </form>
+
+                {% if profil.pending_email %}
+                    <hr class="my-4">
+                    <p class="small mb-2"><span class="badge text-bg-warning">En attente</span> Changement d'adresse vers <strong>{{ profil.pending_email }}</strong>. L'adresse actuelle reste active jusqu'à la confirmation.</p>
+                    <form method="post" action="/verifier-email/renvoyer">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Renvoyer le lien de confirmation</button>
+                    </form>
+                {% elseif profil.email and not profil.email_verified_at %}
+                    <hr class="my-4">
+                    <p class="small mb-2"><span class="badge text-bg-warning">Non vérifiée</span> Votre adresse <strong>{{ profil.email }}</strong> n'est pas encore vérifiée.</p>
+                    <form method="post" action="/verifier-email/renvoyer">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Renvoyer le lien de vérification</button>
+                    </form>
+                {% endif %}
             </div>
         </div>
     </div>

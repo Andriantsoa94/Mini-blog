@@ -23,7 +23,7 @@ class ProfilModel
     public function getById(int $id): array|false
     {
         $stmt = $this->db->prepare(
-            'SELECT u.id, u.nom, u.email, r.libelle AS role
+            'SELECT u.id, u.nom, u.email, u.email_verified_at, u.pending_email, r.libelle AS role
              FROM user u
              JOIN role r ON r.id = u.idType
              WHERE u.id = :id AND u.deleted_at IS NULL
