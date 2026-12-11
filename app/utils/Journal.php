@@ -106,22 +106,37 @@ final class Journal
         }
     }
 
-    /** Une page du journal, la plus récente d'abord, avec un filtre facultatif sur l'action. */
-    public static function lister(PDO $db, ?string $action, int $page, int $parPage): array
+
+    public static function lister(PDO $db, array $criteres, int $page, int $parPage): array
     {
         self::assurerTable($db);
-        $where = $action !== null && isset(self::ACTIONS[$action]) ? 'WHERE action = :a' : '';
+        $where = [];
+        $params = [];
+        if (isset(self::ACTIONS[$criteres['action'] ?? ''])) {
+            $where[] = 'action = :a';
+            $params[':a'] = $criteres['action'];
+        }
+        if (($criteres['auteur'] ?? '') !== '') {
+            $where[] = "user_nom LIKE :auteur ESCAPE '!'";
+            $params[':auteur'] = '%' . strtr($criteres['auteur'], ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        }
+        if (($criteres['du'] ?? '') !== '') {
+            $where[] = 'cree_le >= :du';
+            $params[':du'] = strtotime($criteres['du'] . ' 00:00:00');
+        }
+        if (($criteres['au'] ?? '') !== '') {
+            $where[] = 'cree_le < :au';
+            $params[':au'] = strtotime($criteres['au'] . ' 00:00:00 +1 day');
+        }
+        $where = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
         $stmt = $db->prepare("SELECT COUNT(*) FROM journal $where");
-        if ($where !== '') {
-            $stmt->bindValue(':a', $action);
-        }
-        $stmt->execute();
+        $stmt->execute($params);
         $total = (int) $stmt->fetchColumn();
 
         $stmt = $db->prepare("SELECT * FROM journal $where ORDER BY id DESC LIMIT :limite OFFSET :decalage");
-        if ($where !== '') {
-            $stmt->bindValue(':a', $action);
+        foreach ($params as $cle => $valeur) {
+            $stmt->bindValue($cle, $valeur);
         }
         $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
         $stmt->bindValue(':decalage', (max(1, $page) - 1) * $parPage, PDO::PARAM_INT);
