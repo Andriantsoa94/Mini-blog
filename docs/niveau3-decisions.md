@@ -29,3 +29,17 @@
 - Rebaser sur `dev` après chaque tâche terminée ; ne fusionner dans `dev` que des tâches testées.
 - `schema.sql` : une table ou colonne par bloc séparé, pour limiter les conflits.
 - `routes.php` : ajouter ses routes dans un groupe à soi (commentaire `// piste A` ou `// piste B`).
+
+## Transitions de commande (B3)
+
+Définies une seule fois dans `OrderModel::TRANSITIONS` et vérifiées côté serveur par
+`OrderModel::transitionAutorisee()` avant chaque changement. Toute autre transition est refusée
+(message « Changement de statut impossible. »).
+
+| Statut actuel | Nouveau statut | Qui peut le faire | Condition |
+|---|---|---|---|
+| `draft` | `validated` | Propriétaire de la commande | Total > 0 |
+| `draft` | `cancelled` | Administrateur | — |
+| `validated` | `delivered` | Administrateur | — |
+| `validated` | `cancelled` | Administrateur | — |
+| `delivered`, `cancelled` | — | Personne | Statuts finaux |

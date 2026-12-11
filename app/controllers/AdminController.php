@@ -88,7 +88,6 @@ class AdminController
                 return;
             }
         } catch (\DomainException $e) {
-            // Code de l'exception = nombre de commandes du client
             Flash::erreur("Ce client a {$e->getCode()} commande(s) : il ne peut pas être supprimé définitivement (l'historique des ventes est conservé).");
             Flight::redirect('/admin/corbeille');
             return;

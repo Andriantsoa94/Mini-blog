@@ -8,6 +8,23 @@ class OrderModel
 {
     public const STATUTS = ['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'];
 
+    public const TRANSITIONS = [
+        'draft'     => ['validated' => 'proprietaire', 'cancelled' => 'admin'],
+        'validated' => ['delivered' => 'admin', 'cancelled' => 'admin'],
+    ];
+
+    public static function transitionAutorisee(array $commande, string $statut, bool $admin, bool $proprietaire): bool
+    {
+        $qui = self::TRANSITIONS[$commande['status']][$statut] ?? null;
+        if ($qui === 'admin') {
+            return $admin;
+        }
+        if ($qui === 'proprietaire') {
+            return $proprietaire && $commande['total'] > 0;
+        }
+        return false;
+    }
+
     // Colonnes de tri autorisées (liste blanche : jamais de nom de colonne venant de l'URL)
     public const TRIS = [
         'recent' => 'o.created_at',
@@ -25,7 +42,6 @@ class OrderModel
     {
         $this->db = $db;
         SoftDelete::assurerColonnes($db);
-        // Pour une base créée avant l'ajout de l'historique (sinon : php database/init.php --force)
         $db->exec('CREATE TABLE IF NOT EXISTS order_status_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             idOrder INTEGER NOT NULL,
@@ -152,7 +168,6 @@ class OrderModel
         }
     }
 
-    // Change le statut et l'ajoute à l'historique : les deux réussissent ou aucun (transaction)
     public function changerStatut($id, $statut, $userId = null)
     {
         $this->db->beginTransaction();
