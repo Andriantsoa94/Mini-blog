@@ -58,6 +58,54 @@ return [
             ],
         ],
     ],
+    'mdp_oublie' => [
+        'label' => 'Mot de passe oublié',
+        'view' => 'app/views/mdp_oublie.twig',
+        'controller' => 'app/controllers/PasswordResetController.php',
+        'value_var' => 'flat',
+        'fields' => [
+            'email' => [
+                'label' => 'Adresse e-mail',
+                'type' => 'email',
+                'required' => true,
+                'maxlength' => 200,
+                'preserve' => true,
+                'messages' => [
+                    'required' => "L'adresse e-mail est obligatoire.",
+                    'email' => "L'adresse e-mail est invalide.",
+                    'maxlength' => "L'adresse e-mail ne doit pas dépasser 200 caractères.",
+                ],
+            ],
+        ],
+    ],
+    'reinit' => [
+        'label' => 'Nouveau mot de passe',
+        'view' => 'app/views/reinitialiser.twig',
+        'controller' => 'app/controllers/PasswordResetController.php',
+        'value_var' => 'flat',
+        'fields' => [
+            'pwd' => [
+                'label' => 'Nouveau mot de passe',
+                'type' => 'password',
+                'required' => true,
+                'minlength' => 8,
+                'preserve' => false,
+                'messages' => [
+                    'required' => 'Le nouveau mot de passe est obligatoire.',
+                    'minlength' => 'Le mot de passe doit contenir au moins 8 caractères.',
+                ],
+            ],
+            'pwd_confirm' => [
+                'label' => 'Confirmation',
+                'type' => 'password',
+                'required' => true,
+                'preserve' => false,
+                'messages' => [
+                    'required' => 'Confirmez le mot de passe.',
+                ],
+            ],
+        ],
+    ],
     'produit_form' => [
         'label' => 'Produit',
         'view' => 'app/views/produit_form.twig',

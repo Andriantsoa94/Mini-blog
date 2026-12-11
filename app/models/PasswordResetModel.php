@@ -32,6 +32,42 @@ class PasswordResetModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    /** Note une demande de réinitialisation, que l'adresse existe ou non (la limite ne révèle rien). */
+    public function enregistrerDemande(string $email, string $ip): void
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO reset_demande (email, ip, cree_le) VALUES (:email, :ip, :cree_le)'
+        );
+        $stmt->bindValue(':email', mb_strtolower(trim($email)), PDO::PARAM_STR);
+        $stmt->bindValue(':ip', $ip, PDO::PARAM_STR);
+        $stmt->bindValue(':cree_le', time(), PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    /** Nombre de demandes pour cette adresse depuis l'instant $depuis (timestamp). */
+    public function compterDemandes(string $email, int $depuis): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM reset_demande WHERE email = :email AND cree_le > :depuis'
+        );
+        $stmt->bindValue(':email', mb_strtolower(trim($email)), PDO::PARAM_STR);
+        $stmt->bindValue(':depuis', $depuis, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** Date de la plus ancienne demande de la fenêtre (0 s'il n'y en a pas). */
+    public function premiereDemande(string $email, int $depuis): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT MIN(cree_le) FROM reset_demande WHERE email = :email AND cree_le > :depuis'
+        );
+        $stmt->bindValue(':email', mb_strtolower(trim($email)), PDO::PARAM_STR);
+        $stmt->bindValue(':depuis', $depuis, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
     /** Enregistre un jeton ; les jetons non utilisés du même compte sont invalidés (un seul lien valide à la fois). */
     public function creer(int $userId, string $tokenHash, int $expiresAt): void
     {
@@ -87,5 +123,62 @@ class PasswordResetModel
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->rowCount() === 1;
+    }
+
+    /**
+     * Applique le nouveau mot de passe, en une seule transaction :
+     * consomme le jeton (usage unique), change le hash, invalide les autres liens du compte
+     * et révoque toutes les sessions « se souvenir de moi » (auth_tokens).
+     * Renvoie false, sans rien modifier, si le jeton a été utilisé ou a expiré entre-temps.
+     */
+    public function reinitialiser(int $resetId, int $userId, string $pwdHash): bool
+    {
+        $now = time();
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'UPDATE password_reset SET used_at = :now
+                 WHERE id = :id AND user_id = :user_id AND used_at IS NULL AND expires_at > :now'
+            );
+            $stmt->bindValue(':now', $now, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $resetId, PDO::PARAM_INT);
+            $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+            $stmt->execute();
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $stmt = $this->db->prepare('UPDATE user SET pwd = :pwd WHERE id = :id AND deleted_at IS NULL');
+            $stmt->bindValue(':pwd', $pwdHash, PDO::PARAM_STR);
+            $stmt->bindValue(':id', $userId, PDO::PARAM_INT);
+            $stmt->execute();
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $stmt = $this->db->prepare(
+                'UPDATE password_reset SET used_at = :now WHERE user_id = :user_id AND used_at IS NULL'
+            );
+            $stmt->bindValue(':now', $now, PDO::PARAM_INT);
+            $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+            $stmt->execute();
+
+            $stmt = $this->db->prepare(
+                'UPDATE auth_tokens SET revoked_at = :now WHERE user_id = :user_id AND revoked_at IS NULL'
+            );
+            $stmt->bindValue(':now', $now, PDO::PARAM_INT);
+            $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+            $stmt->execute();
+
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 }

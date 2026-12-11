@@ -146,3 +146,13 @@ CREATE TABLE IF NOT EXISTS order_status_history
 );
 
 CREATE INDEX IF NOT EXISTS idx_order_status_history_order ON order_status_history (idOrder);
+
+CREATE TABLE IF NOT EXISTS reset_demande
+(
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    email   TEXT    NOT NULL,
+    ip      TEXT    NOT NULL,
+    cree_le INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reset_demande_email ON reset_demande (email, cree_le);
