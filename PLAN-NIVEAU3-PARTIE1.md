@@ -30,7 +30,7 @@ git switch -c feat/tracabilite       # membre B
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | A1 | Table `password_reset` (hash, `expires_at`, `used_at`) dans `schema.sql` + modèle | 35 min | |
+| [x] | A1 | Table `password_reset` (hash, `expires_at`, `used_at`) dans `schema.sql` + modèle | 35 min | |
 | [ ] | A2 | Page de demande + vue + norme FormGuard, message identique si le compte existe ou non | 30 min | A1 |
 | [ ] | A3 | Limite de demandes par adresse et par période (modèle : `tentative_connexion`) | 20 min | A2 |
 | [ ] | A4 | Page du nouveau mot de passe, jeton à usage unique, révocation des `auth_tokens` | 50 min | A1 |
@@ -40,7 +40,7 @@ git switch -c feat/tracabilite       # membre B
 | [ ] | A8 | Envoi du lien à l'inscription + route `/verifier-email/@token` | 40 min | **B1**, A6, A7 |
 | [ ] | A9 | Renvoi du lien de vérification (avec limite) | 20 min | A8 |
 | [ ] | A10 | Changement d'adresse : `pending_email` + jeton, ancienne adresse conservée (`ProfilController`) | 40 min | A8 |
-| [ ] | A11 | Comptes de démonstration marqués vérifiés dans `seed.sql` | 5 min | A6 |
+| [x] | A11 | Compte de démonstration non vérifié (`carol`) dans `seed.sql` et le README | 5 min | A6 |
 | [ ] | A12 | Tests étapes 1 et 2 : jeton expiré, jeton déjà utilisé, adresse inconnue, demandes rapprochées | 45 min | A1 à A10 |
 
 Ordre conseillé : A6, A1, A2, A3, A4, A7, puis A5 et A8 dès que B1 est poussé, A9, A10, A11, A12.

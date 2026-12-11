@@ -49,6 +49,7 @@ Vitrine de produits en FlightPHP et SQLite.
 | admin | admin1234 | admin |
 | alice | alice1234 | client |
 | bob | bob12345 | client |
+| carol | carol1234 | client (adresse non vérifiée) |
 
 ## Commandes utiles
 

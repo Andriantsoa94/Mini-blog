@@ -118,3 +118,16 @@ CREATE TABLE IF NOT EXISTS email_verification
 );
 
 CREATE INDEX IF NOT EXISTS idx_email_verification_user ON email_verification (user_id);
+
+CREATE TABLE IF NOT EXISTS password_reset
+(
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    token_hash TEXT    NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL,
+    used_at    INTEGER NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user (id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset (user_id);
