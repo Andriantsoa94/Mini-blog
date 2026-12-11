@@ -59,6 +59,7 @@ class OrderController
         Flight::render('commande', [
             'commande' => $commande,
             'lignes' => (new OrderModel(Flight::db()))->getLignes($id),
+            'historique' => (new OrderModel(Flight::db()))->getHistorique($id),
             'produits' => $produits,
             'modifiable' => $this->modifiable($commande),
             'admin' => Role::estAdmin($_SESSION['user']),

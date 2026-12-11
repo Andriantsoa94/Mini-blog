@@ -43,3 +43,21 @@ Définies une seule fois dans `OrderModel::TRANSITIONS` et vérifiées côté se
 | `validated` | `delivered` | Administrateur | — |
 | `validated` | `cancelled` | Administrateur | — |
 | `delivered`, `cancelled` | — | Personne | Statuts finaux |
+
+## Journal : actions enregistrées et raisons (B9)
+
+Table `journal`, écrite par `Journal::ecrire()`, consultable par l'admin sur `/admin/journal`
+(filtres action, auteur, dates).
+
+| Action | Où | Ce qui est gardé | Raison |
+|---|---|---|---|
+| `suppression` | Produit, catégorie, client mis à la corbeille | Auteur, type, id, nom de l'élément | Savoir qui a retiré un élément visible |
+| `restauration` | Corbeille admin | Auteur, type, id, nom | Suivre les retours en arrière |
+| `suppression_definitive` | Corbeille admin | Auteur, type, id, nom (lu avant l'effacement) | L'élément n'existe plus : le journal est la seule trace |
+| `connexion_echouee` | `LoginController::login()` | Nom saisi, date ; `cible_id` vide | Repérer une attaque par force brute sur un compte |
+| `changement_role` | `POST /admin/utilisateurs/@id/role` | Auteur, compte visé, ancien → nouveau rôle | Le rôle donne des droits : tout changement doit être traçable |
+
+**Jamais journalisé :** mot de passe (saisi ou haché), jetons (`auth_token`, réinitialisation,
+vérification d'e-mail), contenu des formulaires. Vérifié en relisant chaque appel à
+`Journal::ecrire()` et à `error_log()` : seuls des noms, des identifiants et des messages
+d'erreur SQL (sans les valeurs liées) sont écrits.

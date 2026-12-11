@@ -142,6 +142,16 @@ class OrderModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getHistorique($id)
+    {
+        $stmt = $this->db->prepare("SELECT h.ancien_statut, h.nouveau_statut, h.cree_le, COALESCE(u.nom, 'Compte supprimé') AS auteur
+                FROM order_status_history h LEFT JOIN user u ON u.id = h.user_id
+                WHERE h.idOrder = :id ORDER BY h.cree_le, h.id");
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function create($idUser)
     {
         $stmt = $this->db->prepare('INSERT INTO "Order" (idUser, created_at) VALUES (:idUser, :now)');

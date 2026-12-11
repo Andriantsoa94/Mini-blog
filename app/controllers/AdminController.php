@@ -9,6 +9,7 @@ use app\utils\Flash;
 use app\utils\ImageUpload;
 use app\utils\Journal;
 use app\utils\Liste;
+use app\utils\Role;
 use Flight;
 
 class AdminController
@@ -18,7 +19,41 @@ class AdminController
     public function utilisateurs()
     {
         $model = new LoginModel(Flight::db());
-        Flight::render('admin_utilisateurs', ['utilisateurs' => $model->getAll()]);
+        Flight::render('admin_utilisateurs', ['utilisateurs' => $model->getAll(), 'roles' => Role::LIBELLES]);
+    }
+
+    public function changerRole($id)
+    {
+        $model = new LoginModel(Flight::db());
+        $cible = $model->getUserById((int) $id);
+        $nouveau = (int) (Flight::request()->data->idType ?? 0);
+
+        if ($cible === false) {
+            Flight::notFound();
+            return;
+        }
+        if (!isset(Role::LIBELLES[$nouveau])) {
+            Flash::erreur('Rôle inconnu.');
+            Flight::redirect('/admin/utilisateurs');
+            return;
+        }
+        if ((int) $cible['idType'] === $nouveau) {
+            Flash::erreur("{$cible['nom']} a déjà ce rôle.");
+            Flight::redirect('/admin/utilisateurs');
+            return;
+        }
+        if ((int) $cible['idType'] === Role::ADMIN && $model->compterAdmins() <= 1) {
+            Flash::erreur('Impossible : c\'est le dernier administrateur.');
+            Flight::redirect('/admin/utilisateurs');
+            return;
+        }
+
+        $model->changerRole($cible['id'], $nouveau);
+        $ancien = Role::LIBELLES[(int) $cible['idType']] ?? '?';
+        Journal::ecrire(Flight::db(), 'changement_role', 'utilisateur', (int) $cible['id'],
+            "{$cible['nom']} ($ancien → " . Role::LIBELLES[$nouveau] . ')');
+        Flash::succes("Rôle de {$cible['nom']} changé en " . Role::LIBELLES[$nouveau] . '.');
+        Flight::redirect('/admin/utilisateurs');
     }
 
     public function journal()
@@ -27,9 +62,12 @@ class AdminController
         $action = (string) ($query->action ?? '');
         $criteres = [
             'action' => isset(Journal::ACTIONS[$action]) ? $action : null,
+            'auteur' => mb_substr(trim((string) ($query->auteur ?? '')), 0, 100),
+            'du' => self::dateValide($query->du ?? ''),
+            'au' => self::dateValide($query->au ?? ''),
             'page' => max(1, (int) ($query->page ?? 1)),
         ];
-        $resultat = Journal::lister(Flight::db(), $criteres['action'], $criteres['page'], self::PAR_PAGE_JOURNAL);
+        $resultat = Journal::lister(Flight::db(), $criteres, $criteres['page'], self::PAR_PAGE_JOURNAL);
         Flight::render('admin_journal', [
             'entrees' => $resultat['items'],
             'total' => $resultat['total'],
@@ -38,6 +76,12 @@ class AdminController
             'actions' => Journal::ACTIONS,
             'cibles' => Journal::CIBLES,
         ]);
+    }
+
+    private static function dateValide($date): string
+    {
+        $d = \DateTime::createFromFormat('!Y-m-d', (string) $date);
+        return $d && $d->format('Y-m-d') === $date ? $date : '';
     }
 
     public function corbeille()
