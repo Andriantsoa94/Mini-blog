@@ -36,3 +36,6 @@ values (1, 2, 'validated', 465000, strftime('%s', 'now'));
 insert into OrderLine (idOrder, idProduct, quantity, unit_price)
 values (1, 13, 2, 210000),
        (1, 7, 1, 45000);
+
+-- Comptes de démonstration : adresses considérées comme vérifiées
+update user set email_verified_at = strftime('%s', 'now') where id in (1, 2, 3);

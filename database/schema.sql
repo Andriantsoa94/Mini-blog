@@ -16,6 +16,8 @@ create table user
     idType INTEGER      NOT NULL,
     nom    varchar(200) NOT NULL,
     email  varchar(200) NULL,
+    email_verified_at INTEGER NULL,
+    pending_email varchar(200) NULL,
     pwd    varchar(255) NOT NULL,
     cree_le INTEGER     NULL,
     deleted_at INTEGER  NULL,
@@ -103,3 +105,16 @@ CREATE TABLE IF NOT EXISTS journal
 );
 
 CREATE INDEX IF NOT EXISTS idx_journal_cree_le ON journal (cree_le);
+
+CREATE TABLE IF NOT EXISTS email_verification
+(
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    token_hash TEXT    NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL,
+    used_at    INTEGER NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user (id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_user ON email_verification (user_id);
