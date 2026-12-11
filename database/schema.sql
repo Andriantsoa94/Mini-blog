@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS journal
     user_nom   VARCHAR(200) NULL,
     action     VARCHAR(30)  NOT NULL,
     cible_type VARCHAR(20)  NOT NULL,
-    cible_id   INTEGER      NOT NULL,
+    cible_id   INTEGER      NULL,
     cible_nom  VARCHAR(255) NULL,
     cree_le    INTEGER      NOT NULL
 );

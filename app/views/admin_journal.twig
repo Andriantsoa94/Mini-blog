@@ -4,7 +4,7 @@
 {% set base = '/admin/journal' %}
 
 {% block contenu %}
-<h1 class="h3 mb-3">Journal des suppressions</h1>
+<h1 class="h3 mb-3">Journal des actions</h1>
 
 <form class="card card-body shadow-sm mb-3" method="get" action="{{ base }}">
     <div class="row g-2 align-items-end">
@@ -40,7 +40,7 @@
                     <td class="text-nowrap">{{ e.cree_le|date('d/m/Y H:i') }}</td>
                     <td>{{ e.user_nom ?? 'Inconnu' }}</td>
                     <td>{{ actions[e.action] ?? e.action }}</td>
-                    <td>{{ cibles[e.cible_type] ?? e.cible_type }} <strong>{{ e.cible_nom ?? '(nom inconnu)' }}</strong> <span class="text-body-secondary small">#{{ e.cible_id }}</span></td>
+                    <td>{{ cibles[e.cible_type] ?? e.cible_type }} <strong>{{ e.cible_nom ?? '(nom inconnu)' }}</strong> {% if e.cible_id %}<span class="text-body-secondary small">#{{ e.cible_id }}</span>{% endif %}</td>
                 </tr>
             {% else %}
                 <tr>
