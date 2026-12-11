@@ -57,7 +57,7 @@ Ordre conseillé : A6, A1, A2, A3, A4, A7, puis A5 et A8 dès que B1 est poussé
 | [x] | B4 | Affichage chronologique dans `commande.twig` + historique dans `seed.sql` | 30 min | B2 |
 | [x] | B5 | Étendre `Journal` : `connexion_echouee`, `changement_role`, `cible_id` nullable | 20 min | |
 | [x] | B6 | Journaliser les connexions échouées dans `LoginController` | 15 min | B5 |
-| [ ] | B7 | Changement de rôle : `POST /admin/utilisateurs/@id/role` (garde-fou « dernier admin ») + journal | 45 min | B5 |
+| [x] | B7 | Changement de rôle : `POST /admin/utilisateurs/@id/role` (garde-fou « dernier admin ») + journal | 45 min | B5 |
 | [ ] | B8 | Filtres utilisateur et date sur `/admin/journal`, pagination qui les conserve | 35 min | |
 | [ ] | B9 | Vérifier qu'aucun secret n'est journalisé + tableau « action / raison » | 15 min | B6, B7 |
 | [ ] | B10 | `VerifiedMiddleware` : accès limité avant vérification | 30 min | **A6** |

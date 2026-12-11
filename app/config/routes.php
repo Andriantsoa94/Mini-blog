@@ -62,6 +62,7 @@ $router->group('', function (Router $router) {
 $router->group('/admin', function (Router $router) {
     $admin = new AdminController();
     $router->get('/utilisateurs', [$admin, 'utilisateurs']);
+    $router->post('/utilisateurs/@id:[0-9]+/role', [$admin, 'changerRole']);
     $router->get('/tableau-de-bord', [new DashboardController(), 'index']);
     $router->get('/corbeille', [$admin, 'corbeille']);
     $router->get('/journal', [$admin, 'journal']);

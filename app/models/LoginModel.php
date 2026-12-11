@@ -206,14 +206,28 @@ class LoginModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function compterAdmins(): int {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM user WHERE idType = :admin AND deleted_at IS NULL");
+        $stmt->bindValue(':admin', \app\utils\Role::ADMIN, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function changerRole($id, $idType) {
+        $stmt = $this->db->prepare("UPDATE user SET idType = :type WHERE id = :id AND deleted_at IS NULL");
+        $stmt->bindValue(':type', (int) $idType, PDO::PARAM_INT);
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
     public function getAll() {
         $stmt = $this->db->query(
-            "SELECT u.id, u.nom, r.libelle AS role, COUNT(p.id) AS nb_produits
+            "SELECT u.id, u.nom, u.idType, r.libelle AS role, COUNT(p.id) AS nb_produits
              FROM user u
              JOIN role r ON r.id = u.idType
              LEFT JOIN Ev_products p ON p.idUser = u.id AND p.deleted_at IS NULL
              WHERE u.deleted_at IS NULL
-             GROUP BY u.id, u.nom, r.libelle
+             GROUP BY u.id, u.nom, u.idType, r.libelle
              ORDER BY u.nom"
         );
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
