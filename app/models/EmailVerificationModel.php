@@ -52,6 +52,30 @@ class EmailVerificationModel
         }
     }
 
+    /** Nombre de liens envoyés à ce compte depuis l'instant $depuis (chaque envoi crée une ligne). */
+    public function compterEnvois(int $userId, int $depuis): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM email_verification WHERE user_id = :user_id AND created_at > :depuis'
+        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':depuis', $depuis, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** Date du plus ancien envoi de la fenêtre (0 s'il n'y en a pas). */
+    public function premierEnvoi(int $userId, int $depuis): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT MIN(created_at) FROM email_verification WHERE user_id = :user_id AND created_at > :depuis'
+        );
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':depuis', $depuis, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
     /** Ligne du jeton (id, user_id, expires_at, used_at) à partir de son hash, ou false. */
     public function trouver(string $tokenHash): array|false
     {
