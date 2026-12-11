@@ -6,6 +6,7 @@ use app\models\LoginModel;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\FormGuard;
+use app\utils\Journal;
 use app\utils\Role;
 use Flight;
 use Flight\Engine;
@@ -80,6 +81,7 @@ class LoginController
 
         if ($user === false) {
             $model->ajouterTentative($nom, $ip);
+            Journal::ecrire(Flight::db(), 'connexion_echouee', 'utilisateur', null, $nom);
             $restantes = self::MAX_TENTATIVES - $model->compterTentatives($nom, $ip, $depuis);
             $error = $restantes > 0
                 ? "Nom ou mot de passe incorrect. Il vous reste {$restantes} tentative(s)."

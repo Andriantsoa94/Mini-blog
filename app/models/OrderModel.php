@@ -8,6 +8,23 @@ class OrderModel
 {
     public const STATUTS = ['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'];
 
+    public const TRANSITIONS = [
+        'draft'     => ['validated' => 'proprietaire', 'cancelled' => 'admin'],
+        'validated' => ['delivered' => 'admin', 'cancelled' => 'admin'],
+    ];
+
+    public static function transitionAutorisee(array $commande, string $statut, bool $admin, bool $proprietaire): bool
+    {
+        $qui = self::TRANSITIONS[$commande['status']][$statut] ?? null;
+        if ($qui === 'admin') {
+            return $admin;
+        }
+        if ($qui === 'proprietaire') {
+            return $proprietaire && $commande['total'] > 0;
+        }
+        return false;
+    }
+
     // Colonnes de tri autorisées (liste blanche : jamais de nom de colonne venant de l'URL)
     public const TRIS = [
         'recent' => 'o.created_at',
@@ -25,6 +42,16 @@ class OrderModel
     {
         $this->db = $db;
         SoftDelete::assurerColonnes($db);
+        $db->exec('CREATE TABLE IF NOT EXISTS order_status_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            idOrder INTEGER NOT NULL,
+            ancien_statut VARCHAR(20) NULL,
+            nouveau_statut VARCHAR(20) NOT NULL,
+            user_id INTEGER NULL,
+            cree_le INTEGER NOT NULL,
+            FOREIGN KEY (idOrder) REFERENCES "Order" (id) ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE SET NULL
+        )');
     }
 
     public function getAll($idUser = null)
@@ -115,6 +142,16 @@ class OrderModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getHistorique($id)
+    {
+        $stmt = $this->db->prepare("SELECT h.ancien_statut, h.nouveau_statut, h.cree_le, COALESCE(u.nom, 'Compte supprimé') AS auteur
+                FROM order_status_history h LEFT JOIN user u ON u.id = h.user_id
+                WHERE h.idOrder = :id ORDER BY h.cree_le, h.id");
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function create($idUser)
     {
         $stmt = $this->db->prepare('INSERT INTO "Order" (idUser, created_at) VALUES (:idUser, :now)');
@@ -141,12 +178,31 @@ class OrderModel
         }
     }
 
-    public function changerStatut($id, $statut)
+    public function changerStatut($id, $statut, $userId = null)
     {
-        $stmt = $this->db->prepare('UPDATE "Order" SET status = :statut WHERE id = :id');
-        $stmt->bindValue(':statut', $statut, PDO::PARAM_STR);
-        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
-        $stmt->execute();
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT status FROM "Order" WHERE id = :id');
+            $stmt->execute([':id' => (int) $id]);
+            $ancien = $stmt->fetchColumn();
+
+            $this->db->prepare('UPDATE "Order" SET status = :statut WHERE id = :id')
+                ->execute([':statut' => $statut, ':id' => (int) $id]);
+
+            $this->db->prepare('INSERT INTO order_status_history (idOrder, ancien_statut, nouveau_statut, user_id, cree_le)
+                    VALUES (:id, :ancien, :nouveau, :user, :now)')
+                ->execute([
+                    ':id' => (int) $id,
+                    ':ancien' => $ancien === false ? null : $ancien,
+                    ':nouveau' => $statut,
+                    ':user' => $userId === null ? null : (int) $userId,
+                    ':now' => time(),
+                ]);
+            $this->db->commit();
+        } catch (\PDOException $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     private function ecrireLigne($idOrder, $sql, $params)

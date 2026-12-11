@@ -51,17 +51,17 @@ Ordre conseillé : A6, A1, A2, A3, A4, A7, puis A5 et A8 dès que B1 est poussé
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | B1 | Classe `Mailer` simulée, écrit dans `app/log/mails.log`. **À pousser en premier** : A5 et A8 en dépendent | 30 min | |
-| [ ] | B2 | Table `order_status_history` + insertion dans `changerStatut()` en transaction | 30 min | |
-| [ ] | B3 | Transitions dans `OrderModel::TRANSITIONS`, contrôle serveur, tableau à rédiger | 25 min | |
-| [ ] | B4 | Affichage chronologique dans `commande.twig` + historique dans `seed.sql` | 30 min | B2 |
-| [ ] | B5 | Étendre `Journal` : `connexion_echouee`, `changement_role`, `cible_id` nullable | 20 min | |
-| [ ] | B6 | Journaliser les connexions échouées dans `LoginController` | 15 min | B5 |
-| [ ] | B7 | Changement de rôle : `POST /admin/utilisateurs/@id/role` (garde-fou « dernier admin ») + journal | 45 min | B5 |
-| [ ] | B8 | Filtres utilisateur et date sur `/admin/journal`, pagination qui les conserve | 35 min | |
-| [ ] | B9 | Vérifier qu'aucun secret n'est journalisé + tableau « action / raison » | 15 min | B6, B7 |
-| [ ] | B10 | `VerifiedMiddleware` : accès limité avant vérification | 30 min | **A6** |
-| [ ] | B11 | Tests : journal en non-admin (403), changement de statut interdit | 30 min | B3, B8 |
+| [x] | B1 | Classe `Mailer` simulée, écrit dans `app/log/mails.log`. **À pousser en premier** : A5 et A8 en dépendent | 30 min | |
+| [x] | B2 | Table `order_status_history` + insertion dans `changerStatut()` en transaction | 30 min | |
+| [x] | B3 | Transitions dans `OrderModel::TRANSITIONS`, contrôle serveur, tableau à rédiger | 25 min | |
+| [x] | B4 | Affichage chronologique dans `commande.twig` + historique dans `seed.sql` | 30 min | B2 |
+| [x] | B5 | Étendre `Journal` : `connexion_echouee`, `changement_role`, `cible_id` nullable | 20 min | |
+| [x] | B6 | Journaliser les connexions échouées dans `LoginController` | 15 min | B5 |
+| [x] | B7 | Changement de rôle : `POST /admin/utilisateurs/@id/role` (garde-fou « dernier admin ») + journal | 45 min | B5 |
+| [x] | B8 | Filtres utilisateur et date sur `/admin/journal`, pagination qui les conserve | 35 min | |
+| [x] | B9 | Vérifier qu'aucun secret n'est journalisé + tableau « action / raison » | 15 min | B6, B7 |
+| [x] | B10 | `VerifiedMiddleware` : accès limité avant vérification | 30 min | **A6** |
+| [x] | B11 | Tests : journal en non-admin (403), changement de statut interdit | 30 min | B3, B8 |
 
 Ordre conseillé : B1, B2, B3, B4, B5, B6, B7, B8, B9, B10 dès que A6 est poussé, B11.
 

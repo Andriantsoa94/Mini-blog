@@ -37,6 +37,9 @@ insert into OrderLine (idOrder, idProduct, quantity, unit_price)
 values (1, 13, 2, 210000),
        (1, 7, 1, 45000);
 
+insert into order_status_history (idOrder, ancien_statut, nouveau_statut, user_id, cree_le)
+values (1, 'draft', 'validated', 2, strftime('%s', 'now'));
+
 -- Comptes de démonstration : adresses considérées comme vérifiées
 update user set email_verified_at = strftime('%s', 'now') where id in (1, 2, 3);
 

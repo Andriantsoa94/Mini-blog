@@ -7,6 +7,7 @@ use app\middlewares\RequireValidTokenMiddleware;
 use app\models\LoginModel;
 use app\middlewares\AdminMiddleware;
 use app\middlewares\ApiAuthMiddleware;
+use app\middlewares\VerifiedMiddleware;
 use app\controllers\ApiProductController;
 use app\controllers\AdminController;
 use app\controllers\ClientController;
@@ -47,19 +48,19 @@ $router->group('', function (Router $router) {
 $router->group('', function (Router $router) {
     $product = new ProductController();
     $router->get('/mes-produits', [$product, 'mesProduits']);
-    $router->get('/produits/nouveau', [$product, 'nouveau']);
-    $router->post('/produits/nouveau', [$product, 'nouveau']);
-    $router->get('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
-    $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier']);
+    $router->get('/produits/nouveau', [$product, 'nouveau'])->addMiddleware(VerifiedMiddleware::class);
+    $router->post('/produits/nouveau', [$product, 'nouveau'])->addMiddleware(VerifiedMiddleware::class);
+    $router->get('/produit/@id:[0-9]+/modifier', [$product, 'modifier'])->addMiddleware(VerifiedMiddleware::class);
+    $router->post('/produit/@id:[0-9]+/modifier', [$product, 'modifier'])->addMiddleware(VerifiedMiddleware::class);
     $router->post('/produit/@id:[0-9]+/supprimer', [$product, 'supprimer']);
 
     $commande = new OrderController();
     $router->get('/commandes', [$commande, 'index']);
-    $router->post('/commandes/nouvelle', [$commande, 'nouvelle']);
+    $router->post('/commandes/nouvelle', [$commande, 'nouvelle'])->addMiddleware(VerifiedMiddleware::class);
     $router->get('/commandes/@id:[0-9]+', [$commande, 'show']);
     $router->post('/commandes/@id:[0-9]+/lignes', [$commande, 'ajouterLigne']);
     $router->post('/commandes/@id:[0-9]+/lignes/@ligne:[0-9]+', [$commande, 'ligne']);
-    $router->post('/commandes/@id:[0-9]+/statut', [$commande, 'statut']);
+    $router->post('/commandes/@id:[0-9]+/statut', [$commande, 'statut'])->addMiddleware(VerifiedMiddleware::class);
 
     $profil = new ProfilController();
     $router->get('/profil', [$profil, 'index']);
@@ -69,6 +70,7 @@ $router->group('', function (Router $router) {
 $router->group('/admin', function (Router $router) {
     $admin = new AdminController();
     $router->get('/utilisateurs', [$admin, 'utilisateurs']);
+    $router->post('/utilisateurs/@id:[0-9]+/role', [$admin, 'changerRole']);
     $router->get('/tableau-de-bord', [new DashboardController(), 'index']);
     $router->get('/corbeille', [$admin, 'corbeille']);
     $router->get('/journal', [$admin, 'journal']);

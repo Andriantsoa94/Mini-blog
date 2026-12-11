@@ -7,7 +7,8 @@ use PDO;
 use PDOException;
 
 /**
- * Journal des suppressions : qui a supprimé, restauré ou effacé quoi, et quand.
+ * Journal des actions sensibles : suppressions, restaurations, connexions échouées,
+ * changements de rôle. Qui a fait quoi, sur quoi, et quand.
  * Le nom de l'auteur et celui de la cible sont recopiés : ils restent lisibles
  * même si le compte ou l'élément disparaît ensuite.
  */
@@ -17,11 +18,18 @@ final class Journal
         'suppression' => 'Mise à la corbeille',
         'restauration' => 'Restauration',
         'suppression_definitive' => 'Suppression définitive',
+        'connexion_echouee' => 'Connexion échouée',
+        'changement_role' => 'Changement de rôle',
     ];
 
-    public const CIBLES = ['produit' => 'Produit', 'categorie' => 'Catégorie', 'client' => 'Client'];
+    public const CIBLES = ['produit' => 'Produit', 'categorie' => 'Catégorie', 'client' => 'Client', 'utilisateur' => 'Utilisateur'];
 
-    private const TABLES = ['produit' => ['Ev_products', 'name'], 'categorie' => ['category', 'nom'], 'client' => ['user', 'nom']];
+    private const TABLES = [
+        'produit' => ['Ev_products', 'name'],
+        'categorie' => ['category', 'nom'],
+        'client' => ['user', 'nom'],
+        'utilisateur' => ['user', 'nom'],
+    ];
 
     public static function assurerTable(PDO $db): void
     {
@@ -31,11 +39,33 @@ final class Journal
             user_nom   VARCHAR(200) NULL,
             action     VARCHAR(30)  NOT NULL,
             cible_type VARCHAR(20)  NOT NULL,
-            cible_id   INTEGER      NOT NULL,
+            cible_id   INTEGER      NULL,
             cible_nom  VARCHAR(255) NULL,
             cree_le    INTEGER      NOT NULL
         )');
+        self::rendreCibleIdNullable($db);
         $db->exec('CREATE INDEX IF NOT EXISTS idx_journal_cree_le ON journal (cree_le)');
+    }
+
+    /**
+     * Une connexion échouée n'a pas toujours de compte (nom inexistant) : cible_id doit accepter NULL.
+     * SQLite ne sait pas modifier une colonne : on recrée la table et on recopie les lignes.
+     */
+    private static function rendreCibleIdNullable(PDO $db): void
+    {
+        foreach ($db->query('PRAGMA table_info(journal)')->fetchAll(PDO::FETCH_ASSOC) as $colonne) {
+            if ($colonne['name'] === 'cible_id' && (int) $colonne['notnull'] === 1) {
+                $db->beginTransaction();
+                $db->exec('ALTER TABLE journal RENAME TO journal_ancien');
+                $db->exec('CREATE TABLE journal (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NULL, user_nom VARCHAR(200) NULL,
+                    action VARCHAR(30) NOT NULL, cible_type VARCHAR(20) NOT NULL, cible_id INTEGER NULL,
+                    cible_nom VARCHAR(255) NULL, cree_le INTEGER NOT NULL)');
+                $db->exec('INSERT INTO journal SELECT * FROM journal_ancien');
+                $db->exec('DROP TABLE journal_ancien');
+                $db->commit();
+            }
+        }
     }
 
     /** Nom de l'élément, qu'il soit supprimé logiquement ou non (à lire AVANT une suppression définitive). */
@@ -53,7 +83,7 @@ final class Journal
     }
 
     /** Une panne du journal ne doit jamais bloquer l'action elle-même. */
-    public static function ecrire(PDO $db, string $action, string $cibleType, int $cibleId, ?string $cibleNom = null): void
+    public static function ecrire(PDO $db, string $action, string $cibleType, ?int $cibleId, ?string $cibleNom = null): void
     {
         if (!isset(self::ACTIONS[$action]) || !isset(self::CIBLES[$cibleType])) {
             return;
@@ -67,7 +97,7 @@ final class Journal
             $stmt->bindValue(':un', $user['nom'] ?? null);
             $stmt->bindValue(':a', $action);
             $stmt->bindValue(':t', $cibleType);
-            $stmt->bindValue(':i', $cibleId, PDO::PARAM_INT);
+            $stmt->bindValue(':i', $cibleId, $cibleId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
             $stmt->bindValue(':n', $cibleNom);
             $stmt->bindValue(':c', time(), PDO::PARAM_INT);
             $stmt->execute();
@@ -76,22 +106,37 @@ final class Journal
         }
     }
 
-    /** Une page du journal, la plus récente d'abord, avec un filtre facultatif sur l'action. */
-    public static function lister(PDO $db, ?string $action, int $page, int $parPage): array
+
+    public static function lister(PDO $db, array $criteres, int $page, int $parPage): array
     {
         self::assurerTable($db);
-        $where = $action !== null && isset(self::ACTIONS[$action]) ? 'WHERE action = :a' : '';
+        $where = [];
+        $params = [];
+        if (isset(self::ACTIONS[$criteres['action'] ?? ''])) {
+            $where[] = 'action = :a';
+            $params[':a'] = $criteres['action'];
+        }
+        if (($criteres['auteur'] ?? '') !== '') {
+            $where[] = "user_nom LIKE :auteur ESCAPE '!'";
+            $params[':auteur'] = '%' . strtr($criteres['auteur'], ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        }
+        if (($criteres['du'] ?? '') !== '') {
+            $where[] = 'cree_le >= :du';
+            $params[':du'] = strtotime($criteres['du'] . ' 00:00:00');
+        }
+        if (($criteres['au'] ?? '') !== '') {
+            $where[] = 'cree_le < :au';
+            $params[':au'] = strtotime($criteres['au'] . ' 00:00:00 +1 day');
+        }
+        $where = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
         $stmt = $db->prepare("SELECT COUNT(*) FROM journal $where");
-        if ($where !== '') {
-            $stmt->bindValue(':a', $action);
-        }
-        $stmt->execute();
+        $stmt->execute($params);
         $total = (int) $stmt->fetchColumn();
 
         $stmt = $db->prepare("SELECT * FROM journal $where ORDER BY id DESC LIMIT :limite OFFSET :decalage");
-        if ($where !== '') {
-            $stmt->bindValue(':a', $action);
+        foreach ($params as $cle => $valeur) {
+            $stmt->bindValue($cle, $valeur);
         }
         $stmt->bindValue(':limite', $parPage, PDO::PARAM_INT);
         $stmt->bindValue(':decalage', (max(1, $page) - 1) * $parPage, PDO::PARAM_INT);

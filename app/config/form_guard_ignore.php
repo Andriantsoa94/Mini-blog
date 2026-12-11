@@ -13,4 +13,5 @@ return [
     'app/views/commande.twig'            => 'Gestion commande par le collègue (JS anti-double-clic actif)',
     'app/views/commandes_liste.twig'     => 'Création commande par le collègue (JS anti-double-clic actif)',
     'app/views/admin_corbeille.twig'     => 'Corbeille admin : restaurer / supprimer définitivement (JS anti-double-clic actif)',
+    'app/views/admin_utilisateurs.twig'  => 'Changement de rôle (sans effet si renvoyé : « a déjà ce rôle ») (JS anti-double-clic actif)',
 ];

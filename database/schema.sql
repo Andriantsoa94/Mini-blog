@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS journal
     user_nom   VARCHAR(200) NULL,
     action     VARCHAR(30)  NOT NULL,
     cible_type VARCHAR(20)  NOT NULL,
-    cible_id   INTEGER      NOT NULL,
+    cible_id   INTEGER      NULL,
     cible_nom  VARCHAR(255) NULL,
     cree_le    INTEGER      NOT NULL
 );
@@ -135,6 +135,21 @@ CREATE TABLE IF NOT EXISTS password_reset
 );
 
 CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset (user_id);
+
+-- Historique des statuts de commande : qui a changé le statut, de quoi vers quoi, et quand
+CREATE TABLE IF NOT EXISTS order_status_history
+(
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    idOrder        INTEGER     NOT NULL,
+    ancien_statut  VARCHAR(20) NULL,
+    nouveau_statut VARCHAR(20) NOT NULL,
+    user_id        INTEGER     NULL,
+    cree_le        INTEGER     NOT NULL,
+    FOREIGN KEY (idOrder) REFERENCES "Order" (id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_order_status_history_order ON order_status_history (idOrder);
 
 CREATE TABLE IF NOT EXISTS reset_demande
 (

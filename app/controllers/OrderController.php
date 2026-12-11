@@ -54,12 +54,12 @@ class OrderController
         if (!$commande) {
             return;
         }
-        // On ne propose pas ses propres produits
         $produits = array_filter((new ProductModel(Flight::db()))->getAll(), fn($p) => (int) $p['idUser'] !== (int) $_SESSION['user']['id']);
 
         Flight::render('commande', [
             'commande' => $commande,
             'lignes' => (new OrderModel(Flight::db()))->getLignes($id),
+            'historique' => (new OrderModel(Flight::db()))->getHistorique($id),
             'produits' => $produits,
             'modifiable' => $this->modifiable($commande),
             'admin' => Role::estAdmin($_SESSION['user']),
@@ -107,19 +107,16 @@ class OrderController
         if (!$commande) {
             return;
         }
-        $statut = Flight::request()->data->statut;
+        $statut = (string) Flight::request()->data->statut;
         $admin = Role::estAdmin($_SESSION['user']);
+        $proprietaire = (int) $commande['idUser'] === (int) $_SESSION['user']['id'];
 
-        $autorise = ($statut === 'validated' && $this->modifiable($commande) && $commande['total'] > 0)
-            || ($statut === 'delivered' && $admin && $commande['status'] === 'validated')
-            || ($statut === 'cancelled' && $admin && in_array($commande['status'], ['draft', 'validated'], true));
-
-        if (!$autorise) {
+        if (!OrderModel::transitionAutorisee($commande, $statut, $admin, $proprietaire)) {
             Flash::erreur('Changement de statut impossible.');
             Flight::redirect("/commandes/$id");
             return;
         }
-        $this->ecrire($id, fn($model) => $model->changerStatut($id, $statut));
+        $this->ecrire($id, fn($model) => $model->changerStatut($id, $statut, $_SESSION['user']['id']));
     }
 
     // Renvoie la commande si l'utilisateur y a droit (l'admin voit tout, seul le propriétaire modifie)

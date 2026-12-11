@@ -4,11 +4,11 @@
 {% set base = '/admin/journal' %}
 
 {% block contenu %}
-<h1 class="h3 mb-3">Journal des suppressions</h1>
+<h1 class="h3 mb-3">Journal des actions</h1>
 
 <form class="card card-body shadow-sm mb-3" method="get" action="{{ base }}">
     <div class="row g-2 align-items-end">
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-3">
             <label for="action" class="form-label small text-body-secondary mb-1">Action</label>
             <select class="form-select" id="action" name="action">
                 <option value="">Toutes</option>
@@ -17,9 +17,21 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-12 col-md-4 d-flex gap-2">
+        <div class="col-12 col-md-3">
+            <label for="auteur" class="form-label small text-body-secondary mb-1">Auteur</label>
+            <input type="search" class="form-control" id="auteur" name="auteur" value="{{ criteres.auteur }}" maxlength="100">
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="du" class="form-label small text-body-secondary mb-1">Du</label>
+            <input type="date" class="form-control" id="du" name="du" value="{{ criteres.du }}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="au" class="form-label small text-body-secondary mb-1">Au</label>
+            <input type="date" class="form-control" id="au" name="au" value="{{ criteres.au }}">
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
             <button type="submit" class="btn btn-primary">Appliquer</button>
-            {% if criteres.action %}
+            {% if criteres.action or criteres.auteur or criteres.du or criteres.au %}
                 <a class="btn btn-outline-secondary" href="{{ base }}">Effacer</a>
             {% endif %}
         </div>
@@ -40,15 +52,15 @@
                     <td class="text-nowrap">{{ e.cree_le|date('d/m/Y H:i') }}</td>
                     <td>{{ e.user_nom ?? 'Inconnu' }}</td>
                     <td>{{ actions[e.action] ?? e.action }}</td>
-                    <td>{{ cibles[e.cible_type] ?? e.cible_type }} <strong>{{ e.cible_nom ?? '(nom inconnu)' }}</strong> <span class="text-body-secondary small">#{{ e.cible_id }}</span></td>
+                    <td>{{ cibles[e.cible_type] ?? e.cible_type }} <strong>{{ e.cible_nom ?? '(nom inconnu)' }}</strong> {% if e.cible_id %}<span class="text-body-secondary small">#{{ e.cible_id }}</span>{% endif %}</td>
                 </tr>
             {% else %}
                 <tr>
                     <td colspan="4" class="text-center text-body-secondary">
                         {% if total > 0 %}
                             Page inexistante. <a href="{{ liste_url(criteres, {page: 1}, base) }}">Retour à la page 1</a>
-                        {% elseif criteres.action %}
-                            Aucun résultat. <a href="{{ base }}">Effacer le filtre</a>
+                        {% elseif criteres.action or criteres.auteur or criteres.du or criteres.au %}
+                            Aucun résultat. <a href="{{ base }}">Effacer les filtres</a>
                         {% else %}
                             Aucune action enregistrée pour l'instant.
                         {% endif %}
