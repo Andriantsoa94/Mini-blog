@@ -5,7 +5,7 @@ values (1, 'Audio'),
        (4, 'Accessoires');
 
 -- Comptes de démonstration
--- admin / admin1234   alice / alice1234   bob / bob12345
+-- admin / admin1234   alice / alice1234   bob / bob12345   carol / carol1234 (non vérifiée)
 
 insert into user (id, idType, nom, pwd)
 values (1, 1, 'admin', '$2y$10$n7ZB/JEZg7R8.LCDfnIHwOZ4lP5uBYOUVMcEz42K.qeo4pk6o49iq'),
@@ -39,3 +39,7 @@ values (1, 13, 2, 210000),
 
 -- Comptes de démonstration : adresses considérées comme vérifiées
 update user set email_verified_at = strftime('%s', 'now') where id in (1, 2, 3);
+
+-- carol / carol1234 : adresse non vérifiée (démonstration de l'accès limité et du renvoi du lien)
+insert into user (id, idType, nom, email, pwd, cree_le)
+values (4, 2, 'carol', 'carol@evarotra.test', '$2y$10$GwZnhZxrAbbEBymroeIP7.v0x8NJpQY24bZFEZNvN2fZOcfHbQACC', strftime('%s', 'now'));
