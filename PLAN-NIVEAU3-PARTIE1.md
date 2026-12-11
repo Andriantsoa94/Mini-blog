@@ -51,7 +51,7 @@ Ordre conseillé : A6, A1, A2, A3, A4, A7, puis A5 et A8 dès que B1 est poussé
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | B1 | Classe `Mailer` simulée, écrit dans `app/log/mails.log`. **À pousser en premier** : A5 et A8 en dépendent | 30 min | |
+| [x] | B1 | Classe `Mailer` simulée, écrit dans `app/log/mails.log`. **À pousser en premier** : A5 et A8 en dépendent | 30 min | |
 | [ ] | B2 | Table `order_status_history` + insertion dans `changerStatut()` en transaction | 30 min | |
 | [ ] | B3 | Transitions dans `OrderModel::TRANSITIONS`, contrôle serveur, tableau à rédiger | 25 min | |
 | [ ] | B4 | Affichage chronologique dans `commande.twig` + historique dans `seed.sql` | 30 min | B2 |
