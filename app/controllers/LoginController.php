@@ -166,7 +166,7 @@ class LoginController
         }
 
         try {
-            $model->createUser($nom, $pwd, self::ROLE_CLIENT, $email);
+            $userId = $model->createUser($nom, $pwd, self::ROLE_CLIENT, $email);
         } catch (\PDOException $e) {
             error_log('Inscription impossible : ' . $e->getMessage());
             Flash::erreur('Inscription impossible, réessayez.', ['nom' => $nom, 'email' => $email]);
@@ -174,7 +174,14 @@ class LoginController
             return;
         }
 
-        Flash::succes('Compte créé, connectez-vous.');
+        // Un échec d'envoi ne bloque pas l'inscription : le lien pourra être renvoyé depuis le profil (A9).
+        try {
+            VerificationEmailController::envoyerLien(Flight::db(), (int) $userId, $nom, mb_strtolower($email));
+        } catch (\Throwable $e) {
+            error_log('Inscription : lien de vérification non envoyé : ' . $e->getMessage());
+        }
+
+        Flash::succes('Compte créé. Un lien de vérification vient d\'être envoyé à votre adresse e-mail. Connectez-vous.');
         Flight::redirect('/login');
     }
 
