@@ -11,6 +11,10 @@ use Flight;
 
 class PasswordResetController
 {
+    /** Au plus 3 demandes par adresse et par 15 minutes. */
+    public const MAX_DEMANDES = 3;
+    public const FENETRE = 900;
+
     public const MESSAGE_ENVOI = "Si ce compte existe, un lien vient d'être envoyé.";
 
     public function __construct()
@@ -50,6 +54,18 @@ class PasswordResetController
 
         try {
             $model = new PasswordResetModel(Flight::db());
+
+            $depuis = time() - self::FENETRE;
+            if ($model->compterDemandes($email, $depuis) >= self::MAX_DEMANDES) {
+                $reste = $model->premiereDemande($email, $depuis) + self::FENETRE - time();
+                $minutes = max(1, (int) ceil($reste / 60));
+                Flash::erreur("Trop de demandes. Réessayez dans {$minutes} minute(s).", ['email' => $email]);
+                Flight::redirect('/mot-de-passe-oublie');
+                return;
+            }
+            // Comptée même si l'adresse n'existe pas : la limite ne révèle rien sur les comptes.
+            $model->enregistrerDemande($email, (string) $request->ip);
+
             $user = $model->trouverUtilisateurParEmail($email);
             if ($user !== false) {
                 $brut = bin2hex(random_bytes(32));

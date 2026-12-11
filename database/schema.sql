@@ -131,3 +131,13 @@ CREATE TABLE IF NOT EXISTS password_reset
 );
 
 CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset (user_id);
+
+CREATE TABLE IF NOT EXISTS reset_demande
+(
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    email   TEXT    NOT NULL,
+    ip      TEXT    NOT NULL,
+    cree_le INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reset_demande_email ON reset_demande (email, cree_le);
