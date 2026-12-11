@@ -57,6 +57,7 @@ Vitrine de produits en FlightPHP et SQLite.
 |---|---|
 | `php database/init.php --force` | Recrée la base (efface tout). À lancer aussi après une modification de `database/schema.sql` : SQLite ne sait pas modifier une clé étrangère existante (ex. `Order.idUser` passé en `ON DELETE RESTRICT`) |
 | `php tests/verifier-routes.php` | Vérifie que les routes sensibles sont protégées |
+| `php tests/verifier-reinitialisation.php` | Teste, sur une base temporaire, le mot de passe oublié (jeton expiré, déjà utilisé, demandes rapprochées) et l'unicité des e-mails |
 | `php tests/verifier-listes.php [N]` | Remplit une base temporaire de N lignes (10 000 par défaut) et chronomètre les listes paginées |
 | `php tests/verifier-tracabilite.php` | Journal réservé à l'admin, changements de statut interdits refusés sans trace dans l'historique |
 | `php scripts/ui-guard.php` | Contrôle la navigation et les retours à l'utilisateur |
