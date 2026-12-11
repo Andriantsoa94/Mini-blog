@@ -1,0 +1,38 @@
+{% extends 'base.twig' %}
+{% set titre = 'Nouveau mot de passe' %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-sm-8 col-md-6 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Nouveau mot de passe</h1>
+                <p class="small text-muted">Choisissez un nouveau mot de passe. Vous serez déconnecté de vos autres appareils.</p>
+                {% if error %}
+                    <div class="alert alert-danger py-2">{{ error }}</div>
+                {% endif %}
+                <form method="post" action="/reinitialiser/{{ token }}">
+                    {{ csrf_field() }}
+                    {# @form-guard:token #}
+                    <input type="hidden" name="_token" value="{{ csrf_token('reinit') }}">
+                    <div class="mb-3">
+                        <label for="pwd" class="form-label">Nouveau mot de passe</label>
+                        <input type="password" class="form-control{{ erreurs.pwd is defined ? ' is-invalid' : '' }}" id="pwd" name="pwd" minlength="8" autocomplete="new-password" required autofocus>
+                        {# @form-guard:error:pwd #}
+                        {% if erreurs.pwd is defined %}<div class="invalid-feedback">{{ erreurs.pwd }}</div>{% endif %}
+                        <div class="form-text">8 caractères minimum</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pwd_confirm" class="form-label">Confirmation</label>
+                        <input type="password" class="form-control{{ erreurs.pwd_confirm is defined ? ' is-invalid' : '' }}" id="pwd_confirm" name="pwd_confirm" autocomplete="new-password" required>
+                        {# @form-guard:error:pwd_confirm #}
+                        {% if erreurs.pwd_confirm is defined %}<div class="invalid-feedback">{{ erreurs.pwd_confirm }}</div>{% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Enregistrer le mot de passe</button>
+                </form>
+                <p class="small text-center mt-3 mb-0"><a class="link-secondary" href="/login">Retour à la connexion</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

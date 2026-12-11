@@ -87,4 +87,77 @@ class PasswordResetController
         Flash::succes(self::MESSAGE_ENVOI);
         Flight::redirect('/login');
     }
+
+    public const MESSAGE_LIEN_INVALIDE = 'Ce lien est invalide ou a expiré. Faites une nouvelle demande.';
+
+    /** Page du nouveau mot de passe : GET affiche le formulaire, POST l'enregistre. */
+    public function nouveau(string $token): void
+    {
+        $request = Flight::request();
+        // Le jeton est dans l'URL : ne jamais le transmettre dans l'en-tête Referer.
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+
+        $ligne = false;
+        try {
+            $model = new PasswordResetModel(Flight::db());
+            $ligne = $model->trouver(hash('sha256', $token));
+        } catch (\Throwable $e) {
+            error_log('Réinitialisation : ' . $e->getMessage());
+        }
+
+        if ($ligne === false || $ligne['used_at'] !== null || (int) $ligne['expires_at'] <= time()) {
+            Flash::erreur(self::MESSAGE_LIEN_INVALIDE);
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $retour = '/reinitialiser/' . $token;
+
+        if ($request->method === 'GET') {
+            Flash::prendre('saisie');
+            Flight::render('reinitialiser', [
+                'error' => Flash::prendre('erreur'),
+                'token' => $token,
+            ]);
+            return;
+        }
+
+        $pwd = is_string($request->data->pwd) ? $request->data->pwd : '';
+        $confirmation = is_string($request->data->pwd_confirm) ? $request->data->pwd_confirm : '';
+
+        if (!FormGuard::verifierJeton('reinit', $request->data->_token ?? null)) {
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.');
+            Flight::redirect($retour);
+            return;
+        }
+
+        $check = FormGuard::valider('reinit', ['pwd' => $pwd, 'pwd_confirm' => $confirmation]);
+        $erreurs = $check['erreurs'];
+        if (!isset($erreurs['pwd']) && !isset($erreurs['pwd_confirm']) && !hash_equals($pwd, $confirmation)) {
+            $erreurs['pwd_confirm'] = 'Les deux mots de passe ne sont pas identiques.';
+        }
+        if ($erreurs !== []) {
+            Flash::erreurs($erreurs);
+            Flight::redirect($retour);
+            return;
+        }
+
+        try {
+            $ok = $model->reinitialiser((int) $ligne['id'], (int) $ligne['user_id'], password_hash($pwd, PASSWORD_DEFAULT));
+        } catch (\Throwable $e) {
+            error_log('Réinitialisation : ' . $e->getMessage());
+            Flash::erreur('Réinitialisation impossible, réessayez.');
+            Flight::redirect($retour);
+            return;
+        }
+
+        if (!$ok) {
+            Flash::erreur(self::MESSAGE_LIEN_INVALIDE);
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        Flash::succes('Mot de passe modifié. Connectez-vous.');
+        Flight::redirect('/login');
+    }
 }

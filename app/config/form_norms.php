@@ -78,6 +78,34 @@ return [
             ],
         ],
     ],
+    'reinit' => [
+        'label' => 'Nouveau mot de passe',
+        'view' => 'app/views/reinitialiser.twig',
+        'controller' => 'app/controllers/PasswordResetController.php',
+        'value_var' => 'flat',
+        'fields' => [
+            'pwd' => [
+                'label' => 'Nouveau mot de passe',
+                'type' => 'password',
+                'required' => true,
+                'minlength' => 8,
+                'preserve' => false,
+                'messages' => [
+                    'required' => 'Le nouveau mot de passe est obligatoire.',
+                    'minlength' => 'Le mot de passe doit contenir au moins 8 caractères.',
+                ],
+            ],
+            'pwd_confirm' => [
+                'label' => 'Confirmation',
+                'type' => 'password',
+                'required' => true,
+                'preserve' => false,
+                'messages' => [
+                    'required' => 'Confirmez le mot de passe.',
+                ],
+            ],
+        ],
+    ],
     'produit_form' => [
         'label' => 'Produit',
         'view' => 'app/views/produit_form.twig',
