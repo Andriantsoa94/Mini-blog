@@ -41,7 +41,7 @@ class ProfilController
 
         $payload = [
             'nom'         => is_string($data->nom) ? trim($data->nom) : '',
-            'email'       => is_string($data->email) ? trim($data->email) : '',
+            'email'       => is_string($data->email) ? mb_strtolower(trim($data->email)) : '',
             'ancien_pwd'  => is_string($data->ancien_pwd) ? $data->ancien_pwd : '',
             'nouveau_pwd' => is_string($data->nouveau_pwd) ? $data->nouveau_pwd : '',
         ];
@@ -60,6 +60,10 @@ class ProfilController
 
         if (!isset($erreurs['nom']) && $model->nomPris($payload['nom'], $userId)) {
             $erreurs['nom'] = 'Ce nom est déjà utilisé.';
+        }
+
+        if (!isset($erreurs['email']) && $payload['email'] !== '' && $model->emailPris($payload['email'], $userId)) {
+            $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
         if ($payload['nouveau_pwd'] !== '') {

@@ -125,37 +125,49 @@ class LoginController
 
         if ($request->method === 'GET') {
             $saisie = Flash::prendre('saisie') ?? [];
-            Flight::render('register', ['error' => Flash::prendre('erreur'), 'nom' => $saisie['nom'] ?? '']);
+            Flight::render('register', [
+                'error' => Flash::prendre('erreur'),
+                'nom' => $saisie['nom'] ?? '',
+                'email' => $saisie['email'] ?? '',
+            ]);
             return;
         }
 
         $nom      = trim($request->data->nom ?? '');
+        $email    = is_string($request->data->email) ? trim($request->data->email) : '';
         $pwd      = $request->data->pwd ?? '';
 
         if (!FormGuard::verifierJeton('register', $request->data->_token ?? null)) {
-            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom]);
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom, 'email' => $email]);
             Flight::redirect('/register');
             return;
         }
 
-        $check = FormGuard::valider('register', ['nom' => $nom, 'pwd' => $pwd]);
+        $check = FormGuard::valider('register', ['nom' => $nom, 'email' => $email, 'pwd' => $pwd]);
         if ($check['erreurs'] !== []) {
             Flash::erreurs($check['erreurs'], $check['valeurs']);
             Flight::redirect('/register');
             return;
         }
 
+        $erreurs = [];
         if ($model->nomExiste($nom)) {
-            Flash::erreurs(['nom' => 'Ce nom est déjà utilisé.'], ['nom' => $nom]);
+            $erreurs['nom'] = 'Ce nom est déjà utilisé.';
+        }
+        if ($model->emailExiste($email)) {
+            $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+        if ($erreurs !== []) {
+            Flash::erreurs($erreurs, ['nom' => $nom, 'email' => $email]);
             Flight::redirect('/register');
             return;
         }
 
         try {
-            $model->createUser($nom, $pwd, self::ROLE_CLIENT);
+            $model->createUser($nom, $pwd, self::ROLE_CLIENT, $email);
         } catch (\PDOException $e) {
             error_log('Inscription impossible : ' . $e->getMessage());
-            Flash::erreur('Inscription impossible, réessayez.', ['nom' => $nom]);
+            Flash::erreur('Inscription impossible, réessayez.', ['nom' => $nom, 'email' => $email]);
             Flight::redirect('/register');
             return;
         }

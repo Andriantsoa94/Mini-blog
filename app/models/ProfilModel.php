@@ -43,6 +43,16 @@ class ProfilModel
         return $stmt->fetchColumn() !== false;
     }
 
+    /** Vrai si un autre compte actif utilise déjà cette adresse (casse ignorée). */
+    public function emailPris(string $email, int $saufId): bool
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM user WHERE lower(email) = :email AND id <> :id AND deleted_at IS NULL');
+        $stmt->bindValue(':email', mb_strtolower(trim($email)), PDO::PARAM_STR);
+        $stmt->bindValue(':id', $saufId, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function verifierMotDePasse(int $id, string $pwd): bool
     {
         $stmt = $this->db->prepare('SELECT pwd FROM user WHERE id = :id AND deleted_at IS NULL LIMIT 1');

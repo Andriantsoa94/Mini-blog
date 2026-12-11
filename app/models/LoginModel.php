@@ -123,12 +123,22 @@ class LoginModel
         return $stmt->fetchColumn() !== false;
     }
 
-    public function createUser($nom, $pwd, $idType) {
+    /** Vrai si un compte actif utilise déjà cette adresse (casse ignorée). */
+    public function emailExiste($email): bool {
+        $stmt = $this->db->prepare("SELECT 1 FROM user WHERE lower(email) = :email AND deleted_at IS NULL LIMIT 1");
+        $stmt->bindValue(':email', mb_strtolower(trim($email)));
+        $stmt->execute();
+        return $stmt->fetchColumn() !== false;
+    }
+
+    public function createUser($nom, $pwd, $idType, $email = null) {
         $hash = password_hash($pwd, PASSWORD_DEFAULT);
 
         $stmt = $this->db->prepare(
-            "INSERT INTO user (idType, nom, pwd, cree_le) VALUES (:idType, :nom, :pwd, :cree_le)"
+            "INSERT INTO user (idType, nom, email, pwd, cree_le) VALUES (:idType, :nom, :email, :pwd, :cree_le)"
         );
+        $emailVal = ($email === null || trim($email) === '') ? null : mb_strtolower(trim($email));
+        $stmt->bindValue(':email', $emailVal, $emailVal === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         $stmt->bindValue(':cree_le', time(), PDO::PARAM_INT);
         $stmt->bindValue(':idType', (int) $idType, PDO::PARAM_INT);
         $stmt->bindValue(':nom', trim($nom));

@@ -11,7 +11,7 @@
                 {% if error %}
                     <div class="alert alert-danger py-2">{{ error }}</div>
                 {% endif %}
-                <form method="post" action="/reinitialiser/{{ token }}">
+                <form method="post" action="/reinitialiser/{{ token }}" novalidate>
                     {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('reinit') }}">

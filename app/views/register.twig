@@ -10,7 +10,7 @@
                 {% if error %}
                     <div class="alert alert-danger py-2">{{ error }}</div>
                 {% endif %}
-                <form method="post" action="/register">
+                <form method="post" action="/register" novalidate>
                     {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
@@ -19,6 +19,12 @@
                         <input type="text" class="form-control{{ erreurs.nom is defined ? ' is-invalid' : '' }}" id="nom" name="nom" value="{{ nom }}" maxlength="50" required autofocus>
                         {# @form-guard:error:nom #}
                         {% if erreurs.nom is defined %}<div class="invalid-feedback">{{ erreurs.nom }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Adresse e-mail</label>
+                        <input type="email" class="form-control{{ erreurs.email is defined ? ' is-invalid' : '' }}" id="email" name="email" value="{{ email }}" maxlength="200" autocomplete="email" required>
+                        {# @form-guard:error:email #}
+                        {% if erreurs.email is defined %}<div class="invalid-feedback">{{ erreurs.email }}</div>{% endif %}
                     </div>
                     <div class="mb-3">
                         <label for="pwd" class="form-label">Mot de passe</label>

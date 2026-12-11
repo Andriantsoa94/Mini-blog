@@ -10,7 +10,7 @@
                 {% if error %}
                     <div class="alert alert-danger py-2">{{ error }}</div>
                 {% endif %}
-                <form method="post" action="/login">
+                <form method="post" action="/login" novalidate>
                     {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('login') }}">

@@ -45,6 +45,18 @@ return [
                     'maxlength' => 'Le nom ne doit pas dépasser 50 caractères.',
                 ],
             ],
+            'email' => [
+                'label' => 'Adresse e-mail',
+                'type' => 'email',
+                'required' => true,
+                'maxlength' => 200,
+                'preserve' => true,
+                'messages' => [
+                    'required' => "L'adresse e-mail est obligatoire.",
+                    'email' => "L'adresse e-mail est invalide.",
+                    'maxlength' => "L'adresse e-mail ne doit pas dépasser 200 caractères.",
+                ],
+            ],
             'pwd' => [
                 'label' => 'Mot de passe',
                 'type' => 'password',
