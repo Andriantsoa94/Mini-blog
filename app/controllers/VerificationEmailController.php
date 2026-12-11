@@ -12,6 +12,10 @@ use PDO;
 
 class VerificationEmailController
 {
+    /** Au plus 3 envois par compte et par 15 minutes (inscription, renvoi et changement d'adresse). */
+    public const MAX_ENVOIS = 3;
+    public const FENETRE = 900;
+
     public const MESSAGE_LIEN_INVALIDE = 'Ce lien est invalide ou a expiré. Demandez-en un nouveau depuis votre profil.';
 
     public function __construct()
@@ -67,5 +71,65 @@ class VerificationEmailController
             Flash::erreur(self::MESSAGE_LIEN_INVALIDE);
         }
         Flight::redirect(isset($_SESSION['user']['id']) ? '/profil' : '/login');
+    }
+
+    /**
+     * Refuse l'envoi si la limite est atteinte : renvoie le message d'erreur à afficher, ou null si l'envoi est permis.
+     */
+    public static function limiteAtteinte(PDO $db, int $userId): ?string
+    {
+        $model = new EmailVerificationModel($db);
+        $depuis = time() - self::FENETRE;
+        if ($model->compterEnvois($userId, $depuis) < self::MAX_ENVOIS) {
+            return null;
+        }
+        $reste = $model->premierEnvoi($userId, $depuis) + self::FENETRE - time();
+        $minutes = max(1, (int) ceil($reste / 60));
+        return "Trop de demandes. Réessayez dans {$minutes} minute(s).";
+    }
+
+    /** POST /verifier-email/renvoyer : renvoie le lien à l'adresse à vérifier (ou à la nouvelle adresse en attente). */
+    public function renvoyer(): void
+    {
+        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+        $db = Flight::db();
+
+        $stmt = $db->prepare('SELECT nom, email, email_verified_at, pending_email FROM user WHERE id = :id AND deleted_at IS NULL');
+        $stmt->bindValue(':id', $userId, PDO::PARAM_INT);
+        $stmt->execute();
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $adresse = $user === false ? '' : (string) ($user['pending_email'] ?? '');
+        $changement = $adresse !== '';
+        if ($user !== false && !$changement && $user['email_verified_at'] === null) {
+            $adresse = (string) ($user['email'] ?? '');
+        }
+
+        if ($user === false || $adresse === '') {
+            Flash::succes('Votre adresse e-mail est déjà vérifiée.');
+            Flight::redirect('/profil');
+            return;
+        }
+
+        $limite = self::limiteAtteinte($db, $userId);
+        if ($limite !== null) {
+            Flash::erreur($limite);
+            Flight::redirect('/profil');
+            return;
+        }
+
+        try {
+            $ok = self::envoyerLien($db, $userId, (string) $user['nom'], $adresse, $changement);
+        } catch (\Throwable $e) {
+            error_log('Renvoi du lien de vérification : ' . $e->getMessage());
+            $ok = false;
+        }
+
+        if ($ok) {
+            Flash::succes('Un nouveau lien vient d\'être envoyé à ' . $adresse . '.');
+        } else {
+            Flash::erreur('Envoi impossible, réessayez.');
+        }
+        Flight::redirect('/profil');
     }
 }

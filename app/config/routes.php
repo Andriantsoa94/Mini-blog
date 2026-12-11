@@ -69,6 +69,7 @@ $router->group('', function (Router $router) {
     $profil = new ProfilController();
     $router->get('/profil', [$profil, 'index']);
     $router->post('/profil', [$profil, 'index']);
+    $router->post('/verifier-email/renvoyer', [new VerificationEmailController(), 'renvoyer']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
