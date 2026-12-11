@@ -58,6 +58,26 @@ return [
             ],
         ],
     ],
+    'mdp_oublie' => [
+        'label' => 'Mot de passe oublié',
+        'view' => 'app/views/mdp_oublie.twig',
+        'controller' => 'app/controllers/PasswordResetController.php',
+        'value_var' => 'flat',
+        'fields' => [
+            'email' => [
+                'label' => 'Adresse e-mail',
+                'type' => 'email',
+                'required' => true,
+                'maxlength' => 200,
+                'preserve' => true,
+                'messages' => [
+                    'required' => "L'adresse e-mail est obligatoire.",
+                    'email' => "L'adresse e-mail est invalide.",
+                    'maxlength' => "L'adresse e-mail ne doit pas dépasser 200 caractères.",
+                ],
+            ],
+        ],
+    ],
     'produit_form' => [
         'label' => 'Produit',
         'view' => 'app/views/produit_form.twig',

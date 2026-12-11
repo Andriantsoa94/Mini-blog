@@ -13,6 +13,7 @@ use app\controllers\ClientController;
 use app\controllers\CategoryController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
+use app\controllers\PasswordResetController;
 use app\controllers\ProfilController;
 use flight\Engine;
 use flight\net\Router;
@@ -31,6 +32,10 @@ $router->group('', function (Router $router) {
     $router->get('/register', [$login, 'register']);
     $router->post('/register', [$login, 'register']);
     $router->post('/logout', [$login, 'logout']);
+
+    $reset = new PasswordResetController();
+    $router->get('/mot-de-passe-oublie', [$reset, 'demande']);
+    $router->post('/mot-de-passe-oublie', [$reset, 'demande']);
 
     $product = new ProductController();
     $router->get('/', [$product, 'allProducts']);
