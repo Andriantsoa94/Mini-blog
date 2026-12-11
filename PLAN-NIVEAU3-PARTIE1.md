@@ -39,7 +39,7 @@ git switch -c feat/tracabilite       # membre B
 | [x] | A7 | E-mail obligatoire et unique à l'inscription (`register`, FormGuard) | 25 min | |
 | [x] | A8 | Envoi du lien à l'inscription + route `/verifier-email/@token` | 40 min | **B1**, A6, A7 |
 | [x] | A9 | Renvoi du lien de vérification (avec limite) | 20 min | A8 |
-| [ ] | A10 | Changement d'adresse : `pending_email` + jeton, ancienne adresse conservée (`ProfilController`) | 40 min | A8 |
+| [x] | A10 | Changement d'adresse : `pending_email` + jeton, ancienne adresse conservée (`ProfilController`) | 40 min | A8 |
 | [x] | A11 | Compte de démonstration non vérifié (`carol`) dans `seed.sql` et le README | 5 min | A6 |
 | [ ] | A12 | Tests étapes 1 et 2 : jeton expiré, jeton déjà utilisé, adresse inconnue, demandes rapprochées. **Fait pour A1 à A4 et A7** (`tests/verifier-reinitialisation.php`) ; reste A5, A8, A9, A10 | 45 min | A1 à A10 |
 

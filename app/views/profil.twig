@@ -24,6 +24,7 @@
                     <div class="mb-3">
                         <label for="email" class="form-label">E-mail</label>
                         <input type="email" class="form-control{{ erreurs.email is defined ? ' is-invalid' : '' }}" id="email" name="email" value="{{ valeurs.email|default('') }}" maxlength="200">
+                        <div class="form-text">Un changement d'adresse doit être confirmé par e-mail.</div>
                         {# @form-guard:error:email #}
                         {% if erreurs.email is defined %}<div class="invalid-feedback">{{ erreurs.email }}</div>{% endif %}
                     </div>
