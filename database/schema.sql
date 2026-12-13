@@ -160,3 +160,12 @@ CREATE TABLE IF NOT EXISTS reset_demande
 );
 
 CREATE INDEX IF NOT EXISTS idx_reset_demande_email ON reset_demande (email, cree_le);
+
+CREATE TABLE IF NOT EXISTS UserPreference
+(
+    user_id       INTEGER    PRIMARY KEY,
+    langue        VARCHAR(2) NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER    NOT NULL DEFAULT 1 CHECK (notifications IN (0, 1)),
+    modifie_le    INTEGER    NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user (id) ON DELETE CASCADE
+);
