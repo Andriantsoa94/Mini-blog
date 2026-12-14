@@ -1,4 +1,4 @@
-// H1 : bandeau d'état de la connexion (hors ligne / de nouveau en ligne)
+// H1 : état de la connexion (hors ligne / de nouveau en ligne), même présentation que les notifications du site
 (function () {
     var bandeau = document.getElementById('bandeau-connexion');
     if (!bandeau) {
@@ -6,6 +6,7 @@
     }
     var icone = bandeau.querySelector('.bandeau-icone');
     var texte = bandeau.querySelector('.bandeau-texte');
+    var fermer = bandeau.querySelector('.bandeau-fermer');
     var minuteur = null;
 
     function lire(cle, defaut) {
@@ -16,7 +17,7 @@
         clearTimeout(minuteur);
         bandeau.classList.toggle('bandeau-hors-ligne', !enLigne);
         bandeau.classList.toggle('bandeau-en-ligne', enLigne);
-        icone.textContent = enLigne ? '✓' : '⚠';
+        icone.textContent = enLigne ? '✓' : '!';
         texte.textContent = enLigne
             ? lire('txtEnLigne', 'Connexion rétablie.')
             : lire('txtHorsLigne', 'Vous êtes hors ligne : les envois de formulaires échoueront jusqu’au retour du réseau.');
@@ -24,6 +25,11 @@
         if (enLigne) {
             minuteur = setTimeout(function () { bandeau.hidden = true; }, 4000);
         }
+    }
+
+    // Le message hors ligne reste tant que le réseau n'est pas revenu ; la croix le masque s'il gêne (ex. bouton d'envoi derrière)
+    if (fermer) {
+        fermer.addEventListener('click', function () { bandeau.hidden = true; });
     }
 
     window.addEventListener('offline', function () { montrer(false); });

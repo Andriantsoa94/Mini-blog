@@ -21,9 +21,12 @@
 <body class="bg-body-tertiary d-flex flex-column min-vh-100" data-notifications="{{ notifications ? 1 : 0 }}" data-txt-afficher="{{ t('Afficher') }}" data-txt-masquer="{{ t('Masquer') }}"
       data-txt-hors-ligne="{{ t('Vous êtes hors ligne : les envois de formulaires échoueront jusqu’au retour du réseau.') }}" data-txt-en-ligne="{{ t('Connexion rétablie.') }}"
       data-txt-echec="{{ t('Réseau indisponible. Votre saisie est conservée.') }}" data-txt-reessayer="{{ t('Réessayer') }}">
-    <div id="bandeau-connexion" class="bandeau-connexion" role="status" aria-live="polite" hidden>
-        <span class="bandeau-icone" aria-hidden="true"></span>
-        <span class="bandeau-texte"></span>
+    <div id="bandeau-connexion" class="notif-zone notif-zone-bas" role="status" aria-live="polite" hidden>
+        <div class="notif alert alert-dismissible">
+            <span class="notif-icone bandeau-icone" aria-hidden="true"></span>
+            <span class="bandeau-texte"></span>
+            <button type="button" class="btn-close bandeau-fermer" aria-label="{{ t('Fermer') }}"></button>
+        </div>
     </div>
     <nav class="navbar navbar-expand-md bg-white border-bottom">
         <div class="container">

@@ -59,8 +59,12 @@
 </form>
 
 {% if criteres.stock_bas %}
-    <p class="mb-3"><span class="badge text-bg-warning"><span aria-hidden="true">⚠</span> {{ t('Filtre actif : stock bas (stock de {seuil} ou moins)', {seuil: seuilStock}) }}</span>
-        <a class="ms-2 small" href="{{ liste_url(criteres, {stock_bas: null, page: 1}) }}">{{ t('Retirer le filtre') }}</a></p>
+    <p class="mb-3">
+        <span class="filtre-actif">
+            <span>{{ t('Filtre actif : stock bas (stock de {seuil} ou moins)', {seuil: seuilStock}) }}</span>
+            <a class="filtre-actif-retrait" href="{{ liste_url(criteres, {stock_bas: null, page: 1}) }}" title="{{ t('Retirer le filtre') }}"><span aria-hidden="true">×</span><span class="visually-hidden">{{ t('Retirer le filtre') }}</span></a>
+        </span>
+    </p>
 {% endif %}
 
 {% if products is empty %}

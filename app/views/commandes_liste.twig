@@ -56,8 +56,12 @@
 </form>
 
 {% if criteres.retard %}
-    <p class="mb-3"><span class="badge text-bg-warning"><span aria-hidden="true">⏱</span> {{ t('Filtre actif : commandes en retard (validées depuis plus de {jours} jours)', {jours: delaiRetard}) }}</span>
-        <a class="ms-2 small" href="{{ liste_url(criteres, {retard: null, page: 1}, base) }}">{{ t('Retirer le filtre') }}</a></p>
+    <p class="mb-3">
+        <span class="filtre-actif">
+            <span>{{ t('Filtre actif : commandes en retard (validées depuis plus de {jours} jours)', {jours: delaiRetard}) }}</span>
+            <a class="filtre-actif-retrait" href="{{ liste_url(criteres, {retard: null, page: 1}, base) }}" title="{{ t('Retirer le filtre') }}"><span aria-hidden="true">×</span><span class="visually-hidden">{{ t('Retirer le filtre') }}</span></a>
+        </span>
+    </p>
 {% endif %}
 
 {% if total > 0 and commandes is not empty %}

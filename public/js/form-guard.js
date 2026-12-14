@@ -36,22 +36,24 @@ document.addEventListener('DOMContentLoaded', () => {
     function afficherEchec(form, relancer) {
         retirerEchec(form);
         const boite = document.createElement('div');
-        boite.className = 'echec-envoi alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2';
+        boite.className = 'echec-envoi notif notif-erreur notif-en-ligne';
         boite.setAttribute('role', 'alert');
 
-        const message = document.createElement('span');
         const icone = document.createElement('span');
+        icone.className = 'notif-icone';
         icone.setAttribute('aria-hidden', 'true');
-        icone.textContent = '! ';
-        message.append(icone, texte('txtEchec', 'Réseau indisponible. Votre saisie est conservée.'));
+        icone.textContent = '!';
+        const message = document.createElement('span');
+        message.className = 'me-auto';
+        message.textContent = texte('txtEchec', 'Réseau indisponible. Votre saisie est conservée.');
 
         const bouton = document.createElement('button');
         bouton.type = 'button';
-        bouton.className = 'btn btn-sm btn-outline-danger';
+        bouton.className = 'btn btn-sm btn-primary';
         bouton.textContent = texte('txtReessayer', 'Réessayer');
         bouton.addEventListener('click', relancer);
 
-        boite.append(message, bouton);
+        boite.append(icone, message, bouton);
         form.parentNode.insertBefore(boite, form);
         if (boite.scrollIntoView) {
             boite.scrollIntoView({ block: 'nearest' });
