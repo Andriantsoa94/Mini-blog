@@ -157,13 +157,19 @@ class ClientModel
         $stmt->execute();
     }
 
-    public function supprimerDefinitivement(int $id): void
+    /** @return string[] images de ses produits, à effacer du disque par l'appelant */
+    public function supprimerDefinitivement(int $id): array
     {
         // On ne perd jamais la trace des ventes : refus si le client a des commandes
         $nb = $this->nbCommandesTotal($id);
         if ($nb > 0) {
             throw new \DomainException('Client avec commandes', $nb);
         }
+
+        $stmt = $this->db->prepare('SELECT image FROM Ev_products WHERE idUser = :id');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $images = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
         $this->db->beginTransaction();
         try {
@@ -181,5 +187,6 @@ class ClientModel
             $this->db->rollBack();
             throw $e;
         }
+        return $images;
     }
 }

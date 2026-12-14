@@ -7,7 +7,6 @@ use app\models\ProductModel;
 use app\utils\Flash;
 use app\utils\Journal;
 use app\utils\FormGuard;
-use app\utils\ImageUpload;
 use Flight;
 
 class ClientController
@@ -140,10 +139,7 @@ class ClientController
             Flight::redirect("/admin/clients/$id");
             return;
         }
-        foreach ($produits as $produit) {
-            ImageUpload::supprimer($produit['image']);
-        }
-
+        // Les images restent sur le disque : le client peut être restauré depuis la corbeille.
         Journal::ecrire(Flight::db(), 'suppression', 'client', (int) $id, $client['nom']);
         Flash::succes('Client supprimé.');
         Flight::redirect('/admin/clients');

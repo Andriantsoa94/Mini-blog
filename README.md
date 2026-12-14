@@ -60,6 +60,7 @@ Vitrine de produits en FlightPHP et SQLite.
 | `php tests/verifier-reinitialisation.php` | Teste, sur une base temporaire, le mot de passe oublié (jeton expiré, déjà utilisé, demandes rapprochées) et l'unicité des e-mails |
 | `php tests/verifier-listes.php [N]` | Remplit une base temporaire de N lignes (10 000 par défaut) et chronomètre les listes paginées |
 | `php tests/verifier-tracabilite.php` | Journal réservé à l'admin, changements de statut interdits refusés sans trace dans l'historique |
+| `php tests/verifier-corbeille.php` | Corbeille : 403 pour un non-admin, client restauré avec ses produits et ses images, suppression définitive refusée s'il a des commandes, une ligne de journal par action |
 | `php scripts/ui-guard.php` | Contrôle la navigation et les retours à l'utilisateur |
 | `php scripts/form-guard.php --check` | Contrôle la validation des formulaires |
 | `php scripts/soft-delete-guard.php` | Vérifie qu'aucun `DELETE` physique n'existe hors de la corbeille |

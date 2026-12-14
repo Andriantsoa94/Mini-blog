@@ -126,7 +126,9 @@ class AdminController
             } elseif ($type === 'categorie') {
                 (new CategoryModel($db))->supprimerDefinitivement($id);
             } elseif ($type === 'client') {
-                (new ClientModel($db))->supprimerDefinitivement($id);
+                foreach ((new ClientModel($db))->supprimerDefinitivement($id) as $image) {
+                    ImageUpload::supprimer($image);
+                }
             } else {
                 Flight::notFound();
                 return;
