@@ -110,7 +110,7 @@ Le projet n'a pas de colonne `stock`. **Décision à prendre en premier (L1)** :
 
 | Fait | ID | Responsable | Tâche | Durée | Dépend de |
 |---|---|---|---|---|---|
-| [ ] | J1 | B | Note de recherche complète, sources incluses (`docs/note-de-recherche.md`) | 30 min | |
+| [x] | J1 | B | Note de recherche complète, sources incluses (`docs/note-de-recherche.md`) | 30 min | |
 | [ ] | J2 | A | Fusion finale dans `dev`, `schema.sql` et `seed.sql` à jour, `README` (installation, lancement, comptes) | 20 min | Q4 |
 | [ ] | J3a | A | Remplir `Avancement…partie2.md` : étapes 2 et 4, usage de l'IA, journal de séance | 15 min | J2 |
 | [ ] | J3b | B | Remplir `Avancement…partie2.md` : étapes 1, 3 et 5, usage de l'IA, journal de séance | 15 min | J2 |
