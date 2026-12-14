@@ -262,4 +262,30 @@ return [
             ],
         ],
     ],
+    'preferences_form' => [
+        'label' => 'Préférences',
+        'view' => 'app/views/preferences.twig',
+        'controller' => 'app/controllers/PreferenceController.php',
+        'value_var' => 'valeurs',
+        'fields' => [
+            'langue' => [
+                'label' => 'Langue',
+                'type' => 'select',
+                'required' => true,
+                'choices' => ['fr', 'en'], // = clés de PreferenceModel::LANGUES
+                'preserve' => true,
+                'messages' => [
+                    'required' => 'Choisissez une langue.',
+                    'choices' => 'Langue inconnue.',
+                ],
+            ],
+            'notifications' => [
+                'label' => 'Notifications',
+                'type' => 'checkbox',
+                'required' => false,
+                'choices' => ['1'],
+                'preserve' => false,
+            ],
+        ],
+    ],
 ];
