@@ -5,7 +5,7 @@
 > chacun présenté en trois temps : éléments typiques, application au projet, pièges à éviter.
 > Suivi de l'avancement : `Flightphp-Avancement-20260712.md` (étape 4).
 
-**Légende :** `[x]` fait · `[ ]` à faire (ou partiel, précisé entre parenthèses) · ~~barré~~ hors périmètre (choix assumé)
+**Légende :** `[x]` fait · `[ ]` à faire (ou partiel, précisé entre parenthèses)
 
 ---
 
@@ -17,7 +17,7 @@ Des membres inscrits, les **vendeurs**, publient des fiches produits : un nom, u
 prix en ariary (Ar). Les visiteurs parcourent le catalogue (recherche, filtre de prix, tri,
 pages) et consultent les fiches. Un administrateur gère l'ensemble du catalogue.
 
-Il n'y a **pas de vente en ligne** : ni panier, ni commande, ni paiement.
+Il n'y a **pas de paiement en ligne** : les commandes (niveau 2) sont enregistrées puis suivies par statut.
 
 > Le dépôt s'appelle `Mini-blog` parce que c'était l'intitulé du sujet de départ.
 > L'application est une vitrine de produits : ce document parle donc de **produits** et de
@@ -59,11 +59,12 @@ Deux rôles seulement (piège « trop de rôles à maintenir ») + le visiteur a
 | Membre / vendeur (`client`, id 2) | Inscrit. Ajoute des produits, modifie et supprime **les siens**. |
 | Administrateur (`admin`, id 1) | Gère **tous** les produits, y compris ceux de la boutique, et voit la liste des utilisateurs. Pour l'instant, on donne le rôle admin avec le script `database/promouvoir-admin.php`. |
 
-### 1.5 Hors périmètre
-- Panier, commande, paiement : la vitrine présente les produits, elle ne les vend pas.
-- Envoi d'images : l'image est choisie dans une liste fixe (`images/1.jpg` à `3.jpg`).
-- E-mail : pas de mot de passe oublié, pas de vérification d'adresse, pas de notification.
-- Plusieurs langues : l'application est en français uniquement.
+### 1.5 Périmètre ajouté depuis la première version
+Les points d'abord écartés ont été repris aux niveaux 2 et 3 :
+- Commandes et lignes de commande (niveau 2) ; le paiement en ligne reste exclu.
+- Envoi d'images par l'utilisateur (`app/utils/ImageUpload.php`).
+- E-mail (niveau 3, partie 1) : mot de passe oublié, vérification de l'adresse, changement d'adresse confirmé. L'envoi est **simulé** : la classe `app/utils/Mailer.php` écrit chaque message dans `app/log/mails.log`.
+- Langue et notifications (niveau 3, partie 2) : préférences de l'utilisateur, voir besoin 9.
 
 ---
 
@@ -106,9 +107,9 @@ Deux rôles seulement (piège « trop de rôles à maintenir ») + le visiteur a
 
 - [ ] **Inscription** — `/register` : nom, mot de passe, rôle imposé à `client` ✔ ; validation du nom et du mot de passe et refus d'un nom déjà pris à remettre (voir 2.3) *(partiel)*
 - [x] **Connexion / déconnexion** — `/login`, `/logout`
-- ~~**Mot de passe oublié**~~ — nécessite un e-mail et l'envoi de mails (hors périmètre)
+- [x] **Mot de passe oublié** — `/mot-de-passe-oublie` : lien à usage unique valable 30 min, jeton haché, message identique que le compte existe ou non, 3 demandes par adresse et par 15 min
 - [x] **Session ou jeton (JWT)** — session PHP de 30 min, cookie `HttpOnly` + `SameSite=Lax`, régénérée à la connexion
-- ~~**Vérification de l'e-mail**~~ — pas de champ e-mail (hors périmètre)
+- [x] **Vérification de l'e-mail** — e-mail obligatoire et unique à l'inscription, lien `/verifier-email/{jeton}` valable 24 h, renvoi limité, accès limité avant vérification (`VerifiedMiddleware`)
 
 | Piège | Mesure prise |
 |---|---|
@@ -272,15 +273,15 @@ Deux rôles seulement (piège « trop de rôles à maintenir ») + le visiteur a
 - [ ] **Informations personnelles** — nom, date d'inscription, nombre de produits
 - [ ] **Changement de mot de passe** — `LoginModel::updatePassword()` existe ; écran à faire *(partiel)*
 - [ ] **Préférences** — nombre de produits par page
-- ~~**Langue**~~ — français uniquement (hors périmètre)
-- ~~**Notifications**~~ — pas d'envoi de mails (hors périmètre)
+- [ ] **Langue** — français ou anglais, enregistrée en base (niveau 3, partie 2)
+- [ ] **Notifications** — afficher ou non les messages de succès, enregistré en base (niveau 3, partie 2)
 
 | Piège | Mesure prévue |
 |---|---|
 | Mot de passe changé sans l'ancien | Ancien mot de passe obligatoire + nouvelle session (`session_regenerate_id`) |
 | Rôle modifiable depuis le profil | Aucun champ rôle ; tout champ `idType` envoyé est ignoré |
 | Préférences perdues | Préférences enregistrées en base, pas en session |
-| E-mail modifié sans vérification | Pas d'e-mail dans le projet |
+| E-mail modifié sans vérification | Nouvelle adresse dans `pending_email`, confirmée par un lien ; l'ancienne reste active jusque-là |
 | Paramètres éparpillés | Un seul écran `/profil` |
 
 ### Besoin 10 — Retour utilisateur
@@ -290,7 +291,7 @@ Deux rôles seulement (piège « trop de rôles à maintenir ») + le visiteur a
 - [x] **Message d'erreur** — `.alert-error` dans les formulaires
 - [ ] **Indicateur de chargement** — bouton « Envoi… » désactivé à la soumission
 - [x] **État « liste vide »** — « Aucun produit pour le moment » / « Aucun produit ne correspond… »
-- ~~**Notifications**~~ — hors périmètre
+- [ ] **Notifications** — messages de succès désactivables dans les préférences (niveau 3, partie 2)
 
 | Piège | Mesure prise / prévue |
 |---|---|
