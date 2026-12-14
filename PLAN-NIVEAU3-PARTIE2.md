@@ -62,7 +62,7 @@ La corbeille existe depuis le niveau 2 (`/admin/corbeille`, restauration, suppre
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
 | [x] | C1 | `tests/verifier-corbeille.php` : 403 pour un non-admin, restauration d'un client qui retrouve ses liens, suppression définitive refusée si le client a des commandes, une ligne de journal par action | 30 min | |
-| [ ] | C2 | Trancher la question du vidage automatique (proposition : non, voir `Avancement…partie2.md`), remplir l'étape 1 du fichier d'avancement | 15 min | C1 |
+| [x] | C2 | Trancher la question du vidage automatique (proposition : non, voir `Avancement…partie2.md`), remplir l'étape 1 du fichier d'avancement | 15 min | C1 |
 
 ### Tâche 2 : alertes du tableau de bord (A)
 

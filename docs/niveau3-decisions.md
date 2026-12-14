@@ -61,3 +61,16 @@ Table `journal`, écrite par `Journal::ecrire()`, consultable par l'admin sur `/
 vérification d'e-mail), contenu des formulaires. Vérifié en relisant chaque appel à
 `Journal::ecrire()` et à `error_log()` : seuls des noms, des identifiants et des messages
 d'erreur SQL (sans les valeurs liées) sont écrits.
+
+---
+
+# Niveau 3, partie 2 : décisions
+
+## Corbeille : pas de vidage automatique (C2)
+
+| Question | Décision | Raison |
+|---|---|---|
+| Vider la corbeille automatiquement après un délai (par exemple 30 jours) ? | **Non.** Seul l'administrateur supprime définitivement, élément par élément, depuis `/admin/corbeille` | Une suppression définitive est irréversible : elle doit rester une décision humaine, tracée dans le journal avec son auteur. Une tâche automatique effacerait sans auteur ni relecture, et demanderait une tâche planifiée (cron) que le projet n'a pas. Le volume de la corbeille reste faible |
+| Que garde la mise à la corbeille ? | Tout : la ligne (`deleted_at` renseigné), les liens (produits, commandes) et les images envoyées | La restauration doit rendre l'élément exactement comme avant (vérifié par `tests/verifier-corbeille.php`) |
+| Quand les images sont-elles effacées du disque ? | À la suppression définitive seulement | Effacées plus tôt, un client restauré retrouvait des produits sans image |
+| Suppression définitive d'un client qui a des commandes | Refusée | Les commandes sont l'historique des ventes ; `Order.idUser` est en `ON DELETE RESTRICT` |
