@@ -11,6 +11,7 @@
 </div>
 
 <form class="card card-body shadow-sm mb-3" id="filtres" method="get" action="/">
+    {% if criteres.stock_bas %}<input type="hidden" name="stock_bas" value="1">{% endif %}
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-3">
             <label for="q" class="form-label small text-body-secondary mb-1">{{ t('Recherche') }}</label>
@@ -56,6 +57,11 @@
         </div>
     </div>
 </form>
+
+{% if criteres.stock_bas %}
+    <p class="mb-3"><span class="badge text-bg-warning"><span aria-hidden="true">⚠</span> {{ t('Filtre actif : stock bas (stock de {seuil} ou moins)', {seuil: seuilStock}) }}</span>
+        <a class="ms-2 small" href="{{ liste_url(criteres, {stock_bas: null, page: 1}) }}">{{ t('Retirer le filtre') }}</a></p>
+{% endif %}
 
 {% if products is empty %}
     <div class="text-center text-body-secondary py-5">

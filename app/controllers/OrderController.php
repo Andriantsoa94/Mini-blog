@@ -4,6 +4,7 @@ namespace app\controllers;
 use app\models\OrderModel;
 use app\models\ProductModel;
 use app\utils\Flash;
+use app\utils\FormGuard;
 use app\utils\Role;
 use Flight;
 
@@ -25,6 +26,7 @@ class OrderController
             'criteres' => $criteres,
             'admin' => $admin,
             'statuts' => OrderModel::STATUTS,
+            'delaiRetard' => OrderModel::DELAI_RETARD_JOURS,
         ]);
     }
 
@@ -36,6 +38,7 @@ class OrderController
         return [
             'q' => mb_substr(trim((string) ($query->q ?? '')), 0, 100),
             'statut' => array_key_exists($statut, OrderModel::STATUTS) ? $statut : null,
+            'retard' => ($query->retard ?? '') === '1' ? 1 : null,
             'tri' => array_key_exists($tri, OrderModel::TRIS) ? $tri : 'recent',
             'ordre' => in_array($ordre, ['asc', 'desc'], true) ? $ordre : ($tri === 'recent' ? 'desc' : 'asc'),
             'page' => max(1, (int) ($query->page ?? 1)),
@@ -44,6 +47,14 @@ class OrderController
 
     public function nouvelle()
     {
+        $jeton = Flight::request()->data->_token ?? null;
+        if (!FormGuard::verifierJeton('commande_nouvelle', $jeton)) {
+            if (!FormGuard::rejeuTraite($jeton, '/commandes')) {
+                Flash::erreur('Session expirée ou double envoi détecté. Réessayez.');
+                Flight::redirect('/commandes');
+            }
+            return;
+        }
         $id = (new OrderModel(Flight::db()))->create($_SESSION['user']['id']);
         Flight::redirect("/commandes/$id");
     }
@@ -73,6 +84,13 @@ class OrderController
             return;
         }
         $data = Flight::request()->data;
+        if (!FormGuard::verifierJeton('ligne_ajout_' . (int) $id, $data->_token ?? null)) {
+            if (!FormGuard::rejeuTraite($data->_token ?? null, "/commandes/$id")) {
+                Flash::erreur('Session expirée ou double envoi détecté. Réessayez.');
+                Flight::redirect("/commandes/$id");
+            }
+            return;
+        }
         $produit = (new ProductModel(Flight::db()))->getProduct((int) $data->idProduct);
         $quantite = filter_var($data->quantite, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
 

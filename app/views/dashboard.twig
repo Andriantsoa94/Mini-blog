@@ -21,6 +21,31 @@
     </form>
 </div>
 
+<section class="card shadow-sm mb-3" aria-labelledby="titre-alertes">
+    <div class="card-body">
+        <h2 class="h5 mb-1" id="titre-alertes">{{ t('Alertes') }}</h2>
+        <p class="small text-body-secondary mb-3">{{ t('État actuel, indépendant de la période choisie.') }}</p>
+        {% if alertes.stock_bas == 0 and alertes.retard == 0 %}
+            <p class="mb-0"><span aria-hidden="true">✓</span> {{ t('Aucune alerte') }}</p>
+        {% else %}
+            <ul class="list-unstyled mb-0 d-grid gap-2">
+                {% if alertes.stock_bas > 0 %}
+                    <li class="alerte-ligne d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span><span aria-hidden="true">⚠</span> <strong>{{ alertes.stock_bas }}</strong> {{ t('produit(s) en stock bas (stock de {seuil} ou moins)', {seuil: seuilStock}) }}</span>
+                        <a class="btn btn-sm btn-outline-secondary" href="/?stock_bas=1">{{ t('Voir la liste') }}</a>
+                    </li>
+                {% endif %}
+                {% if alertes.retard > 0 %}
+                    <li class="alerte-ligne d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span><span aria-hidden="true">⏱</span> <strong>{{ alertes.retard }}</strong> {{ t('commande(s) en retard (validées depuis plus de {jours} jours)', {jours: delaiRetard}) }}</span>
+                        <a class="btn btn-sm btn-outline-secondary" href="/commandes?retard=1">{{ t('Voir la liste') }}</a>
+                    </li>
+                {% endif %}
+            </ul>
+        {% endif %}
+    </div>
+</section>
+
 {% if kpis.en_attente > 0 %}
     <div class="alert alert-warning d-flex justify-content-between align-items-center" role="status">
         <span><strong>{{ kpis.en_attente }}</strong> {{ t('commande(s) en attente de validation ou de livraison sur la période.') }}</span>

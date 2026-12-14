@@ -81,6 +81,9 @@ class ClientController
         $redirectUrl = $id === null ? '/admin/clients/nouveau' : "/admin/clients/$id/modifier";
 
         if (!FormGuard::verifierJeton('client_form', $data->_token ?? null)) {
+            if ($id === null && FormGuard::rejeuTraite($data->_token ?? null, '/admin/clients')) {
+                return;
+            }
             Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom]);
             Flight::redirect($redirectUrl);
             return;

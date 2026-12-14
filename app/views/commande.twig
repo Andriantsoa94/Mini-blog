@@ -39,6 +39,8 @@
 {% if modifiable %}
     <form method="post" action="/commandes/{{ commande.id }}/lignes" class="d-flex gap-2 mb-3">
         {{ csrf_field() }}
+        {# @form-guard:token #}
+        <input type="hidden" name="_token" value="{{ csrf_token('ligne_ajout_' ~ commande.id) }}">
         <select class="form-select" name="idProduct" required>
             <option value="">{{ t('Choisir un produit…') }}</option>
             {% for p in produits %}

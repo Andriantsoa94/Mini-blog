@@ -152,3 +152,16 @@
 body[data-notifications="0"] .notif-succes {
     display: none !important;
 }
+
+/* Alertes du tableau de bord : texte + icône, la couleur n'est qu'un renfort */
+.alerte-ligne {
+    padding: .5rem .75rem;
+    border-left: 4px solid var(--danger);
+    background: color-mix(in srgb, var(--danger) 8%, white);
+    border-radius: .25rem;
+}
+
+/* Bandeau d'état de la connexion (H1) : collé en haut de la page, au-dessus de la barre de navigation */
+.bandeau-connexion { position: sticky; top: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1rem; color: #fff; font-weight: 600; text-align: center; }
+.bandeau-hors-ligne { background: var(--danger-fonce); }
+.bandeau-en-ligne { background: #146c43; }

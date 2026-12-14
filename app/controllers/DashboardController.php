@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\DashboardModel;
+use app\models\OrderModel;
+use app\models\ProductModel;
 use Flight;
 
 class DashboardController
@@ -32,6 +34,9 @@ class DashboardController
             'periode'         => $periode,
             'periodes'        => DashboardModel::PERIODES,
             'libellePeriode'  => DashboardModel::PERIODES[$periode],
+            'alertes'         => $model->alertes(),
+            'seuilStock'      => ProductModel::SEUIL_STOCK_BAS,
+            'delaiRetard'     => OrderModel::DELAI_RETARD_JOURS,
         ]);
     }
 }
