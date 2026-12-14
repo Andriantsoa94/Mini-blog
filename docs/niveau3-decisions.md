@@ -74,3 +74,10 @@ d'erreur SQL (sans les valeurs liées) sont écrits.
 | Que garde la mise à la corbeille ? | Tout : la ligne (`deleted_at` renseigné), les liens (produits, commandes) et les images envoyées | La restauration doit rendre l'élément exactement comme avant (vérifié par `tests/verifier-corbeille.php`) |
 | Quand les images sont-elles effacées du disque ? | À la suppression définitive seulement | Effacées plus tôt, un client restauré retrouvait des produits sans image |
 | Suppression définitive d'un client qui a des commandes | Refusée | Les commandes sont l'historique des ventes ; `Order.idUser` est en `ON DELETE RESTRICT` |
+
+## Alertes du tableau de bord (L1)
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Alerte de stock bas | Colonne `stock` (`INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)`) sur `Ev_products`, seuil fixe à `5` unités (`stock <= 5`) | Simple, uniforme et cohérent avec le calcul SQL côté base ; les produits à `0` (rupture) sont inclus |
+| Critère de commande en retard | Statut `validated` depuis plus de `7` jours (`created_at < time() - 7 * 86400`) | Une commande validée doit être livrée ou annulée dans la semaine ; les `draft`, `delivered` et `cancelled` ne sont pas en retard |
