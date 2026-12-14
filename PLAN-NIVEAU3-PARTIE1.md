@@ -84,6 +84,6 @@ Ordre conseillé : B1, B2, B3, B4, B5, B6, B7, B8, B9, B10 dès que A6 est pouss
 |---|---|---|---|
 | [ ] | F1 | Fusion des deux branches dans `dev`, résolution des conflits (`routes.php`, `schema.sql`, `LoginController`) | 15 min |
 | [ ] | F2 | `schema.sql` et `seed.sql` à jour, base recréée avec `init.php --force` | 10 min |
-| [ ] | F3 | README (méthode d'envoi des e-mails, comptes de démonstration) et `docs/cahier-des-charges.md` (retirer « hors périmètre ») | 10 min |
+| [x] | F3 | README (méthode d'envoi des e-mails, comptes de démonstration) et `docs/cahier-des-charges.md` (retirer « hors périmètre ») | 10 min |
 | [ ] | F4 | Fichier d'avancement rempli (identité, dates, usage de l'IA, journal de séance, bilan) | 15 min |
 | [ ] | F5 | Répétition de la démonstration : mot de passe oublié, vérification e-mail, journal | 10 min |

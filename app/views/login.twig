@@ -1,35 +1,35 @@
 {% extends 'base.twig' %}
-{% set titre = 'Connexion' %}
+{% set titre = t('Connexion') %}
 
 {% block contenu %}
 <div class="row justify-content-center">
     <div class="col-sm-8 col-md-6 col-lg-4">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h1 class="h4 mb-3">Connexion</h1>
+                <h1 class="h4 mb-3">{{ titre }}</h1>
                 {% if error %}
-                    <div class="alert alert-danger py-2">{{ error }}</div>
+                    <div class="alert alert-danger py-2">{{ t(error) }}</div>
                 {% endif %}
                 <form method="post" action="/login" novalidate>
                     {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('login') }}">
                     <div class="mb-3">
-                        <label for="nom" class="form-label">Nom</label>
+                        <label for="nom" class="form-label">{{ t('Nom') }}</label>
                         <input type="text" class="form-control{{ erreurs.nom is defined ? ' is-invalid' : '' }}" id="nom" name="nom" value="{{ nom }}" required autofocus>
                         {# @form-guard:error:nom #}
                         {% if erreurs.nom is defined %}<div class="invalid-feedback">{{ erreurs.nom }}</div>{% endif %}
                     </div>
                     <div class="mb-3">
-                        <label for="pwd" class="form-label">Mot de passe</label>
+                        <label for="pwd" class="form-label">{{ t('Mot de passe') }}</label>
                         <input type="password" class="form-control{{ erreurs.pwd is defined ? ' is-invalid' : '' }}" id="pwd" name="pwd" required>
                         {# @form-guard:error:pwd #}
                         {% if erreurs.pwd is defined %}<div class="invalid-feedback">{{ erreurs.pwd }}</div>{% endif %}
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+                    <button type="submit" class="btn btn-primary w-100">{{ t('Se connecter') }}</button>
                 </form>
-                <p class="small text-center mt-3 mb-1"><a class="link-secondary" href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
-                <p class="small text-center mb-0"><a class="link-secondary" href="/register">Créer un compte</a></p>
+                <p class="small text-center mt-3 mb-1"><a class="link-secondary" href="/mot-de-passe-oublie">{{ t('Mot de passe oublié ?') }}</a></p>
+                <p class="small text-center mb-0"><a class="link-secondary" href="/register">{{ t('Créer un compte') }}</a></p>
             </div>
         </div>
     </div>

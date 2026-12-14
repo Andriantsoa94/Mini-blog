@@ -1,68 +1,68 @@
 {% extends 'base.twig' %}
-{% set titre = 'Journal' %}
-{% set ariane = [['/', 'Accueil'], [null, 'Journal']] %}
+{% set titre = t('Journal') %}
+{% set ariane = [['/', t('Accueil')], [null, titre]] %}
 {% set base = '/admin/journal' %}
 
 {% block contenu %}
-<h1 class="h3 mb-3">Journal des actions</h1>
+<h1 class="h3 mb-3">{{ t('Journal des actions') }}</h1>
 
 <form class="card card-body shadow-sm mb-3" method="get" action="{{ base }}">
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-3">
-            <label for="action" class="form-label small text-body-secondary mb-1">Action</label>
+            <label for="action" class="form-label small text-body-secondary mb-1">{{ t('Action') }}</label>
             <select class="form-select" id="action" name="action">
-                <option value="">Toutes</option>
+                <option value="">{{ t('Toutes') }}</option>
                 {% for valeur, libelle in actions %}
-                    <option value="{{ valeur }}"{% if criteres.action == valeur %} selected{% endif %}>{{ libelle }}</option>
+                    <option value="{{ valeur }}"{% if criteres.action == valeur %} selected{% endif %}>{{ t(libelle) }}</option>
                 {% endfor %}
             </select>
         </div>
         <div class="col-12 col-md-3">
-            <label for="auteur" class="form-label small text-body-secondary mb-1">Auteur</label>
+            <label for="auteur" class="form-label small text-body-secondary mb-1">{{ t('Auteur') }}</label>
             <input type="search" class="form-control" id="auteur" name="auteur" value="{{ criteres.auteur }}" maxlength="100">
         </div>
         <div class="col-6 col-md-2">
-            <label for="du" class="form-label small text-body-secondary mb-1">Du</label>
+            <label for="du" class="form-label small text-body-secondary mb-1">{{ t('Du') }}</label>
             <input type="date" class="form-control" id="du" name="du" value="{{ criteres.du }}">
         </div>
         <div class="col-6 col-md-2">
-            <label for="au" class="form-label small text-body-secondary mb-1">Au</label>
+            <label for="au" class="form-label small text-body-secondary mb-1">{{ t('Au') }}</label>
             <input type="date" class="form-control" id="au" name="au" value="{{ criteres.au }}">
         </div>
         <div class="col-12 col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Appliquer</button>
+            <button type="submit" class="btn btn-primary">{{ t('Appliquer') }}</button>
             {% if criteres.action or criteres.auteur or criteres.du or criteres.au %}
-                <a class="btn btn-outline-secondary" href="{{ base }}">Effacer</a>
+                <a class="btn btn-outline-secondary" href="{{ base }}">{{ t('Effacer') }}</a>
             {% endif %}
         </div>
     </div>
 </form>
 
 {% if total > 0 and entrees is not empty %}
-    <p class="small text-body-secondary mb-2">{{ total }} entrée{{ total > 1 ? 's' }}</p>
+    <p class="small text-body-secondary mb-2">{{ t(total > 1 ? '{n} entrées' : '{n} entrée', {n: total}) }}</p>
 {% endif %}
 
 <div class="card shadow-sm mb-3">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Date</th><th>Auteur</th><th>Action</th><th>Élément</th></tr></thead>
+            <thead class="table-light"><tr><th>{{ t('Date') }}</th><th>{{ t('Auteur') }}</th><th>{{ t('Action') }}</th><th>{{ t('Élément') }}</th></tr></thead>
             <tbody>
             {% for e in entrees %}
                 <tr>
                     <td class="text-nowrap">{{ e.cree_le|date('d/m/Y H:i') }}</td>
-                    <td>{{ e.user_nom ?? 'Inconnu' }}</td>
-                    <td>{{ actions[e.action] ?? e.action }}</td>
-                    <td>{{ cibles[e.cible_type] ?? e.cible_type }} <strong>{{ e.cible_nom ?? '(nom inconnu)' }}</strong> {% if e.cible_id %}<span class="text-body-secondary small">#{{ e.cible_id }}</span>{% endif %}</td>
+                    <td>{{ e.user_nom ?? t('Inconnu') }}</td>
+                    <td>{{ t(actions[e.action] ?? e.action) }}</td>
+                    <td>{{ t(cibles[e.cible_type] ?? e.cible_type) }} <strong>{{ e.cible_nom ?? t('(nom inconnu)') }}</strong> {% if e.cible_id %}<span class="text-body-secondary small">#{{ e.cible_id }}</span>{% endif %}</td>
                 </tr>
             {% else %}
                 <tr>
                     <td colspan="4" class="text-center text-body-secondary">
                         {% if total > 0 %}
-                            Page inexistante. <a href="{{ liste_url(criteres, {page: 1}, base) }}">Retour à la page 1</a>
+                            {{ t('Page inexistante.') }} <a href="{{ liste_url(criteres, {page: 1}, base) }}">{{ t('Retour à la page 1') }}</a>
                         {% elseif criteres.action or criteres.auteur or criteres.du or criteres.au %}
-                            Aucun résultat. <a href="{{ base }}">Effacer les filtres</a>
+                            {{ t('Aucun résultat.') }} <a href="{{ base }}">{{ t('Effacer les filtres') }}</a>
                         {% else %}
-                            Aucune action enregistrée pour l'instant.
+                            {{ t("Aucune action enregistrée pour l'instant.") }}
                         {% endif %}
                     </td>
                 </tr>
@@ -76,7 +76,7 @@
     <nav class="mt-3" aria-label="Pages">
         <ul class="pagination justify-content-center">
             <li class="page-item{{ criteres.page > 1 ? '' : ' disabled' }}">
-                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: max(1, criteres.page - 1)}, base) }}" aria-label="Précédente">&laquo;</a>
+                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: max(1, criteres.page - 1)}, base) }}" aria-label="{{ t('Précédente') }}">&laquo;</a>
             </li>
             {% for p in 1..nbPages %}
                 {% if p == criteres.page %}
@@ -86,7 +86,7 @@
                 {% endif %}
             {% endfor %}
             <li class="page-item{{ criteres.page < nbPages ? '' : ' disabled' }}">
-                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: min(nbPages, criteres.page + 1)}, base) }}" aria-label="Suivante">&raquo;</a>
+                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: min(nbPages, criteres.page + 1)}, base) }}" aria-label="{{ t('Suivante') }}">&raquo;</a>
             </li>
         </ul>
     </nav>

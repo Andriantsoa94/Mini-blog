@@ -1,0 +1,40 @@
+{% extends 'base.twig' %}
+{% set titre = t('preferences.titre') %}
+{% set ariane = [['/', t('commun.accueil')], [null, t('preferences.titre')]] %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">{{ t('preferences.titre') }}</h1>
+                <form method="post" action="/preferences">
+                    {{ csrf_field() }}
+                    {# @form-guard:token #}
+                    <input type="hidden" name="_token" value="{{ csrf_token('preferences_form') }}">
+                    <div class="mb-3">
+                        <label for="langue" class="form-label">{{ t('preferences.langue') }}</label>
+                        <select class="form-select{{ erreurs.langue is defined ? ' is-invalid' : '' }}" id="langue" name="langue" aria-describedby="langue-aide" required>
+                            {% for code, nom in langues %}
+                                <option value="{{ code }}" lang="{{ code }}"{{ valeurs.langue == code ? ' selected' }}>{{ nom }}</option>
+                            {% endfor %}
+                        </select>
+                        <div id="langue-aide" class="form-text">{{ t('preferences.langue_aide') }}</div>
+                        {# @form-guard:error:langue #}
+                        {% if erreurs.langue is defined %}<div class="invalid-feedback">{{ erreurs.langue }}</div>{% endif %}
+                    </div>
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input{{ erreurs.notifications is defined ? ' is-invalid' : '' }}" type="checkbox" role="switch" id="notifications" name="notifications" value="1" aria-describedby="notifications-aide"{{ valeurs.notifications ? ' checked' }}>
+                        <label class="form-check-label" for="notifications">{{ t('preferences.notifications') }}</label>
+                        <div id="notifications-aide" class="form-text">{{ t('preferences.notifications_aide') }}</div>
+                        {# @form-guard:error:notifications #}
+                        {% if erreurs.notifications is defined %}<div class="invalid-feedback">{{ erreurs.notifications }}</div>{% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ t('preferences.enregistrer') }}</button>
+                    <p class="small text-body-secondary mt-3 mb-0">{{ t('preferences.memorisees') }}</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -65,11 +65,11 @@ final class FormGuard
             }
 
             $isRequired = !empty($rules['required']) || (!$isUpdate && !empty($rules['required_on_create']));
-            $label = $rules['label'] ?? $name;
+            $label = I18n::t($rules['label'] ?? $name);
             $messages = $rules['messages'] ?? [];
 
             if ($isRequired && $str === '') {
-                $erreurs[$name] = $messages['required'] ?? "$label est obligatoire.";
+                $erreurs[$name] = $messages['required'] ?? I18n::t('{label} est obligatoire.', ['label' => $label]);
                 continue;
             }
 
@@ -78,41 +78,46 @@ final class FormGuard
             }
 
             if (isset($rules['minlength']) && mb_strlen($str) < (int)$rules['minlength']) {
-                $erreurs[$name] = $messages['minlength'] ?? "$label doit contenir au moins {$rules['minlength']} caractères.";
+                $erreurs[$name] = $messages['minlength'] ?? I18n::t('{label} doit contenir au moins {n} caractères.', ['label' => $label, 'n' => $rules['minlength']]);
                 continue;
             }
 
             if (isset($rules['maxlength']) && mb_strlen($str) > (int)$rules['maxlength']) {
-                $erreurs[$name] = $messages['maxlength'] ?? "$label ne doit pas dépasser {$rules['maxlength']} caractères.";
+                $erreurs[$name] = $messages['maxlength'] ?? I18n::t('{label} ne doit pas dépasser {n} caractères.', ['label' => $label, 'n' => $rules['maxlength']]);
+                continue;
+            }
+
+            if (isset($rules['choices']) && !in_array($str, $rules['choices'], true)) {
+                $erreurs[$name] = $messages['choices'] ?? I18n::t('{label} : valeur non autorisée.', ['label' => $label]);
                 continue;
             }
 
             if ($type === 'email' && filter_var($str, FILTER_VALIDATE_EMAIL) === false) {
-                $erreurs[$name] = $messages['email'] ?? "$label doit être une adresse e-mail valide.";
+                $erreurs[$name] = $messages['email'] ?? I18n::t('{label} doit être une adresse e-mail valide.', ['label' => $label]);
                 continue;
             }
 
             if ($type === 'number') {
                 if (!empty($rules['integer'])) {
                     if (filter_var($str, FILTER_VALIDATE_INT) === false) {
-                        $erreurs[$name] = $messages['numeric'] ?? "$label doit être un entier valide.";
+                        $erreurs[$name] = $messages['numeric'] ?? I18n::t('{label} doit être un entier valide.', ['label' => $label]);
                         continue;
                     }
                     $num = (int)$str;
                 } else {
                     if (!is_numeric($str)) {
-                        $erreurs[$name] = $messages['numeric'] ?? "$label doit être un nombre valide.";
+                        $erreurs[$name] = $messages['numeric'] ?? I18n::t('{label} doit être un nombre valide.', ['label' => $label]);
                         continue;
                     }
                     $num = (float)$str;
                 }
 
                 if (isset($rules['min']) && $num < $rules['min']) {
-                    $erreurs[$name] = $messages['min'] ?? "$label doit être supérieur ou égal à {$rules['min']}.";
+                    $erreurs[$name] = $messages['min'] ?? I18n::t('{label} doit être supérieur ou égal à {n}.', ['label' => $label, 'n' => $rules['min']]);
                     continue;
                 }
                 if (isset($rules['max']) && $num > $rules['max']) {
-                    $erreurs[$name] = $messages['max'] ?? "$label doit être inférieur ou égal à {$rules['max']}.";
+                    $erreurs[$name] = $messages['max'] ?? I18n::t('{label} doit être inférieur ou égal à {n}.', ['label' => $label, 'n' => $rules['max']]);
                     continue;
                 }
             }

@@ -1,10 +1,10 @@
 {% extends 'base.twig' %}
-{% set titre = id ? 'Modifier le client' : 'Nouveau client' %}
+{% set titre = t(id ? 'Modifier le client' : 'Nouveau client') %}
 {% set action = id ? '/admin/clients/' ~ id ~ '/modifier' : '/admin/clients/nouveau' %}
 {% set retour = id ? '/admin/clients/' ~ id : '/admin/clients' %}
 {% set ariane = id
-    ? [['/', 'Accueil'], ['/admin/clients', 'Clients'], [retour, valeurs.nom|default('Client')], [null, 'Modifier']]
-    : [['/', 'Accueil'], ['/admin/clients', 'Clients'], [null, 'Nouveau']] %}
+    ? [['/', t('Accueil')], ['/admin/clients', t('Clients')], [retour, valeurs.nom|default(t('Client'))], [null, t('Modifier')]]
+    : [['/', t('Accueil')], ['/admin/clients', t('Clients')], [null, t('Nouveau')]] %}
 
 {% block contenu %}
 <div class="row justify-content-center">
@@ -13,27 +13,27 @@
             <div class="card-body p-4">
                 <h1 class="h4 mb-3">{{ titre }}</h1>
                 {% if error %}
-                    <div class="alert alert-danger py-2">{{ error }}</div>
+                    <div class="alert alert-danger py-2">{{ t(error) }}</div>
                 {% endif %}
                 <form method="post" action="{{ action }}">
                     {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('client_form') }}">
                     <div class="mb-3">
-                        <label for="nom" class="form-label">Nom</label>
+                        <label for="nom" class="form-label">{{ t('Nom') }}</label>
                         <input type="text" class="form-control{{ erreurs.nom is defined ? ' is-invalid' : '' }}" id="nom" name="nom" value="{{ valeurs.nom|default('') }}" required autofocus>
                         {# @form-guard:error:nom #}
                         {% if erreurs.nom is defined %}<div class="invalid-feedback">{{ erreurs.nom }}</div>{% endif %}
                     </div>
                     <div class="mb-4">
-                        <label for="pwd" class="form-label">Mot de passe{% if id %} <span class="text-body-secondary small">(vide = inchangé)</span>{% endif %}</label>
+                        <label for="pwd" class="form-label">{{ t('Mot de passe') }}{% if id %} <span class="text-body-secondary small">{{ t('(vide = inchangé)') }}</span>{% endif %}</label>
                         <input type="password" class="form-control{{ erreurs.pwd is defined ? ' is-invalid' : '' }}" id="pwd" name="pwd"{% if not id %} required{% endif %}>
                         {# @form-guard:error:pwd #}
                         {% if erreurs.pwd is defined %}<div class="invalid-feedback">{{ erreurs.pwd }}</div>{% endif %}
                     </div>
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Enregistrer</button>
-                        <a class="btn btn-outline-secondary" href="{{ retour }}">Annuler</a>
+                        <button type="submit" class="btn btn-primary">{{ t('Enregistrer') }}</button>
+                        <a class="btn btn-outline-secondary" href="{{ retour }}">{{ t('Annuler') }}</a>
                     </div>
                 </form>
             </div>

@@ -6,6 +6,7 @@ namespace app\controllers;
 use app\models\ProfilModel;
 use app\utils\Flash;
 use app\utils\FormGuard;
+use app\utils\I18n;
 use Flight;
 
 class ProfilController
@@ -112,7 +113,7 @@ class ProfilController
             try {
                 $model->definirEmailEnAttente($userId, $payload['email']);
                 VerificationEmailController::envoyerLien(Flight::db(), $userId, $payload['nom'], $payload['email'], true);
-                Flash::succes('Profil mis à jour. Un lien de confirmation a été envoyé à ' . $payload['email'] . ' ; votre adresse actuelle reste active jusqu\'à la confirmation.');
+                Flash::succes(I18n::t("Profil mis à jour. Un lien de confirmation a été envoyé à {adresse} ; votre adresse actuelle reste active jusqu'à la confirmation.", ['adresse' => $payload['email']]));
             } catch (\Throwable $e) {
                 error_log('Changement d\'adresse : ' . $e->getMessage());
                 Flash::erreur('Profil mis à jour, mais le lien de confirmation n\'a pas pu être envoyé. Utilisez « Renvoyer le lien ».');

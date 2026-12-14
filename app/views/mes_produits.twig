@@ -1,24 +1,24 @@
 {% extends 'base.twig' %}
-{% set titre = admin ? 'Gestion des produits' : 'Mes produits' %}
-{% set ariane = [['/', 'Accueil'], [null, titre]] %}
+{% set titre = t(admin ? 'Gestion des produits' : 'Mes produits') %}
+{% set ariane = [['/', t('Accueil')], [null, titre]] %}
 
 {% block contenu %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">{{ titre }}</h1>
-    <a class="btn btn-primary" href="/produits/nouveau">Ajouter</a>
+    <a class="btn btn-primary" href="/produits/nouveau">{{ t('Ajouter') }}</a>
 </div>
 
 {% if products is empty %}
-    <div class="text-center text-body-secondary py-5">Aucun produit.</div>
+    <div class="text-center text-body-secondary py-5">{{ t('Aucun produit.') }}</div>
 {% else %}
 <div class="card shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Image</th><th>Nom</th><th>Catégorie</th><th class="text-end">Prix</th>
-                    {% if admin %}<th>Vendeur</th>{% endif %}
-                    <th class="text-end">Actions</th>
+                    <th>{{ t('Image') }}</th><th>{{ t('Nom') }}</th><th>{{ t('Catégorie') }}</th><th class="text-end">{{ t('Prix') }}</th>
+                    {% if admin %}<th>{{ t('Vendeur') }}</th>{% endif %}
+                    <th class="text-end">{{ t('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -30,10 +30,10 @@
                         <td class="text-end text-nowrap">{{ product.price|number_format(0, ',', ' ') }} Ar</td>
                         {% if admin %}<td class="text-body-secondary">{{ product.vendeur }}</td>{% endif %}
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" href="/produit/{{ product.id }}/modifier">Modifier</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="/produit/{{ product.id }}/modifier">{{ t('Modifier') }}</a>
                             <form class="d-inline" method="post" action="/produit/{{ product.id }}/supprimer">
                                 {{ csrf_field() }}
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer') }}</button>
                             </form>
                         </td>
                     </tr>

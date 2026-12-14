@@ -1,7 +1,7 @@
 # Note de recherche — E-Varotra
 
 > Binôme : Andriantsoa94 (ETU 4320) · Katsuexe (ETU 4329)
-> Mise à jour : 11/12/2026
+> Mise à jour : 13/12/2026 (ajout du niveau 3 : sections 8 à 11)
 >
 > Pour chaque piste : la question, ce que disent les sources, ce que le projet applique (avec
 > l'endroit du code), et la source consultée. Les numéros entre crochets renvoient à la
@@ -19,7 +19,7 @@
 | Quel message d'erreur à la connexion ? | Un message unique pour « nom inconnu » et « mauvais mot de passe », sinon on révèle quels comptes existent. | « Nom ou mot de passe incorrect. » — limite connue : l'inscription signale encore un nom déjà pris. | [3] |
 | Pourquoi régénérer l'identifiant de session ? | Contre la **fixation de session** : un attaquant qui connaît l'identifiant avant la connexion ne doit pas pouvoir le réutiliser après. | `session_regenerate_id(true)` à la connexion (`LoginController`). | [4] [5] |
 | Comment protéger le cookie de session ? | `HttpOnly` (illisible en JavaScript), `Secure` (HTTPS seulement), `SameSite` (limite l'envoi depuis un autre site). Un jeton doit **expirer**. | `httponly`, `secure` si HTTPS, `samesite=Lax`. Jeton `auth_token` aléatoire (`random_bytes(32)`), stocké **haché** (SHA-256) en base, valable 30 min, révocable (`revoked_at`). | [4] [6] |
-| Ce qui n'est pas fait | Mot de passe oublié, vérification de l'e-mail : demandent l'envoi de mails. | Non réalisé, hors périmètre. | [3] |
+| Mot de passe oublié, vérification de l'e-mail | Voir la section 8 (niveau 3). | Réalisés au niveau 3, partie 1. | [30] |
 
 ## 2. Autorisation et rôles
 
@@ -75,6 +75,43 @@
 | Quel graphique ? | Une évolution dans le temps se lit avec des barres ou une courbe sur un axe chronologique ; le camembert sert aux parts d'un tout, pas aux tendances. | Histogramme SVG par jour (CA et nombre de commandes). | [29] |
 | Totaux cohérents | Le tableau de bord doit utiliser les mêmes règles que les listes (mêmes statuts, `deleted_at IS NULL`), sinon les chiffres divergent. | Requête unique avec `CASE WHEN` ; vérifiée par `scripts/dashboard-check.php`. | [11] |
 
+## 8. Mot de passe oublié et vérification de l'e-mail (niveau 3, partie 1)
+
+| Piste | Réponse | Dans le projet | Sources |
+|---|---|---|---|
+| Que contient le lien de réinitialisation ? | Un jeton **aléatoire** (générateur cryptographique), assez long, à usage unique et qui expire vite. On ne stocke que son hachage : une fuite de la base ne donne pas de lien utilisable. | `bin2hex(random_bytes(32))`, SHA-256 en base (`password_reset.token_hash`), 30 min, `used_at` renseigné à l'emploi. | [30] [31] |
+| Quel message après la demande ? | Le même, que l'adresse existe ou non, et dans le même délai : sinon le formulaire révèle quelles adresses sont inscrites (énumération). | Message unique et même redirection ; 3 demandes par adresse et par 15 min, adresses inconnues comptées aussi. | [30] [3] |
+| Que faire après la réinitialisation ? | Invalider les sessions ouvertes : un attaquant connecté avec l'ancien mot de passe doit être déconnecté. | Révocation des `auth_tokens` du compte. | [30] [4] |
+| Pourquoi vérifier l'adresse ? | Prouver que l'utilisateur la reçoit, avant de s'en servir pour réinitialiser son mot de passe ou le prévenir. Un changement d'adresse se confirme sur la **nouvelle** adresse avant de remplacer l'ancienne. | `email_verified_at`, lien valable 24 h ; `pending_email` gardé jusqu'à la confirmation ; `VerifiedMiddleware` bloque l'écriture avant vérification. | [3] [30] |
+| Envoi réel ou simulé ? | En développement, un faux envoi (fichier, outil de capture) évite d'écrire à de vraies personnes ; le domaine `.test` est réservé et ne peut pas recevoir d'e-mail. | `app/utils/Mailer.php` écrit dans `app/log/mails.log` ; comptes de démonstration en `@evarotra.test`. | [32] |
+
+## 9. Journal, historique et corbeille (niveau 3, parties 1 et 2)
+
+| Piste | Réponse | Dans le projet | Sources |
+|---|---|---|---|
+| Que journaliser ? | Les évènements de sécurité : échecs de connexion, changements de droits, suppressions. Pour chacun : qui, quoi, sur quoi, quand. | Table `journal` : connexions échouées, changements de rôle, mises à la corbeille, restaurations, suppressions définitives ; écran `/admin/journal` filtré. | [33] |
+| Que ne jamais journaliser ? | Mots de passe, jetons de session ou de réinitialisation, données personnelles inutiles : le journal deviendrait lui-même une cible. | Seuls des noms et des identifiants sont écrits ; relecture de chaque appel à `Journal::ecrire()` et `error_log()`. | [33] |
+| Historique des statuts | Écrire le changement et sa trace dans une **même transaction** : soit les deux réussissent, soit aucun. Les transitions autorisées se contrôlent côté serveur. | `OrderModel::changerStatut()` en transaction, `order_status_history`, `OrderModel::TRANSITIONS`. | [34] [7] |
+| Corbeille : vider automatiquement ? | Une suppression définitive est irréversible ; laissée à une tâche automatique, elle n'a plus d'auteur. On garde une action humaine, tracée. | Pas de vidage automatique ; images effacées du disque seulement à la suppression définitive ; refus si le client a des commandes (`docs/niveau3-decisions.md`). | [33] [18] |
+
+## 10. Préférences et langue (niveau 3, partie 2)
+
+| Piste | Réponse | Dans le projet | Sources |
+|---|---|---|---|
+| Où garder les préférences ? | En base, liées au compte : en session ou dans un cookie, elles se perdent à la déconnexion ou d'un navigateur à l'autre. | Table `UserPreference`, lue côté serveur à chaque page (`app/utils/I18n.php`). | [0] |
+| Enregistrer sans doublon | Une ligne par compte (clé primaire `user_id`) et un « upsert » : insérer, ou mettre à jour si la ligne existe. | `INSERT … ON CONFLICT (user_id) DO UPDATE` dans `PreferenceModel::enregistrer()`. | [35] |
+| Comment traduire ? | Sortir les textes du code dans un fichier par langue, avec les mêmes clés ; une clé manquante retombe sur la langue par défaut. Déclarer la langue de la page avec l'attribut `lang` (lecteurs d'écran, césure, traduction automatique). | `app/lang/fr.php`, `app/lang/en.php`, fonction `t()` dans Twig ; `<html lang="{{ langue }}">`. | [36] [37] |
+| Valeur choisie dans une liste | Le serveur n'accepte que les valeurs prévues (liste blanche) : une option de `<select>` se modifie dans le navigateur. | `choices` dans `form_norms.php` vérifié par `FormGuard`, plus `CHECK (langue IN ('fr', 'en'))` en base. | [9] [19] |
+| Couper les notifications | Les messages de confirmation peuvent être masqués ; les erreurs jamais, l'utilisateur doit savoir qu'une action a échoué. | Préférence `notifications` : `public/js/notification.js` et une règle CSS masquent les succès, pas les erreurs. | [23] |
+
+## 11. Perte de connexion et double envoi (niveau 3, partie 2)
+
+| Piste | Réponse | Dans le projet | Sources |
+|---|---|---|---|
+| Savoir si on est hors ligne | `navigator.onLine` et les évènements `online` / `offline` : `false` est fiable (aucun réseau), `true` ne garantit pas que le serveur répond. Il faut donc aussi traiter l'échec de la requête elle-même. | Piste A (tâche 4 du plan, en cours). | [38] |
+| Échec d'un envoi | `fetch()` rejette sa promesse en cas d'erreur réseau, mais pas pour une réponse 4xx ou 5xx : il faut tester `response.ok`. Garder la saisie et proposer de réessayer. | Piste A (tâche 4 du plan, en cours). | [39] |
+| Réessayer sans créer de doublon | Un jeton unique par envoi, vérifié par le serveur : un second envoi du même jeton ne crée rien (idempotence). | Déjà en place pour les formulaires normés (`FormGuard::verifierJeton`, à usage unique) ; à généraliser par la piste A. | [40] [15] |
+
 ---
 
 ## Sources
@@ -122,3 +159,17 @@ Consultées entre juillet et décembre 2026.
 - [27] Nielsen Norman Group — Breadcrumbs — https://www.nngroup.com/articles/breadcrumbs/
 - [28] MDN — `pageshow` event — https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
 - [29] From Data to Viz — https://www.data-to-viz.com/
+
+**Niveau 3**
+
+- [30] OWASP — Forgot Password Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+- [31] PHP — `random_bytes` — https://www.php.net/manual/fr/function.random-bytes.php
+- [32] RFC 2606 — Reserved Top Level DNS Names (`.test`) — https://www.rfc-editor.org/rfc/rfc2606
+- [33] OWASP — Logging Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- [34] SQLite — Transaction — https://www.sqlite.org/lang_transaction.html
+- [35] SQLite — UPSERT — https://www.sqlite.org/lang_upsert.html
+- [36] W3C — Declaring language in HTML — https://www.w3.org/International/questions/qa-html-language-declarations
+- [37] MDN — attribut `lang` — https://developer.mozilla.org/fr/docs/Web/HTML/Global_attributes/lang
+- [38] MDN — `Navigator.onLine` — https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine
+- [39] MDN — Using the Fetch API — https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+- [40] IETF — The Idempotency-Key HTTP Header Field (brouillon) — https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/

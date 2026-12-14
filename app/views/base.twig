@@ -1,14 +1,14 @@
-{% set menu = [['/', 'Accueil']] %}
+{% set menu = [['/', t('Accueil')]] %}
 {% if utilisateur is null %}
-    {% set menu = menu|merge([['/login', 'Connexion'], ['/register', 'Inscription']]) %}
+    {% set menu = menu|merge([['/login', t('Connexion')], ['/register', t('Inscription')]]) %}
 {% else %}
-    {% set menu = menu|merge([['/mes-produits', est_admin(utilisateur) ? 'Gestion' : 'Mes produits'], ['/produits/nouveau', 'Ajouter'], ['/commandes', 'Commandes'], ['/profil', 'Profil']]) %}
+    {% set menu = menu|merge([['/mes-produits', t(est_admin(utilisateur) ? 'Gestion' : 'Mes produits')], ['/produits/nouveau', t('Ajouter')], ['/commandes', t('Commandes')], ['/profil', t('Profil')], ['/preferences', t('menu.preferences')]]) %}
     {% if est_admin(utilisateur) %}
-        {% set menu = menu|merge([['/admin/tableau-de-bord', 'Tableau de bord'], ['/admin/clients', 'Clients'], ['/admin/categories', 'Catégories'], ['/admin/utilisateurs', 'Utilisateurs'], ['/admin/corbeille', 'Corbeille'], ['/admin/journal', 'Journal']]) %}
+        {% set menu = menu|merge([['/admin/tableau-de-bord', t('Tableau de bord')], ['/admin/clients', t('Clients')], ['/admin/categories', t('Catégories')], ['/admin/utilisateurs', t('Utilisateurs')], ['/admin/corbeille', t('Corbeille')], ['/admin/journal', t('Journal')]]) %}
     {% endif %}
 {% endif %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ langue }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/styles.css">
     {% block head %}{% endblock %}
 </head>
-<body class="bg-body-tertiary d-flex flex-column min-vh-100">
+<body class="bg-body-tertiary d-flex flex-column min-vh-100" data-notifications="{{ notifications ? 1 : 0 }}" data-txt-afficher="{{ t('Afficher') }}" data-txt-masquer="{{ t('Masquer') }}">
     <nav class="navbar navbar-expand-md bg-white border-bottom">
         <div class="container">
             <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="/"><img src="/images/logo.png" alt="" class="logo">E-Varotra</a>
@@ -36,7 +36,7 @@
                         <li class="nav-item">
                             <form method="post" action="/logout" class="d-inline">
                                 {{ csrf_field() }}
-                                <button type="submit" class="nav-link btn btn-link">Déconnexion <span class="text-body-secondary">({{ utilisateur.nom }})</span></button>
+                                <button type="submit" class="nav-link btn btn-link">{{ t('Déconnexion') }} <span class="text-body-secondary">({{ utilisateur.nom }})</span></button>
                             </form>
                         </li>
                     {% endif %}
@@ -46,7 +46,7 @@
     </nav>
     <main class="container py-4 flex-grow-1">
         {% if ariane is defined %}
-            <nav aria-label="Fil d'Ariane">
+            <nav aria-label="{{ t("Fil d'Ariane") }}">
                 <ol class="breadcrumb small">
                     {% for etape in ariane %}
                         {% if etape[0] is not null %}
@@ -65,15 +65,15 @@
                 {% if succes %}
                     <div class="notif notif-succes alert alert-dismissible fade show" role="status" data-auto-fermer="5000">
                         <span class="notif-icone" aria-hidden="true">✓</span>
-                        <span><span class="visually-hidden">Succès : </span>{{ succes }}</span>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        <span><span class="visually-hidden">{{ t('Succès :') }} </span>{{ t(succes) }}</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ t('Fermer') }}"></button>
                     </div>
                 {% endif %}
                 {% if erreur %}
                     <div class="notif notif-erreur alert alert-dismissible fade show" role="alert">
                         <span class="notif-icone" aria-hidden="true">!</span>
-                        <span><span class="visually-hidden">Erreur : </span>{{ erreur }}</span>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        <span><span class="visually-hidden">{{ t('Erreur :') }} </span>{{ t(erreur) }}</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ t('Fermer') }}"></button>
                     </div>
                 {% endif %}
             </div>

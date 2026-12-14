@@ -1,41 +1,41 @@
 {% extends 'base.twig' %}
-{% set titre = 'Inscription' %}
+{% set titre = t('Inscription') %}
 
 {% block contenu %}
 <div class="row justify-content-center">
     <div class="col-sm-8 col-md-6 col-lg-4">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h1 class="h4 mb-3">Inscription</h1>
+                <h1 class="h4 mb-3">{{ titre }}</h1>
                 {% if error %}
-                    <div class="alert alert-danger py-2">{{ error }}</div>
+                    <div class="alert alert-danger py-2">{{ t(error) }}</div>
                 {% endif %}
                 <form method="post" action="/register" novalidate>
                     {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
                     <div class="mb-3">
-                        <label for="nom" class="form-label">Nom</label>
+                        <label for="nom" class="form-label">{{ t('Nom') }}</label>
                         <input type="text" class="form-control{{ erreurs.nom is defined ? ' is-invalid' : '' }}" id="nom" name="nom" value="{{ nom }}" maxlength="50" required autofocus>
                         {# @form-guard:error:nom #}
                         {% if erreurs.nom is defined %}<div class="invalid-feedback">{{ erreurs.nom }}</div>{% endif %}
                     </div>
                     <div class="mb-3">
-                        <label for="email" class="form-label">Adresse e-mail</label>
+                        <label for="email" class="form-label">{{ t('Adresse e-mail') }}</label>
                         <input type="email" class="form-control{{ erreurs.email is defined ? ' is-invalid' : '' }}" id="email" name="email" value="{{ email }}" maxlength="200" autocomplete="email" required>
                         {# @form-guard:error:email #}
                         {% if erreurs.email is defined %}<div class="invalid-feedback">{{ erreurs.email }}</div>{% endif %}
                     </div>
                     <div class="mb-3">
-                        <label for="pwd" class="form-label">Mot de passe</label>
+                        <label for="pwd" class="form-label">{{ t('Mot de passe') }}</label>
                         <input type="password" class="form-control{{ erreurs.pwd is defined ? ' is-invalid' : '' }}" id="pwd" name="pwd" minlength="8" required>
                         {# @form-guard:error:pwd #}
                         {% if erreurs.pwd is defined %}<div class="invalid-feedback">{{ erreurs.pwd }}</div>{% endif %}
-                        <div class="form-text">8 caractères minimum</div>
+                        <div class="form-text">{{ t('8 caractères minimum') }}</div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
+                    <button type="submit" class="btn btn-primary w-100">{{ t("S'inscrire") }}</button>
                 </form>
-                <p class="small text-center mt-3 mb-0"><a class="link-secondary" href="/login">J'ai déjà un compte</a></p>
+                <p class="small text-center mt-3 mb-0"><a class="link-secondary" href="/login">{{ t("J'ai déjà un compte") }}</a></p>
             </div>
         </div>
     </div>

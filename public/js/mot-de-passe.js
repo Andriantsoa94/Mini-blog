@@ -1,6 +1,9 @@
 // Bouton « Afficher / Masquer » sur chaque champ mot de passe.
 // Sans JavaScript, le champ reste un champ mot de passe normal.
 document.addEventListener('DOMContentLoaded', function () {
+    // Textes traduits côté serveur (attributs data-txt-* de <body>, voir base.twig).
+    var AFFICHER = document.body.dataset.txtAfficher || 'Afficher';
+    var MASQUER = document.body.dataset.txtMasquer || 'Masquer';
     var champs = [];
     document.querySelectorAll('input[type="password"]').forEach(function (champ) {
         champs.push(champ);
@@ -12,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var bouton = document.createElement('button');
         bouton.type = 'button';
         bouton.className = 'btn btn-outline-secondary btn-sm';
-        bouton.textContent = 'Afficher';
+        bouton.textContent = AFFICHER;
         bouton.setAttribute('aria-pressed', 'false');
         if (champ.id) {
             bouton.setAttribute('aria-controls', champ.id);
@@ -28,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
         bouton.addEventListener('click', function () {
             var visible = champ.type === 'password';
             champ.type = visible ? 'text' : 'password';
-            bouton.textContent = visible ? 'Masquer' : 'Afficher';
+            bouton.textContent = visible ? MASQUER : AFFICHER;
             bouton.setAttribute('aria-pressed', visible ? 'true' : 'false');
             champ.focus();
         });
@@ -39,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!e.persisted) return;
         champs.forEach(function (c) { c.type = 'password'; });
         document.querySelectorAll('.input-group > button[aria-pressed]').forEach(function (b) {
-            b.textContent = 'Afficher';
+            b.textContent = AFFICHER;
             b.setAttribute('aria-pressed', 'false');
         });
     });

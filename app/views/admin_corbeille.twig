@@ -1,16 +1,16 @@
 {% extends 'base.twig' %}
-{% set titre = 'Corbeille' %}
-{% set ariane = [['/', 'Accueil'], [null, 'Corbeille']] %}
+{% set titre = t('Corbeille') %}
+{% set ariane = [['/', t('Accueil')], [null, titre]] %}
 
 {% block contenu %}
-<h1 class="h3 mb-3">Corbeille (suppression logique)</h1>
-<p class="text-body-secondary small mb-4">Seul l'administrateur peut restaurer un élément ou le supprimer définitivement.</p>
+<h1 class="h3 mb-3">{{ t('Corbeille (suppression logique)') }}</h1>
+<p class="text-body-secondary small mb-4">{{ t("Seul l'administrateur peut restaurer un élément ou le supprimer définitivement.") }}</p>
 
-<h2 class="h5 mt-4">Produits supprimés</h2>
+<h2 class="h5 mt-4">{{ t('Produits supprimés') }}</h2>
 <div class="card shadow-sm mb-3">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Nom</th><th class="text-end">Prix</th><th>Supprimé le</th><th class="text-end">Actions</th></tr></thead>
+            <thead class="table-light"><tr><th>{{ t('Nom') }}</th><th class="text-end">{{ t('Prix') }}</th><th>{{ t('Supprimé le') }}</th><th class="text-end">{{ t('Actions') }}</th></tr></thead>
             <tbody>
             {% for p in produits %}
                 <tr>
@@ -20,27 +20,27 @@
                     <td class="text-end"><div class="d-flex justify-content-end gap-2">
                         <form method="post" action="/admin/corbeille/produit/{{ p.id }}/restaurer">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">Restaurer</button>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('Restaurer') }}</button>
                         </form>
                         <form method="post" action="/admin/corbeille/produit/{{ p.id }}/supprimer-definitivement">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer définitivement</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer définitivement') }}</button>
                         </form>
                     </div></td>
                 </tr>
             {% else %}
-                <tr><td colspan="4" class="text-center text-body-secondary">Aucun produit dans la corbeille.</td></tr>
+                <tr><td colspan="4" class="text-center text-body-secondary">{{ t('Aucun produit dans la corbeille.') }}</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
-<h2 class="h5 mt-4">Catégories supprimées</h2>
+<h2 class="h5 mt-4">{{ t('Catégories supprimées') }}</h2>
 <div class="card shadow-sm mb-3">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Nom</th><th>Supprimée le</th><th class="text-end">Actions</th></tr></thead>
+            <thead class="table-light"><tr><th>{{ t('Nom') }}</th><th>{{ t('Supprimée le') }}</th><th class="text-end">{{ t('Actions') }}</th></tr></thead>
             <tbody>
             {% for c in categories %}
                 <tr>
@@ -49,27 +49,27 @@
                     <td class="text-end"><div class="d-flex justify-content-end gap-2">
                         <form method="post" action="/admin/corbeille/categorie/{{ c.id }}/restaurer">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">Restaurer</button>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('Restaurer') }}</button>
                         </form>
                         <form method="post" action="/admin/corbeille/categorie/{{ c.id }}/supprimer-definitivement">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer définitivement</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer définitivement') }}</button>
                         </form>
                     </div></td>
                 </tr>
             {% else %}
-                <tr><td colspan="3" class="text-center text-body-secondary">Aucune catégorie dans la corbeille.</td></tr>
+                <tr><td colspan="3" class="text-center text-body-secondary">{{ t('Aucune catégorie dans la corbeille.') }}</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
-<h2 class="h5 mt-4">Clients supprimés</h2>
+<h2 class="h5 mt-4">{{ t('Clients supprimés') }}</h2>
 <div class="card shadow-sm mb-3">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Nom</th><th>Supprimé le</th><th class="text-end">Actions</th></tr></thead>
+            <thead class="table-light"><tr><th>{{ t('Nom') }}</th><th>{{ t('Supprimé le') }}</th><th class="text-end">{{ t('Actions') }}</th></tr></thead>
             <tbody>
             {% for u in clients %}
                 <tr>
@@ -78,16 +78,16 @@
                     <td class="text-end"><div class="d-flex justify-content-end gap-2">
                         <form method="post" action="/admin/corbeille/client/{{ u.id }}/restaurer">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">Restaurer</button>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('Restaurer') }}</button>
                         </form>
                         <form method="post" action="/admin/corbeille/client/{{ u.id }}/supprimer-definitivement">
                             {{ csrf_field() }}
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer définitivement</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer définitivement') }}</button>
                         </form>
                     </div></td>
                 </tr>
             {% else %}
-                <tr><td colspan="3" class="text-center text-body-secondary">Aucun client dans la corbeille.</td></tr>
+                <tr><td colspan="3" class="text-center text-body-secondary">{{ t('Aucun client dans la corbeille.') }}</td></tr>
             {% endfor %}
             </tbody>
         </table>

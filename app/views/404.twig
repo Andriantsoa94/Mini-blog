@@ -1,11 +1,11 @@
 {% extends 'base.twig' %}
-{% set titre = 'Page introuvable' %}
+{% set titre = t('Page introuvable') %}
 
 {% block contenu %}
 <div class="text-center py-5">
     <p class="display-6 text-body-secondary mb-2">404</p>
-    <h1 class="h4">Page introuvable</h1>
-    <p class="text-body-secondary">{{ message|default("Cette adresse n'existe pas.") }}</p>
-    <a class="btn btn-primary" href="/">Accueil</a>
+    <h1 class="h4">{{ titre }}</h1>
+    <p class="text-body-secondary">{{ t(message|default("Cette adresse n'existe pas.")) }}</p>
+    <a class="btn btn-primary" href="/">{{ t('Accueil') }}</a>
 </div>
 {% endblock %}

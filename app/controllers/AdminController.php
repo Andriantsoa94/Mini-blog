@@ -6,6 +6,7 @@ use app\models\ClientModel;
 use app\models\LoginModel;
 use app\models\ProductModel;
 use app\utils\Flash;
+use app\utils\I18n;
 use app\utils\ImageUpload;
 use app\utils\Journal;
 use app\utils\Liste;
@@ -38,7 +39,7 @@ class AdminController
             return;
         }
         if ((int) $cible['idType'] === $nouveau) {
-            Flash::erreur("{$cible['nom']} a déjà ce rôle.");
+            Flash::erreur(I18n::t('{nom} a déjà ce rôle.', ['nom' => $cible['nom']]));
             Flight::redirect('/admin/utilisateurs');
             return;
         }
@@ -52,7 +53,7 @@ class AdminController
         $ancien = Role::LIBELLES[(int) $cible['idType']] ?? '?';
         Journal::ecrire(Flight::db(), 'changement_role', 'utilisateur', (int) $cible['id'],
             "{$cible['nom']} ($ancien → " . Role::LIBELLES[$nouveau] . ')');
-        Flash::succes("Rôle de {$cible['nom']} changé en " . Role::LIBELLES[$nouveau] . '.');
+        Flash::succes(I18n::t('Rôle de {nom} changé en {role}.', ['nom' => $cible['nom'], 'role' => Role::LIBELLES[$nouveau]]));
         Flight::redirect('/admin/utilisateurs');
     }
 
@@ -126,13 +127,15 @@ class AdminController
             } elseif ($type === 'categorie') {
                 (new CategoryModel($db))->supprimerDefinitivement($id);
             } elseif ($type === 'client') {
-                (new ClientModel($db))->supprimerDefinitivement($id);
+                foreach ((new ClientModel($db))->supprimerDefinitivement($id) as $image) {
+                    ImageUpload::supprimer($image);
+                }
             } else {
                 Flight::notFound();
                 return;
             }
         } catch (\DomainException $e) {
-            Flash::erreur("Ce client a {$e->getCode()} commande(s) : il ne peut pas être supprimé définitivement (l'historique des ventes est conservé).");
+            Flash::erreur(I18n::t("Ce client a {n} commande(s) : il ne peut pas être supprimé définitivement (l'historique des ventes est conservé).", ['n' => $e->getCode()]));
             Flight::redirect('/admin/corbeille');
             return;
         } catch (\PDOException $e) {

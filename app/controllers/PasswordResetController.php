@@ -6,6 +6,7 @@ namespace app\controllers;
 use app\models\PasswordResetModel;
 use app\utils\Flash;
 use app\utils\FormGuard;
+use app\utils\I18n;
 use app\utils\Liens;
 use app\utils\Mailer;
 use Flight;
@@ -60,7 +61,7 @@ class PasswordResetController
             if ($model->compterDemandes($email, $depuis) >= self::MAX_DEMANDES) {
                 $reste = $model->premiereDemande($email, $depuis) + self::FENETRE - time();
                 $minutes = max(1, (int) ceil($reste / 60));
-                Flash::erreur("Trop de demandes. Réessayez dans {$minutes} minute(s).", ['email' => $email]);
+                Flash::erreur(I18n::t('Trop de demandes. Réessayez dans {n} minute(s).', ['n' => $minutes]), ['email' => $email]);
                 Flight::redirect('/mot-de-passe-oublie');
                 return;
             }

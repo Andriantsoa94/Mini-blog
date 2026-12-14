@@ -15,6 +15,7 @@ use app\controllers\CategoryController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\PasswordResetController;
+use app\controllers\PreferenceController;
 use app\controllers\VerificationEmailController;
 use app\controllers\ProfilController;
 use flight\Engine;
@@ -70,6 +71,13 @@ $router->group('', function (Router $router) {
     $router->get('/profil', [$profil, 'index']);
     $router->post('/profil', [$profil, 'index']);
     $router->post('/verifier-email/renvoyer', [new VerificationEmailController(), 'renvoyer']);
+}, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, CsrfMiddleware::class]);
+
+// partie 2 : B
+$router->group('', function (Router $router) {
+    $preferences = new PreferenceController();
+    $router->get('/preferences', [$preferences, 'index']);
+    $router->post('/preferences', [$preferences, 'index']);
 }, [SecurityHeadersMiddleware::class, RequireValidTokenMiddleware::class, AuthMiddleware::class, CsrfMiddleware::class]);
 
 $router->group('/admin', function (Router $router) {
