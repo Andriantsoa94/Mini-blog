@@ -19,6 +19,7 @@ class TwigView
         $this->twig->addFunction(new TwigFunction('est_admin', [Role::class, 'estAdmin']));
         $this->twig->addFunction(new TwigFunction('csrf_token', [FormGuard::class, 'genererJeton']));
         $this->twig->addFunction(new TwigFunction('csrf_field', [Csrf::class, 'champ'], ['is_safe' => ['html']]));
+        $this->twig->addFunction(new TwigFunction('t', [I18n::class, 't']));
     }
 
     public function render(string $vue, ?array $donnees = null): void
@@ -29,8 +30,10 @@ class TwigView
     public function fetch(string $vue, ?array $donnees = null): string
     {
         return $this->twig->render($vue . '.twig', ($donnees ?? []) + [
-            'erreurs'     => Flash::prendreErreurs(),
+            'erreurs'     => array_map(fn($m) => is_string($m) ? I18n::t($m) : $m, Flash::prendreErreurs()),
             'utilisateur' => $_SESSION['user'] ?? null,
+            'langue'      => I18n::langue(),
+            'notifications' => I18n::notifications(),
             'chemin'      => parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH),
             'nonce'       => (string) Flight::get('csp_nonce'),
             'site'        => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'),

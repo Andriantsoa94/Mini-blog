@@ -80,9 +80,9 @@ Le projet n'a pas de colonne `stock`. **Décision à prendre en premier (L1)** :
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | P1 | Table `UserPreference` (`user_id`, `langue`, `notifications`) dans `schema.sql`, modèle, valeurs par défaut | 30 min | |
-| [ ] | P2 | Fichiers de langue `app/lang/fr.php` et `en.php`, fonction `t()` disponible dans Twig, langue lue côté serveur | 50 min | P1 |
-| [ ] | P4 | Page `/preferences` : langue et notifications, route, FormGuard, CSRF, accès réservé aux utilisateurs connectés | 40 min | P2 |
+| [x] | P1 | Table `UserPreference` (`user_id`, `langue`, `notifications`) dans `schema.sql`, modèle, valeurs par défaut | 30 min | |
+| [x] | P2 | Fichiers de langue `app/lang/fr.php` et `en.php`, fonction `t()` disponible dans Twig, langue lue côté serveur | 50 min | P1 |
+| [x] | P4 | Page `/preferences` : langue et notifications, route, FormGuard, CSRF, accès réservé aux utilisateurs connectés | 40 min | P2 |
 | [ ] | P5 | Notifications désactivées : `notification.js` n'affiche plus les messages de succès (les erreurs restent) | 20 min | P4 |
 | [ ] | P3 | Traduire les libellés principaux (menu, connexion, listes, boutons, messages). **À faire après la fusion de L4 et H2 de A** pour éviter les conflits sur les vues | 50 min | L4, H2, P2 |
 | [ ] | P6 | Test : préférences retrouvées après déconnexion puis connexion depuis un autre navigateur ; étape 3 du fichier d'avancement | 15 min | P3, P4 |
