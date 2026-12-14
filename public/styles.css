@@ -147,3 +147,8 @@
 .notif .btn-close {
     padding: .9rem;
 }
+
+/* Préférence « notifications » désactivée : succès masqués dès l'affichage, avant même le script (pas de clignotement). */
+body[data-notifications="0"] .notif-succes {
+    display: none !important;
+}
