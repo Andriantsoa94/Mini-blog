@@ -6,6 +6,7 @@ use app\models\LoginModel;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\FormGuard;
+use app\utils\I18n;
 use app\utils\Journal;
 use app\utils\Role;
 use Flight;
@@ -72,7 +73,7 @@ class LoginController
         if ($model->compterTentatives($nom, $ip, $depuis) >= self::MAX_TENTATIVES) {
             $reste   = $model->premiereTentative($nom, $ip, $depuis) + self::DUREE_BLOCAGE - time();
             $minutes = max(1, (int) ceil($reste / 60));
-            Flash::erreur("Trop de tentatives. Réessayez dans {$minutes} minute(s).", ['nom' => $nom]);
+            Flash::erreur(I18n::t('Trop de tentatives. Réessayez dans {n} minute(s).', ['n' => $minutes]), ['nom' => $nom]);
             Flight::redirect('/login');
             return;
         }
@@ -84,8 +85,8 @@ class LoginController
             Journal::ecrire(Flight::db(), 'connexion_echouee', 'utilisateur', null, $nom);
             $restantes = self::MAX_TENTATIVES - $model->compterTentatives($nom, $ip, $depuis);
             $error = $restantes > 0
-                ? "Nom ou mot de passe incorrect. Il vous reste {$restantes} tentative(s)."
-                : 'Trop de tentatives. Réessayez dans ' . (self::DUREE_BLOCAGE / 60) . ' minute(s).';
+                ? I18n::t('Nom ou mot de passe incorrect. Il vous reste {n} tentative(s).', ['n' => $restantes])
+                : I18n::t('Trop de tentatives. Réessayez dans {n} minute(s).', ['n' => intdiv(self::DUREE_BLOCAGE, 60)]);
             Flash::erreur($error, ['nom' => $nom]);
             Flight::redirect('/login');
             return;

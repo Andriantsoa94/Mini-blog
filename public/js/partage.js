@@ -5,10 +5,14 @@
         return;
     }
 
+    // Textes traduits côté serveur : libellé du bouton et attribut data-copie (voir produit.twig).
+    var texte = bouton.textContent;
+    var copie = bouton.dataset.copie || 'Lien copié !';
+
     bouton.addEventListener('click', function () {
         var confirmer = function () {
-            bouton.textContent = 'Lien copié !';
-            setTimeout(function () { bouton.textContent = 'Copier le lien'; }, 2000);
+            bouton.textContent = copie;
+            setTimeout(function () { bouton.textContent = texte; }, 2000);
         };
 
         if (navigator.clipboard && window.isSecureContext) {

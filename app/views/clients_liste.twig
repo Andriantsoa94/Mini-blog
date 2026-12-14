@@ -1,54 +1,54 @@
 {% extends 'base.twig' %}
-{% set titre = 'Clients' %}
-{% set ariane = [['/', 'Accueil'], [null, 'Clients']] %}
+{% set titre = t('Clients') %}
+{% set ariane = [['/', t('Accueil')], [null, titre]] %}
 {% set base = '/admin/clients' %}
 {% set filtre = liste_url(criteres, {}, base, 'nom') != base %}
 
 {% block contenu %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Clients</h1>
-    <a class="btn btn-primary" href="/admin/clients/nouveau">Ajouter un client</a>
+    <h1 class="h3 mb-0">{{ titre }}</h1>
+    <a class="btn btn-primary" href="/admin/clients/nouveau">{{ t('Ajouter un client') }}</a>
 </div>
 
 <form class="card card-body shadow-sm mb-3" id="filtres" method="get" action="{{ base }}" role="search">
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-4">
-            <label for="q" class="form-label small text-body-secondary mb-1">Recherche</label>
-            <input type="search" class="form-control" id="q" name="q" value="{{ criteres.q }}" maxlength="100" placeholder="Nom du client">
+            <label for="q" class="form-label small text-body-secondary mb-1">{{ t('Recherche') }}</label>
+            <input type="search" class="form-control" id="q" name="q" value="{{ criteres.q }}" maxlength="100" placeholder="{{ t('Nom du client') }}">
         </div>
         <div class="col-6 col-md-2">
-            <label for="tri" class="form-label small text-body-secondary mb-1">Tri</label>
+            <label for="tri" class="form-label small text-body-secondary mb-1">{{ t('Tri') }}</label>
             <select class="form-select" id="tri" name="tri">
                 {% for valeur, libelle in {'nom': 'Nom', 'produits': 'Produits', 'commandes': 'Commandes'} %}
-                    <option value="{{ valeur }}"{% if criteres.tri == valeur %} selected{% endif %}>{{ libelle }}</option>
+                    <option value="{{ valeur }}"{% if criteres.tri == valeur %} selected{% endif %}>{{ t(libelle) }}</option>
                 {% endfor %}
             </select>
         </div>
         <div class="col-6 col-md-2">
-            <label for="ordre" class="form-label small text-body-secondary mb-1">Ordre</label>
+            <label for="ordre" class="form-label small text-body-secondary mb-1">{{ t('Ordre') }}</label>
             <select class="form-select" id="ordre" name="ordre">
-                <option value="asc"{% if criteres.ordre == 'asc' %} selected{% endif %}>Croissant</option>
-                <option value="desc"{% if criteres.ordre == 'desc' %} selected{% endif %}>Décroissant</option>
+                <option value="asc"{% if criteres.ordre == 'asc' %} selected{% endif %}>{{ t('Croissant') }}</option>
+                <option value="desc"{% if criteres.ordre == 'desc' %} selected{% endif %}>{{ t('Décroissant') }}</option>
             </select>
         </div>
         <div class="col-12 col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Appliquer</button>
+            <button type="submit" class="btn btn-primary">{{ t('Appliquer') }}</button>
             {% if filtre %}
-                <a class="btn btn-outline-secondary" href="{{ base }}">Effacer</a>
+                <a class="btn btn-outline-secondary" href="{{ base }}">{{ t('Effacer') }}</a>
             {% endif %}
         </div>
     </div>
 </form>
 
 {% if total > 0 and clients is not empty %}
-    <p class="small text-body-secondary mb-2">{{ total }} client{{ total > 1 ? 's' }}</p>
+    <p class="small text-body-secondary mb-2">{{ t(total > 1 ? '{n} clients' : '{n} client', {n: total}) }}</p>
 {% endif %}
 
 <div class="card shadow-sm mb-3">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-                <tr><th>Nom</th><th class="text-end">Produits</th><th class="text-end">Commandes</th><th class="text-end">Actions</th></tr>
+                <tr><th>{{ t('Nom') }}</th><th class="text-end">{{ t('Produits') }}</th><th class="text-end">{{ t('Commandes') }}</th><th class="text-end">{{ t('Actions') }}</th></tr>
             </thead>
             <tbody>
             {% for c in clients %}
@@ -57,19 +57,19 @@
                     <td class="text-end">{{ c.nb_produits }}</td>
                     <td class="text-end">{{ c.nb_commandes }}</td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-secondary" href="/admin/clients/{{ c.id }}/modifier">Modifier</a>
-                        <a class="btn btn-sm btn-outline-danger" href="/admin/clients/{{ c.id }}/supprimer">Supprimer</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="/admin/clients/{{ c.id }}/modifier">{{ t('Modifier') }}</a>
+                        <a class="btn btn-sm btn-outline-danger" href="/admin/clients/{{ c.id }}/supprimer">{{ t('Supprimer') }}</a>
                     </td>
                 </tr>
             {% else %}
                 <tr>
                     <td colspan="4" class="text-center text-body-secondary">
                         {% if total > 0 %}
-                            Page inexistante. <a href="{{ liste_url(criteres, {page: 1}, base, 'nom') }}">Retour à la page 1</a>
+                            {{ t('Page inexistante.') }} <a href="{{ liste_url(criteres, {page: 1}, base, 'nom') }}">{{ t('Retour à la page 1') }}</a>
                         {% elseif criteres.q != '' %}
-                            Aucun résultat. <a href="{{ base }}">Effacer les filtres</a>
+                            {{ t('Aucun résultat.') }} <a href="{{ base }}">{{ t('Effacer les filtres') }}</a>
                         {% else %}
-                            Aucun client.
+                            {{ t('Aucun client.') }}
                         {% endif %}
                     </td>
                 </tr>
@@ -83,7 +83,7 @@
     <nav class="mt-3" aria-label="Pages">
         <ul class="pagination justify-content-center">
             <li class="page-item{{ criteres.page > 1 ? '' : ' disabled' }}">
-                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: max(1, criteres.page - 1)}, base, 'nom') }}" aria-label="Précédente">&laquo;</a>
+                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: max(1, criteres.page - 1)}, base, 'nom') }}" aria-label="{{ t('Précédente') }}">&laquo;</a>
             </li>
             {% for p in 1..nbPages %}
                 {% if p == criteres.page %}
@@ -93,7 +93,7 @@
                 {% endif %}
             {% endfor %}
             <li class="page-item{{ criteres.page < nbPages ? '' : ' disabled' }}">
-                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: min(nbPages, criteres.page + 1)}, base, 'nom') }}" aria-label="Suivante">&raquo;</a>
+                <a class="page-link link-dark" href="{{ liste_url(criteres, {page: min(nbPages, criteres.page + 1)}, base, 'nom') }}" aria-label="{{ t('Suivante') }}">&raquo;</a>
             </li>
         </ul>
     </nav>

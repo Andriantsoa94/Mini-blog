@@ -5,6 +5,7 @@ namespace app\controllers;
 
 use app\models\EmailVerificationModel;
 use app\utils\Flash;
+use app\utils\I18n;
 use app\utils\Liens;
 use app\utils\Mailer;
 use Flight;
@@ -85,7 +86,7 @@ class VerificationEmailController
         }
         $reste = $model->premierEnvoi($userId, $depuis) + self::FENETRE - time();
         $minutes = max(1, (int) ceil($reste / 60));
-        return "Trop de demandes. Réessayez dans {$minutes} minute(s).";
+        return I18n::t('Trop de demandes. Réessayez dans {n} minute(s).', ['n' => $minutes]);
     }
 
     /** POST /verifier-email/renvoyer : renvoie le lien à l'adresse à vérifier (ou à la nouvelle adresse en attente). */
@@ -126,7 +127,7 @@ class VerificationEmailController
         }
 
         if ($ok) {
-            Flash::succes('Un nouveau lien vient d\'être envoyé à ' . $adresse . '.');
+            Flash::succes(I18n::t("Un nouveau lien vient d'être envoyé à {adresse}.", ['adresse' => $adresse]));
         } else {
             Flash::erreur('Envoi impossible, réessayez.');
         }

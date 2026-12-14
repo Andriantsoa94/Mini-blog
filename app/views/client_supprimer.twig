@@ -1,22 +1,22 @@
 {% extends 'base.twig' %}
-{% set titre = 'Supprimer' %}
+{% set titre = t('Supprimer') %}
 {% set retour = '/admin/clients/' ~ client.id %}
-{% set ariane = [['/', 'Accueil'], ['/admin/clients', 'Clients'], [retour, client.nom], [null, 'Supprimer']] %}
+{% set ariane = [['/', t('Accueil')], ['/admin/clients', t('Clients')], [retour, client.nom], [null, t('Supprimer')]] %}
 
 {% block contenu %}
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-5">
         <div class="card shadow-sm">
             <div class="card-body p-4 text-center">
-                <h1 class="h5">Supprimer ce client ?</h1>
+                <h1 class="h5">{{ t('Supprimer ce client ?') }}</h1>
                 <p class="fw-semibold mb-1">{{ client.nom }}</p>
                 <p class="text-body-secondary small">
-                    {% if nbProduits > 0 %}Ses {{ nbProduits }} produit(s) seront aussi supprimés. {% endif %}Action définitive.
+                    {{ nbProduits > 0 ? t("Il est placé dans la corbeille, d'où il peut être restauré avec ses {n} produit(s).", {n: nbProduits}) : t("Il est placé dans la corbeille, d'où il peut être restauré.") }}
                 </p>
                 <form method="post" action="/admin/clients/{{ client.id }}/supprimer" class="d-flex justify-content-center gap-2">
                     {{ csrf_field() }}
-                    <a class="btn btn-outline-secondary" href="{{ retour }}">Annuler</a>
-                    <button type="submit" class="btn btn-outline-danger">Supprimer</button>
+                    <a class="btn btn-outline-secondary" href="{{ retour }}">{{ t('Annuler') }}</a>
+                    <button type="submit" class="btn btn-outline-danger">{{ t('Supprimer') }}</button>
                 </form>
             </div>
         </div>
