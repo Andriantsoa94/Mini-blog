@@ -17,6 +17,10 @@ final class CommandeControllerV1
     public function lire(int $id): void
     {
         $commande = (new OrderModel(Flight::db()))->getById($id);
+        if ($commande === false) {
+            Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
         Reponse::ok($commande);
     }
 }
