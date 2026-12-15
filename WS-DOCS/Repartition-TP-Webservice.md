@@ -68,7 +68,7 @@
 - [ ] Commit : `refactor: extraction du modèle Commande`
 
 ### Partie 4 : POST, PUT, DELETE
-- [ ] `POST /api/v1/commandes` → `201` + en-tête `Location`, ou `400` si le JSON est invalide
+- [x] `POST /api/v1/commandes` → `201` + en-tête `Location`, ou `400` si le JSON est invalide
 - [ ] `PUT /api/v1/commandes/@id` → `200`, `400` ou `404` (vérifier l'existence d'abord)
 - [ ] `DELETE /api/v1/commandes/@id` → `204` **sans corps**, ou `404`
 - [ ] Demander à B d'ajouter les 3 routes dans `app/api/routes.php` (ou faire une PR)

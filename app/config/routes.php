@@ -22,6 +22,7 @@ use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
 use app\controllers\LoginController;
+use app\api\v1\CommandeControllerV1;
 
 /** 
  * @var Router $router 
@@ -125,3 +126,5 @@ $app->map('notFound', function () use ($app) {
     $app->response()->status(404);
     $app->render('404');
 });
+
+$router->post('/api/v1/commandes', [CommandeControllerV1::class, 'creer']);
