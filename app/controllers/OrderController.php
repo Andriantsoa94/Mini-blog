@@ -121,13 +121,21 @@ class OrderController
 
     public function statut($id)
     {
+        $statut = (string) Flight::request()->data->statut;
+        $admin = Role::estAdmin($_SESSION['user']);
         $commande = $this->charger($id);
+        $proprietaire = (int) $commande['idUser'] === (int) $_SESSION['user']['id'];
+        $erreurs = OrderModel::valider(['statut' => $statut]);
+
+        foreach ($erreurs as $champ => $message) {
+            Flash::erreur("$champ : $message");
+            Flight::redirect("/commandes/$id");
+            return;
+        }
+
         if (!$commande) {
             return;
         }
-        $statut = (string) Flight::request()->data->statut;
-        $admin = Role::estAdmin($_SESSION['user']);
-        $proprietaire = (int) $commande['idUser'] === (int) $_SESSION['user']['id'];
 
         if (!OrderModel::transitionAutorisee($commande, $statut, $admin, $proprietaire)) {
             Flash::erreur('Changement de statut impossible.');

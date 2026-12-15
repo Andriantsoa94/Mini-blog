@@ -29,6 +29,13 @@ final class CommandeControllerV1
     public function creer(): void
     {
         $data = json_decode(Flight::request()->getBody(), true);
+        $erreurs = OrderModel::valider($data);
+
+        foreach ($erreurs as $champ => $message) {
+            Reponse::erreur("$champ : $message", 400);
+            return;
+        }
+
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return;
@@ -50,6 +57,13 @@ final class CommandeControllerV1
     public function modifier(int $id): void
     {
         $data = json_decode(Flight::request()->getBody(), true);
+        $erreurs = OrderModel::valider($data);
+
+        foreach ($erreurs as $champ => $message) {
+            Reponse::erreur("$champ : $message", 400);
+            return;
+        }
+
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return;
