@@ -58,11 +58,11 @@
 ## 3. Todo list de A (ETU 4320)
 
 ### Partie 1 : Isoler le modèle (bloqueur)
-- [ ] `CommandeModel::lister()`
-- [ ] `trouver(int $id): ?array`, avec une requête préparée et `null` si la ligne est absente
-- [ ] `creer(array $data): int`, qui retourne `lastInsertId`
-- [ ] `modifier(int $id, array $data): bool`, qui retourne `false` si aucune ligne n'est modifiée
-- [ ] `supprimer(int $id): bool`
+- [x] `CommandeModel::lister()`
+- [x] `trouver(int $id): ?array`, avec une requête préparée et `null` si la ligne est absente
+- [x] `creer(array $data): int`, qui retourne `lastInsertId`
+- [x] `modifier(int $id, array $data): bool`, qui retourne `false` si aucune ligne n'est modifiée
+- [x] `supprimer(int $id): bool`
 - [ ] Faire appeler ce modèle par les routes ou contrôleurs web de `/commandes`, sans SQL dans les routes ni dans les vues
 - [ ] Vérifier que les pages web s'affichent comme avant
 - [ ] Commit : `refactor: extraction du modèle Commande`
