@@ -15,11 +15,11 @@
 
 ## 0. Règles de travail en binôme
 
-- [ ] Chaque partie se fait sur une petite branche (`ws/p2-lecture`, `ws/p4-ecriture`, …), fusionnée dans `etape-1-webservice` après relecture par l'autre membre.
-- [ ] **Un commit par partie**, avec le message imposé par le sujet (voir le tableau en bas).
-- [ ] Fichiers « à propriétaire unique » : seul A modifie `app/models/CommandeModel.php`, et seul B modifie `app/api/routes.php`. Si l'autre a besoin d'un changement dedans, il le demande (ou il fait une PR que le propriétaire relit).
-- [ ] Après chaque partie, celui qui l'a faite met à jour `Suivi-TP-Webservice.md` : statut, temps, hash du commit et preuve `curl`.
-- [ ] Chacun note ses usages de l'IA dans la section 7 du suivi au moment où il s'en sert.
+- [x] Chaque partie se fait sur une petite branche (`ws/p2-lecture`, `ws/p4-ecriture`, …), fusionnée dans `etape-1-webservice` après relecture par l'autre membre.
+- [x] **Un commit par partie**, avec le message imposé par le sujet (voir le tableau en bas).
+- [x] Fichiers « à propriétaire unique » : seul A modifie `app/models/CommandeModel.php`, et seul B modifie `app/api/routes.php`. Si l'autre a besoin d'un changement dedans, il le demande (ou il fait une PR que le propriétaire relit).
+- [x] Après chaque partie, celui qui l'a faite met à jour `Suivi-TP-Webservice.md` : statut, temps, hash du commit et preuve `curl`.
+- [x] Chacun note ses usages de l'IA dans la section 7 du suivi au moment où il s'en sert.
 
 ---
 
