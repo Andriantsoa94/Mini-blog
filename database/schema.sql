@@ -26,7 +26,6 @@ create table user
 
 CREATE INDEX IF NOT EXISTS idx_user_cree_le ON user (cree_le);
 
--- Une adresse e-mail par compte actif (sans tenir compte de la casse) ; les comptes sans e-mail ou supprimés sont ignorés.
 CREATE UNIQUE INDEX IF NOT EXISTS idx_user_email_unique ON user (lower(email))
     WHERE email IS NOT NULL AND deleted_at IS NULL;
 
@@ -137,7 +136,6 @@ CREATE TABLE IF NOT EXISTS password_reset
 
 CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset (user_id);
 
--- Historique des statuts de commande : qui a changé le statut, de quoi vers quoi, et quand
 CREATE TABLE IF NOT EXISTS order_status_history
 (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -32,9 +32,9 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 - [x] Poser le tag `v0`
 
 **Vérification**
-- [ ] `git tag -l v0` affiche `v0`
-- [ ] L'application démarre et les pages s'affichent
-- [ ] `curl -i http://localhost:8000/commandes` répond (303 vers la connexion si non connecté)
+- [x] `git tag -l v0` affiche `v0`
+- [x] L'application démarre et les pages s'affichent
+- [x] `curl -i http://localhost:8000/commandes` répond (303 vers la connexion si non connecté)
 
 **Commit** : —
 
