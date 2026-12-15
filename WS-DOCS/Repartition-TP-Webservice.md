@@ -104,14 +104,14 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 - [x] B : routes `POST /commandes`, `PUT /commandes/@id`, `DELETE /commandes/@id` dans le groupe `/api/v1` de `app/api/routes.php`
 
 **Travail : POST avec produits et statut** (dans `creer()`, sans toucher aux modèles)
-- [ ] Format du corps : `{"idUser":3, "lignes":[{"idProduct":2,"quantite":3}], "statut":"validated"}` (`lignes` et `statut` facultatifs)
-- [ ] Importer `use app\models\ProductModel;` dans `CommandeControllerV1.php`
-- [ ] Après `create()`, pour chaque élément de `$data['lignes'] ?? []` :
-  - [ ] récupérer le produit avec `(new ProductModel(Flight::db()))->getProduct((int) $ligne['idProduct'])`
-  - [ ] ignorer la ligne (ou répondre `400`) si le produit n'existe pas
-  - [ ] appeler `$modele->ajouterLigne($id, $produit['id'], (int) $ligne['quantite'], $produit['price'])` (le `total` est recalculé par le modèle)
-- [ ] Après les lignes, si `statut` est fourni : `$modele->changerStatut($id, $data['statut'])`
-- [ ] Garder l'en-tête `Location` et `Reponse::ok($modele->getById($id), 201)`
+- [x] Format du corps : `{"idUser":3, "lignes":[{"idProduct":2,"quantite":3}], "statut":"validated"}` (`lignes` et `statut` facultatifs)
+- [x] Importer `use app\models\ProductModel;` dans `CommandeControllerV1.php`
+- [x] Après `create()`, pour chaque élément de `$data['lignes'] ?? []` :
+  - [x] récupérer le produit avec `(new ProductModel(Flight::db()))->getProduct((int) $ligne['idProduct'])`
+  - [x] ignorer la ligne (ou répondre `400`) si le produit n'existe pas
+  - [x] appeler `$modele->ajouterLigne($id, $produit['id'], (int) $ligne['quantite'], $produit['price'])` (le `total` est recalculé par le modèle)
+- [x] Après les lignes, si `statut` est fourni : `$modele->changerStatut($id, $data['statut'])`
+- [x] Garder l'en-tête `Location` et `Reponse::ok($modele->getById($id), 201)`
 
 **Vérification**
 - [ ] Création :
@@ -120,7 +120,7 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
     -H "Content-Type: application/json" -d '{"idUser":3}'
   ```
   → `201`, en-tête `Location: /api/v1/commandes/<id>`, commande en JSON
-- [ ] Création avec produits et statut (choisir un produit existant qui n'appartient pas au client :
+- [x] Création avec produits et statut (choisir un produit existant qui n'appartient pas au client :
   `sqlite3 app/database.sqlite "SELECT id, name, price, idUser FROM Ev_products WHERE deleted_at IS NULL LIMIT 5;"`) :
   ```bash
   curl -i -X POST http://localhost:8000/api/v1/commandes \
@@ -129,13 +129,13 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
   ```
   → `201`, `total` = prix du produit × 3, `status` à `validated`
 - [ ] La page web `/commandes/<id>` affiche les produits ajoutés
-- [ ] Modification :
+- [x] Modification :
   ```bash
   curl -i -X PUT http://localhost:8000/api/v1/commandes/<id> \
     -H "Content-Type: application/json" -d '{"statut":"validated"}'
   ```
   → `200` et `status` à `validated`
-- [ ] Suppression : `curl -i -X DELETE http://localhost:8000/api/v1/commandes/<id>` → `204` **sans corps**
+- [x] Suppression : `curl -i -X DELETE http://localhost:8000/api/v1/commandes/<id>` → `204` **sans corps**
 - [ ] Après chaque appel, la page web `/commandes` montre le changement
 - [ ] Pièges évités :
   - [x] JSON invalide sur POST → `400` (pas `200`)
