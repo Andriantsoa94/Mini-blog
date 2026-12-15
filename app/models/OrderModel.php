@@ -239,4 +239,13 @@ class OrderModel
             throw $e;
         }
     }
+
+    public function supprimer($id): bool
+    {
+        $stmt = $this->db->prepare('UPDATE "Order" SET deleted_at = :now WHERE id = :id AND deleted_at IS NULL');
+        $stmt->bindValue(':now', SoftDelete::horodatage(), PDO::PARAM_INT);
+        $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->rowCount() > 0;
+    }
 }
