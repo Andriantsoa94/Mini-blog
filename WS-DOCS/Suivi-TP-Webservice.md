@@ -14,10 +14,10 @@
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 10| 0a9ebe42|
-| 1 | Isoler le modèle | Fait | | |
+| 1 | Isoler le modèle | Fait | 15| 8945865 |
 | 2 | Première route API v1 | À faire | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
+| 4 | POST, PUT, DELETE | En cours | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
@@ -119,7 +119,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
+| 1 | Nous avions d'abord créé une table `commandes` copiée du sujet, alors que notre application a déjà sa table `"Order"`, utilisée par les pages web. | Nous avons adapté le TP à notre schéma : la table `commandes` a été retirée et nous réutilisons `OrderModel`, où le SQL était déjà isolé. Nous avons seulement ajouté `supprimer()`, une suppression douce via `deleted_at`. |
 | | | |
 | | | |
 
@@ -131,13 +131,12 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
+| 0 | Claude Code | Répartir le TP entre les deux membres et faire une todo list | Adaptée (la ressource est passée de `commandes` à `"Order"`) | Lecture |
 | | | | | |
 | | | | | |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
 
 ---
 
