@@ -24,12 +24,12 @@ Chaque tâche a **un seul responsable** : aucune tâche « ensemble ». **A** = 
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | R1 | Fin d'A12 : tests de `Mailer` (A5), vérification (A8), limite de renvoi (A9), changement d'adresse (A10) dans `tests/verifier-reinitialisation.php` ; cocher A12 ; patch 0022 | 40 min | |
-| [ ] | R2 | Relire le code de B (`schema.sql`, `routes.php`, `LoginController`, `tests/verifier-tracabilite.php`) pour pouvoir fusionner et l'expliquer | 30 min | R5 |
-| [ ] | R3 | F1 : fusionner `feat/compte-securite` et `feat/tracabilite` dans `dev`, résoudre les conflits | 15 min | R1, R2 |
-| [ ] | R4 | F2 : `schema.sql` et `seed.sql` à jour, `init.php --force`, 5 audits à 0 | 10 min | R3 |
-| [ ] | R7a | F4 : remplir `Avancement…partie1.md` pour les étapes 1, 2, 5 (tests A), usage de l'IA et ses lignes de journal | 15 min | R4 |
-| [ ] | R8a | F5 : répéter la démonstration « mot de passe oublié » et « vérification e-mail » | 10 min | R4 |
+| [x] | R1 | Fin d'A12 : tests de `Mailer` (A5), vérification (A8), limite de renvoi (A9), changement d'adresse (A10) dans `tests/verifier-reinitialisation.php` ; cocher A12 ; patch 0022 | 40 min | |
+| [x] | R2 | Relire le code de B (`schema.sql`, `routes.php`, `LoginController`, `tests/verifier-tracabilite.php`) pour pouvoir fusionner et l'expliquer | 30 min | R5 |
+| [x] | R3 | F1 : fusionner `feat/compte-securite` et `feat/tracabilite` dans `dev`, résoudre les conflits | 15 min | R1, R2 |
+| [x] | R4 | F2 : `schema.sql` et `seed.sql` à jour, `init.php --force`, 5 audits à 0 | 10 min | R3 |
+| [x] | R7a | F4 : remplir `Avancement…partie1.md` pour les étapes 1, 2, 5 (tests A), usage de l'IA et ses lignes de journal | 15 min | R4 |
+| [x] | R8a | F5 : répéter la démonstration « mot de passe oublié » et « vérification e-mail » | 10 min | R4 |
 
 ### B : à faire seul
 
