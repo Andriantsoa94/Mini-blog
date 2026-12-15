@@ -70,6 +70,14 @@ create table "Order"
     FOREIGN KEY (idUser) REFERENCES user (id) ON DELETE RESTRICT
 );
 
+CREATE TABLE commandes (
+                           id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                           client   TEXT NOT NULL,
+                           montant  INTEGER NOT NULL,       -- en Ariary
+                           statut   TEXT NOT NULL DEFAULT 'en_attente',
+                           date_cmd TEXT NOT NULL           -- 'AAAA-MM-JJ'
+);
+
 create table OrderLine
 (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
