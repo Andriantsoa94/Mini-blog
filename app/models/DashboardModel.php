@@ -65,6 +65,20 @@ class DashboardModel
     }
 
     /**
+     * Alertes (état actuel, indépendant de la période). Le calcul est fait en SQL avec exactement les conditions
+     * des listes filtrées (ProductModel / OrderModel::conditions()), donc alerte et liste ne peuvent pas diverger.
+     *
+     * @return array{stock_bas: int, retard: int}
+     */
+    public function alertes(): array
+    {
+        return [
+            'stock_bas' => (new ProductModel($this->db))->compter(['stock_bas' => 1]),
+            'retard'    => (new OrderModel($this->db))->compterRetard(),
+        ];
+    }
+
+    /**
      * Série chronologique par jour pour le graphique d'évolution.
      *
      * @return list<array{jour: string, nb_commandes: int, ca: float}>

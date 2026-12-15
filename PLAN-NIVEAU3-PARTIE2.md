@@ -16,6 +16,13 @@ Chaque tâche a **un seul responsable** : aucune tâche « ensemble ». **A** = 
 - `schema.sql` : un bloc par table. `routes.php` : un groupe par membre (`// partie 2 : A`, `// partie 2 : B`).
 - Après chaque fusion dans `dev` : `php database/init.php --force`, puis les audits du README (0 anomalie).
 
+## Méthode de test et usage de l'IA
+
+- **Tests d'API et de logique (serveur) :** l'IA a servi à fluidifier l'écriture et l'enchaînement des tests (`tests/verifier-doublon.php`, `scripts/dashboard-check.php`, `scripts/preuve-doublon.sh`, test jsdom du JavaScript). Chaque test a été relu, lancé, puis vérifié en le faisant échouer exprès (par exemple `<=` changé en `<` dans `ProductModel`).
+- **Tout ce qui est visuel est testé à la main**, dans le navigateur, sur ordinateur et sur téléphone : cartes d'alerte du tableau de bord, pastille de filtre actif, message de perte de connexion, message d'échec d'envoi avec « Réessayer ». Un test automatique ne dit pas si un écran est lisible ou cohérent avec le reste du site.
+- **Critères d'une alerte réussie :** (1) cohérente avec le site : mêmes cartes, mêmes couleurs, même liseré et même pastille que les notifications, aucune teinte nouvelle ; (2) ergonomique : une information par carte, texte lisible, couleur jamais seule porteuse du sens (icône + texte), message qui ne cache pas un bouton sans pouvoir être fermé.
+- Cette méthode est à reprendre telle quelle dans « Usage de l'IA » de `Avancement…partie2.md` (J3a et J3b).
+
 ---
 
 ## 1. Reste à faire maintenant (partie 1)
@@ -70,11 +77,11 @@ Le projet n'a pas de colonne `stock`. **Décision à prendre en premier (L1)** :
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | L1 | Décision stock bas (stock + seuil fixe, ou autre alerte) et définition de « commande en retard » (par exemple `validated` depuis plus de 7 jours), notées dans `docs/niveau3-decisions.md` | 10 min | |
-| [ ] | L2 | Colonne `stock` dans `schema.sql`, `seed.sql`, formulaire et modèle produit, FormGuard | 40 min | L1 |
-| [ ] | L3 | `DashboardModel` : requêtes SQL des deux alertes (calcul côté base) | 35 min | L2 |
-| [ ] | L4 | `dashboard.twig` : encadré d'alertes avec icône + texte ; liens vers la liste filtrée (`/?stock_bas=1`, `/commandes?retard=1`) et filtres correspondants | 45 min | L3 |
-| [ ] | L5 | Cohérence : le nombre de l'alerte égale le nombre de lignes de la liste filtrée (`scripts/dashboard-check.php`), étape 2 du fichier d'avancement (requête SQL à coller) | 20 min | L4 |
+| [x] | L1 | Décision stock bas (stock + seuil fixe, ou autre alerte) et définition de « commande en retard » (par exemple `validated` depuis plus de 7 jours), notées dans `docs/niveau3-decisions.md` | 10 min | |
+| [x] | L2 | Colonne `stock` dans `schema.sql`, `seed.sql`, formulaire et modèle produit, FormGuard | 40 min | L1 |
+| [x] | L3 | `DashboardModel` : requêtes SQL des deux alertes (calcul côté base) | 35 min | L2 |
+| [x] | L4 | `dashboard.twig` : cartes d'alerte au format des indicateurs (icône + texte, **aspect vérifié à la main**) ; liens vers la liste filtrée (`/?stock_bas=1`, `/commandes?retard=1`) et filtres correspondants | 45 min | L3 |
+| [x] | L5 | Cohérence : le nombre de l'alerte égale le nombre de lignes de la liste filtrée (`scripts/dashboard-check.php`), étape 2 du fichier d'avancement (requête SQL à coller) | 20 min | L4 |
 
 ### Tâche 3 : préférences de l'utilisateur (B)
 
@@ -91,10 +98,10 @@ Le projet n'a pas de colonne `stock`. **Décision à prendre en premier (L1)** :
 
 | Fait | ID | Tâche | Durée | Dépend de |
 |---|---|---|---|---|
-| [ ] | H1 | Détection en ligne ou hors ligne (`navigator.onLine`, évènements `online` et `offline`), bandeau d'état avec texte et icône | 30 min | |
-| [ ] | H2 | Envoi des formulaires par `fetch` avec échec réseau : message clair, saisie conservée, bouton « Réessayer » (`formulaires.js`, `form-guard.js`) | 1 h | H1 |
-| [ ] | H3 | Anti-doublon : jeton d'envoi à usage unique par formulaire, vérifié côté serveur ; un second envoi du même jeton ne crée rien | 50 min | H2 |
-| [ ] | H4 | Test : coupure du réseau dans les outils du navigateur pendant un envoi, puis réessai ; étape 4 du fichier d'avancement (méthode, résultat, explication du doublon) | 20 min | H3 |
+| [x] | H1 | Détection en ligne ou hors ligne (`navigator.onLine`, évènements `online` et `offline`), message d'état dans le style des notifications, avec texte et icône (**aspect vérifié à la main**) | 30 min | |
+| [x] | H2 | Envoi des formulaires par `fetch` avec échec réseau : message clair, saisie conservée, bouton « Réessayer » (`formulaires.js`, `form-guard.js`) | 1 h | H1 |
+| [x] | H3 | Anti-doublon : jeton d'envoi à usage unique par formulaire, vérifié côté serveur ; un second envoi du même jeton ne crée rien | 50 min | H2 |
+| [x] | H4 | Test : coupure du réseau dans les outils du navigateur pendant un envoi, puis réessai ; étape 4 du fichier d'avancement (méthode, résultat, explication du doublon) ; **essai manuel**, pas d'outil automatique pour le visuel | 20 min | H3 |
 
 ### Tâche 5 : contrôle qualité final
 
@@ -104,7 +111,7 @@ Le projet n'a pas de colonne `stock`. **Décision à prendre en premier (L1)** :
 | [ ] | Q2 | B | Base recréée de zéro à partir des scripts, sans erreur, sur un clone propre | 15 min | Q1 |
 | [ ] | Q3 | B | Parcours principaux relus sur téléphone et sur ordinateur | 30 min | Q2 |
 | [ ] | Q4 | B | Liste des fonctions non terminées et des faiblesses connues dans le `README` et le fichier d'avancement | 20 min | Q3 |
-| [ ] | Q5a | A | (Optionnel) tests automatisés sur les alertes et l'anti-doublon | 15 min | L5, H4 |
+| [x] | Q5a | A | (Optionnel) tests automatisés sur les alertes et l'anti-doublon | 15 min | L5, H4 |
 
 ### Tâche 6 : jalon final et démonstration
 

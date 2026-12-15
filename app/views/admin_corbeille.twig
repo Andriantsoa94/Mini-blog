@@ -18,11 +18,11 @@
                     <td class="text-end">{{ p.price|number_format(0, ',', ' ') }} Ar</td>
                     <td>{{ p.deleted_at|date('d/m/Y H:i') }}</td>
                     <td class="text-end"><div class="d-flex justify-content-end gap-2">
-                        <form method="post" action="/admin/corbeille/produit/{{ p.id }}/restaurer">
+                        <form data-sans-fetch method="post" action="/admin/corbeille/produit/{{ p.id }}/restaurer">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('Restaurer') }}</button>
                         </form>
-                        <form method="post" action="/admin/corbeille/produit/{{ p.id }}/supprimer-definitivement">
+                        <form data-sans-fetch method="post" action="/admin/corbeille/produit/{{ p.id }}/supprimer-definitivement">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer définitivement') }}</button>
                         </form>
@@ -47,11 +47,11 @@
                     <td>{{ c.nom }}</td>
                     <td>{{ c.deleted_at|date('d/m/Y H:i') }}</td>
                     <td class="text-end"><div class="d-flex justify-content-end gap-2">
-                        <form method="post" action="/admin/corbeille/categorie/{{ c.id }}/restaurer">
+                        <form data-sans-fetch method="post" action="/admin/corbeille/categorie/{{ c.id }}/restaurer">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('Restaurer') }}</button>
                         </form>
-                        <form method="post" action="/admin/corbeille/categorie/{{ c.id }}/supprimer-definitivement">
+                        <form data-sans-fetch method="post" action="/admin/corbeille/categorie/{{ c.id }}/supprimer-definitivement">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer définitivement') }}</button>
                         </form>
@@ -76,11 +76,11 @@
                     <td>{{ u.nom }}</td>
                     <td>{{ u.deleted_at|date('d/m/Y H:i') }}</td>
                     <td class="text-end"><div class="d-flex justify-content-end gap-2">
-                        <form method="post" action="/admin/corbeille/client/{{ u.id }}/restaurer">
+                        <form data-sans-fetch method="post" action="/admin/corbeille/client/{{ u.id }}/restaurer">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('Restaurer') }}</button>
                         </form>
-                        <form method="post" action="/admin/corbeille/client/{{ u.id }}/supprimer-definitivement">
+                        <form data-sans-fetch method="post" action="/admin/corbeille/client/{{ u.id }}/supprimer-definitivement">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer définitivement') }}</button>
                         </form>

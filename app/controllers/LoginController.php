@@ -141,6 +141,9 @@ class LoginController
         $pwd      = $request->data->pwd ?? '';
 
         if (!FormGuard::verifierJeton('register', $request->data->_token ?? null)) {
+            if (FormGuard::rejeuTraite($request->data->_token ?? null, '/login')) {
+                return;
+            }
             Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom, 'email' => $email]);
             Flight::redirect('/register');
             return;

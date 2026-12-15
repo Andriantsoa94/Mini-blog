@@ -8,7 +8,7 @@
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h4 mb-3">{{ t('preferences.titre') }}</h1>
-                <form method="post" action="/preferences">
+                <form data-sans-fetch method="post" action="/preferences">
                     {{ csrf_field() }}
                     {# @form-guard:token #}
                     <input type="hidden" name="_token" value="{{ csrf_token('preferences_form') }}">
