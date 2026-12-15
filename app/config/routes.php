@@ -22,7 +22,6 @@ use flight\Engine;
 use flight\net\Router;
 use app\controllers\ProductController;
 use app\controllers\LoginController;
-use app\api\v1\CommandeControllerV1;
 
 /** 
  * @var Router $router 
@@ -127,8 +126,4 @@ $app->map('notFound', function () use ($app) {
     $app->render('404');
 });
 
-$router->group('/api/v1', function (Router $router) {
-    $router->post('/commandes', [CommandeControllerV1::class, 'creer']);
-    $router->put('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'modifier']);
-    $router->delete('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'supprimer']);
-});
+require __DIR__ . '/../api/routes.php';
