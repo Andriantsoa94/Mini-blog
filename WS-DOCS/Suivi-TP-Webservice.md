@@ -15,7 +15,7 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 10| 0a9ebe42|
 | 1 | Isoler le modèle | Fait | 15| 8945865 |
-| 2 | Première route API v1 | À faire | | |
+| 2 | Première route API v1 | Fait | 20 | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | En cours | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -86,7 +86,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie `[]` avec le code `200` et `Content-Type: application/json` : c'est un tableau JSON vide tout à fait valide (et non une erreur `404`).
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 

@@ -1,6 +1,11 @@
 <?php
 
+use app\api\v1\CommandeControllerV1;
 use flight\net\Router;
 
 /** @var Router $router */
-// Routes API versionnées (hors du groupe /api protégé par jeton)
+$router->group('/api/v1', function (Router $router) {
+    $v1 = new CommandeControllerV1();
+    $router->get('/commandes', [$v1, 'lister']);
+    $router->get('/commandes/@id:[0-9]+', fn($id) => $v1->lire((int) $id));
+});
