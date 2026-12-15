@@ -49,10 +49,10 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 
 **Vérification**
 - [ ] Les pages `/commandes` et `/commandes/1` s'affichent comme avant (connecté)
-- [ ] Aucun SQL dans les routes ni les vues :
+- [x] Aucun SQL dans les routes ni les vues :
   `grep -rnE "SELECT|INSERT|UPDATE|DELETE FROM" app/config/routes.php app/views` ne renvoie rien
-- [ ] Pas de variable concaténée dans le SQL de `OrderModel` (requêtes préparées)
-- [ ] Pas de HTML dans `OrderModel`
+- [x] Pas de variable concaténée dans le SQL de `OrderModel` (requêtes préparées)
+- [x] Pas de HTML dans `OrderModel`
 
 **Commit** : `refactor: extraction du modèle Commande` → `8945865`
 
@@ -67,12 +67,12 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 - [x] `GET /commandes/@id` → `CommandeControllerV1::lire` (`OrderModel::getById()`)
 
 **Vérification**
-- [ ] `curl -i http://localhost:8000/api/v1/commandes` → `200`
-- [ ] En-tête `Content-Type: application/json`
-- [ ] Corps JSON valide : `curl -s http://localhost:8000/api/v1/commandes | python3 -m json.tool`
+- [x] `curl -i http://localhost:8000/api/v1/commandes` → `200`
+- [x] En-tête `Content-Type: application/json`
+- [x] Corps JSON valide : `curl -s http://localhost:8000/api/v1/commandes | python3 -m json.tool`
 
 **Questions (dans le suivi)**
-- [ ] Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?
+- [x] Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?
 - [ ] Comparaison page `/commandes` / réponse JSON : données identiques et différentes
 
 **Commit** : `feat(api): GET /api/v1/commandes` → `fb7cb45`
@@ -87,9 +87,9 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 - [x] `notFound` renvoie du JSON pour les URL sous `/api`
 
 **Vérification**
-- [ ] `curl -i http://localhost:8000/api/v1/commandes/99999` → `404` + JSON
-- [ ] `curl -i http://localhost:8000/api/v1/inconnu` → `404` + JSON
-- [ ] `curl -i http://localhost:8000/inconnu` → toujours la page 404 HTML
+- [x] `curl -i http://localhost:8000/api/v1/commandes/99999` → `404` + JSON
+- [x] `curl -i http://localhost:8000/api/v1/inconnu` → `404` + JSON
+- [x] `curl -i http://localhost:8000/inconnu` → toujours la page 404 HTML
 
 **Commit** : `feat(api): réponses d'erreur JSON` → `084a2bc`
 
@@ -138,9 +138,9 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 - [ ] Suppression : `curl -i -X DELETE http://localhost:8000/api/v1/commandes/<id>` → `204` **sans corps**
 - [ ] Après chaque appel, la page web `/commandes` montre le changement
 - [ ] Pièges évités :
-  - [ ] JSON invalide sur POST → `400` (pas `200`)
-  - [ ] `PUT /api/v1/commandes/99999` → `404`
-  - [ ] `DELETE /api/v1/commandes/99999` → `404`
+  - [x] JSON invalide sur POST → `400` (pas `200`)
+  - [x] `PUT /api/v1/commandes/99999` → `404`
+  - [x] `DELETE /api/v1/commandes/99999` → `404`
   - [ ] Deuxième DELETE sur la même commande → `404`
 
 **Commit** : `feat(api): création, modification, suppression` → `e09aa85`
@@ -167,10 +167,10 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 ## Partie 6 — Pourquoi versionner ? (B, relu par A)
 
 **Travail**
-- [ ] Classer les 6 changements (compatible / cassant) avec une phrase de justification, section 3 du suivi
+- [x] Classer les 6 changements (compatible / cassant) avec une phrase de justification, section 3 du suivi
 
 **Vérification**
-- [ ] Les 6 lignes du tableau sont remplies
+- [x] Les 6 lignes du tableau sont remplies
 - [ ] A a relu le classement
 
 **Commit** : — (dans le suivi)
@@ -182,25 +182,25 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 **Travail**
 - [x] B : `tests/v1.sh` (au moins 6 appels) écrit **avant** de toucher au modèle
 - [ ] B : lancer `tests/v1.sh` et garder les réponses de référence
-- [ ] A : pagination et filtre dans le modèle, compatibles avec les appels existants (réutiliser `rechercher()` ou ajouter des paramètres facultatifs à `getAll()`) + comptage
+- [x] A : pagination et filtre dans le modèle, compatibles avec les appels existants (réutiliser `rechercher()` ou ajouter des paramètres facultatifs à `getAll()`) + comptage
 - [ ] A : `app/api/v1/CommandePresenterV1.php`, appliqué dans `CommandeControllerV1` avec `array_map`
-- [ ] B : `app/api/v2/CommandePresenterV2.php` (`id` entier, `client`, `montant: {valeur: total, devise: "MGA"}`, `statut`, `date_commande: date('Y-m-d', created_at)`)
-- [ ] B : `app/api/v2/CommandeControllerV2.php` : enveloppe `{data, meta}`, `?page`, `?limite` (100 max), `?statut=`
+- [x] B : `app/api/v2/CommandePresenterV2.php` (`id` entier, `client`, `montant: {valeur: total, devise: "MGA"}`, `statut`, `date_commande: date('Y-m-d', created_at)`)
+- [x] B : `app/api/v2/CommandeControllerV2.php` : enveloppe `{data, meta}`, `?page`, `?limite` (100 max), `?statut=`
 - [ ] B : erreurs v2 `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }` avec `OrderModel::valider()`
-- [ ] B : groupe `/api/v2` dans `app/api/routes.php`
-- [ ] B : `tests/v2.sh`
+- [x] B : groupe `/api/v2` dans `app/api/routes.php`
+- [x] B : `tests/v2.sh`
 
 **Vérification**
-- [ ] `curl -s "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=validated"` → `{data, meta}` avec `meta.page`, `meta.limite`, `meta.total`
-- [ ] Dans `data` : `montant` est un objet `{valeur, devise}` et le champ date s'appelle `date_commande`
+- [x] `curl -s "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=validated"` → `{data, meta}` avec `meta.page`, `meta.limite`, `meta.total`
+- [x] Dans `data` : `montant` est un objet `{valeur, devise}` et le champ date s'appelle `date_commande`
 - [ ] Erreur v2 : un POST invalide sur `/api/v2/commandes` renvoie `{ "erreur": { "code", "message", "champs" } }`
 - [ ] `curl -s http://localhost:8000/api/v1/commandes` inchangé
 - [ ] `tests/v1.sh` relancé + `diff` avec la référence : **aucune différence** (section 5 du suivi remplie)
 
 **Questions (dans le suivi)**
-- [ ] Pourquoi ne pas dupliquer le SQL entre v1 et v2 ?
-- [ ] Où modifier le code pour une nouvelle règle de validation ? Combien de fichiers ?
-- [ ] Quel changement du cahier aurait pu aller dans la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?
+- [x] Pourquoi ne pas dupliquer le SQL entre v1 et v2 ?
+- [x] Où modifier le code pour une nouvelle règle de validation ? Combien de fichiers ?
+- [x] Quel changement du cahier aurait pu aller dans la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?
 
 **Commit** : `feat(api): version 2`
 
@@ -215,7 +215,7 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 **Vérification**
 - [ ] `curl -i http://localhost:8000/api/v1/commandes | head -n 12` montre `Deprecation`, `Sunset`, `Link`
 - [ ] `curl -i http://localhost:8000/api/v2/commandes | head -n 12` ne les montre **pas**
-- [ ] `curl -i http://localhost:8000/api/v9/commandes` → `404` + JSON
+- [x] `curl -i http://localhost:8000/api/v9/commandes` → `404` + JSON
 - [ ] `tests/v1.sh` relancé : seuls les corps sont comparés, aucune différence
 
 **Commit** : `feat(api): dépréciation de la v1`
@@ -225,11 +225,11 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 ## Partie 9 — Documentation (B, relu par A)
 
 **Travail**
-- [ ] `docs/API.md` : routes v1 et v2 (verbe, adresse, description, codes)
+- [x] `docs/API.md` : routes v1 et v2 (verbe, adresse, description, codes)
 - [ ] Un exemple `curl` + réponse pour chaque route
-- [ ] Tableau des différences v1 / v2 (cahier de la partie 7, adapté à nos champs)
-- [ ] Calendrier : date de dépréciation de la v1 et `Sunset` (30/06/2027)
-- [ ] Conseil de migration v1 → v2 en 5 lignes maximum
+- [x] Tableau des différences v1 / v2 (cahier de la partie 7, adapté à nos champs)
+- [x] Calendrier : date de dépréciation de la v1 et `Sunset` (30/06/2027)
+- [x] Conseil de migration v1 → v2 en 5 lignes maximum
 
 **Vérification**
 - [ ] A, sans regarder le code, utilise l'API avec `API.md` seul (au moins un GET, un POST et une erreur)
@@ -265,14 +265,14 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 
 | Partie | Responsable | Commit | Code fait | Vérifié | Relu par |
 |--------|-------------|--------|-----------|---------|----------|
-| 0 | A + B | — | ✔ | | |
-| 1 | A | `8945865` | ✔ | | B |
-| 2 | B | `fb7cb45` | ✔ | | A |
-| 3 | B | `084a2bc` | ✔ | | A |
-| 4 | A (méthodes), B (routes) | `e09aa85` | ✔ | | B |
+| 0 | A + B | — | ✔ | ✔ | |
+| 1 | A | `8945865` | ✔ | en partie (pages web à voir) | B |
+| 2 | B | `fb7cb45` | ✔ | ✔ | A |
+| 3 | B | `084a2bc` | ✔ | ✔ | A |
+| 4 | A (méthodes), B (routes) | `e09aa85` | ✔ (sur `ws/p4`, PR #35 non fusionnée) | erreurs seulement | B |
 | 5 | A | | | | B |
-| 6 | B | — | | | A |
-| 7 | A + B | | | | A + B |
+| 6 | B | `29f2ecf` | ✔ | ✔ (relecture A à faire) | A |
+| 7 | A + B | `d205015` | v2 ✔ ; présentateur V1 et `valider()` manquants | en partie | A + B |
 | 8 | A + B | | | | B |
-| 9 | B | | | | A |
+| 9 | B | `622825f` | ✔ (exemples curl incomplets) | | A |
 | 10 | A + B | | | | |

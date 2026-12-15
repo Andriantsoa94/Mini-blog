@@ -8,7 +8,6 @@ use app\utils\Flash;
 use app\utils\FormGuard;
 use app\utils\I18n;
 use Flight;
-
 /** Page /preferences : langue et notifications, enregistrées en base pour l'utilisateur connecté. */
 class PreferenceController
 {
