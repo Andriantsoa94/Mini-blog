@@ -129,6 +129,18 @@ class OrderController
         $admin = Role::estAdmin($_SESSION['user']);
         $proprietaire = (int) $commande['idUser'] === (int) $_SESSION['user']['id'];
 
+        $erreurs = OrderModel::valider([
+            'client'  => $commande['client'],
+            'montant' => $commande['total'],
+            'statut'  => $statut,
+            'date'    => date('Y-m-d', $commande['created_at']),
+        ]);
+        foreach ($erreurs as $champ => $message) {
+            Flash::erreur("$champ : $message");
+            Flight::redirect("/commandes/$id");
+            return;
+        }
+
         if (!OrderModel::transitionAutorisee($commande, $statut, $admin, $proprietaire)) {
             Flash::erreur('Changement de statut impossible.');
             Flight::redirect("/commandes/$id");
