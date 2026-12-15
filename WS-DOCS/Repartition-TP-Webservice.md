@@ -48,7 +48,7 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 - [x] Ajouter `OrderModel::supprimer($id): bool` (suppression douce)
 
 **Vérification**
-- [ ] Les pages `/commandes` et `/commandes/1` s'affichent comme avant (connecté)
+- [x] Les pages `/commandes` et `/commandes/1` s'affichent comme avant (connecté)
 - [x] Aucun SQL dans les routes ni les vues :
   `grep -rnE "SELECT|INSERT|UPDATE|DELETE FROM" app/config/routes.php app/views` ne renvoie rien
 - [x] Pas de variable concaténée dans le SQL de `OrderModel` (requêtes préparées)
