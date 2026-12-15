@@ -36,17 +36,7 @@ final class CommandeControllerV1
         $modele = new OrderModel(Flight::db());
         $id = $modele->create($data['idUser'] ?? 0);
 
-        $produits = new ProductModel(Flight::db());
-
-        foreach ($data['lignes'] ?? [] as $lignes) {
-            $produit = $produits->getProduct((int) ($lignes['idProduct'] ?? 0));
-            $quantite = (int) ($lignes['quantite'] ?? 0);
-
-            if (!$produits || $quantite <1) {
-                continue;
-            }
-            $modele->ajouterLigne($id ,$produit['id'], $quantite, $produit['price']);
-        }
+        $this->ajouterLignes($modele, $id, $data['lignes'] ?? []);
 
         if (isset($data['statut'])) {
             $modele->changerStatut($id, $data['statut']);
@@ -70,7 +60,17 @@ final class CommandeControllerV1
             return;
         }
 
-        $modele->changerStatut($id, $data['statut'] ?? '');
+        if (isset($data['lignes'])) {
+            foreach ($modele->getLignes($id) as $ancienne) {
+                $modele->modifierLigne($id, $ancienne['id'], 0);
+            }
+            $this->ajouterLignes($modele, $id, $data['lignes']);
+        }
+
+        if (isset($data['statut'])) {
+            $modele->changerStatut($id, $data['statut']);
+        }
+
         Reponse::ok($modele->getById($id), 200);
     }
 
@@ -83,5 +83,20 @@ final class CommandeControllerV1
         }
 
         Flight::halt(204);
+    }
+
+    private function ajouterLignes(OrderModel $modele, int $id, array $lignes): void
+    {
+        $produits = new ProductModel(Flight::db());
+
+        foreach ($lignes as $ligne) {
+            $produit = $produits->getProduct((int) ($ligne['idProduct'] ?? 0));
+            $quantite = (int) ($ligne['quantite'] ?? 0);
+
+            if (!$produit || $quantite < 1) {
+                continue;
+            }
+            $modele->ajouterLigne($id, $produit['id'], $quantite, $produit['price']);
+        }
     }
 }
