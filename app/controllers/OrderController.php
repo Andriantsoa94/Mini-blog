@@ -121,19 +121,23 @@ class OrderController
 
     public function statut($id)
     {
+        $commande = $this->charger($id);
+        if (!$commande) {
+            return;
+        }
         $statut = (string) Flight::request()->data->statut;
         $admin = Role::estAdmin($_SESSION['user']);
-        $commande = $this->charger($id);
         $proprietaire = (int) $commande['idUser'] === (int) $_SESSION['user']['id'];
-        $erreurs = OrderModel::valider(['statut' => $statut]);
 
+        $erreurs = OrderModel::valider([
+            'client'  => $commande['client'],
+            'montant' => $commande['total'],
+            'statut'  => $statut,
+            'date'    => date('Y-m-d', $commande['created_at']),
+        ]);
         foreach ($erreurs as $champ => $message) {
             Flash::erreur("$champ : $message");
             Flight::redirect("/commandes/$id");
-            return;
-        }
-
-        if (!$commande) {
             return;
         }
 

@@ -151,14 +151,14 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 
 **Travail**
 - [x] `OrderModel::valider(array $data): array` : `idUser` obligatoire et existant, `statut` parmi `OrderModel::STATUTS`
-- [ ] L'appeler dans `creer()` et `modifier()` → `400` au format v1 `{ "erreur": "champ : message" }`
-- [ ] Appeler **la même méthode** dans `OrderController` (formulaire web)
+- [x] L'appeler dans `creer()` et `modifier()` → `400` au format v1 `{ "erreur": "champ : message" }`
+- [x] Appeler **la même méthode** dans `OrderController` (formulaire web)
 
 **Vérification**
-- [ ] `curl -i -X POST .../api/v1/commandes -H "Content-Type: application/json" -d '{}'` → `400` + `{"erreur":"idUser : obligatoire"}`
-- [ ] `curl -i -X POST .../api/v1/commandes -H "Content-Type: application/json" -d '{"idUser":999999}'` → `400` (plus de `500`)
-- [ ] `curl -i -X PUT .../api/v1/commandes/<id> -H "Content-Type: application/json" -d '{"statut":"payee"}'` → `400` (plus de `500`)
-- [ ] Le formulaire web refuse les mêmes données invalides
+- [x] `curl -i -X POST .../api/v1/commandes -H "Content-Type: application/json" -d '{}'` → `400` + `{"erreur":"idUser : obligatoire"}`
+- [x] `curl -i -X POST .../api/v1/commandes -H "Content-Type: application/json" -d '{"idUser":999999}'` → `400` (plus de `500`)
+- [x] `curl -i -X PUT .../api/v1/commandes/<id> -H "Content-Type: application/json" -d '{"statut":"payee"}'` → `400` (plus de `500`)
+- [x] Le formulaire web refuse les mêmes données invalides
 
 **Commit** : `feat(api): validation partagée`
 
