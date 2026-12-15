@@ -127,4 +127,8 @@ $app->map('notFound', function () use ($app) {
     $app->render('404');
 });
 
-$router->post('/api/v1/commandes', [CommandeControllerV1::class, 'creer']);
+$router->group('/api/v1', function (Router $router) {
+    $router->post('/commandes', [CommandeControllerV1::class, 'creer']);
+    $router->put('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'modifier']);
+    $router->delete('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'supprimer']);
+});

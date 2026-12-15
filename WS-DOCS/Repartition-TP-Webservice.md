@@ -68,10 +68,10 @@
 - [ ] Commit : `refactor: extraction du modèle Commande`
 
 ### Partie 4 : POST, PUT, DELETE
-- [x] `POST /api/v1/commandes` → `201` + en-tête `Location`, ou `400` si le JSON est invalide
-- [ ] `PUT /api/v1/commandes/@id` → `200`, `400` ou `404` (vérifier l'existence d'abord)
-- [ ] `DELETE /api/v1/commandes/@id` → `204` **sans corps**, ou `404`
-- [ ] Demander à B d'ajouter les 3 routes dans `app/api/routes.php` (ou faire une PR)
+- [x] `CommandeControllerV1::creer()` : `POST /api/v1/commandes` → `201` + en-tête `Location`, ou `400` si le JSON est invalide
+- [ ] `CommandeControllerV1::modifier($id)` : `PUT /api/v1/commandes/@id` → `200`, `400` ou `404` (vérifier l'existence d'abord)
+- [ ] `CommandeControllerV1::supprimer($id)` : `DELETE /api/v1/commandes/@id` → `204` **sans corps**, ou `404`
+- [ ] Demander à B d'ajouter les 3 routes dans `app/api/routes.php` (voir la todo de B, partie 4)
 - [ ] Recharger `/commandes` après chaque appel pour prouver que le modèle est partagé
 - [ ] Commit : `feat(api): création, modification, suppression`
 
@@ -90,7 +90,7 @@
 
 ### Partie 8 : Dépréciation de la v1
 - [ ] Créer `app/api/DeprecationMiddleware.php` (`Deprecation`, `Sunset`, `Link`)
-- [ ] Le passer en 3ᵉ argument du groupe `/api/v1` uniquement (en coordination avec B)
+- [ ] Demander à B de le passer en 3ᵉ argument du groupe `/api/v1` uniquement (voir la todo de B, partie 8)
 - [ ] Vérifier que les en-têtes sont présents sur la v1 et **absents** sur la v2
 - [ ] Vérifier que `/api/v9/commandes` renvoie `404` en JSON
 - [ ] Commit : `feat(api): dépréciation de la v1`
@@ -108,13 +108,13 @@
 - [ ] Faire relire le classement par A
 
 ### Préparation de l'API (pendant la partie 1)
-- [ ] Créer `app/api/routes.php` et le charger depuis le point d'entrée ou `app/config/routes.php`
+- [ ] Créer `app/api/routes.php` et le charger depuis `app/config/routes.php` (`require __DIR__ . '/../api/routes.php';`)
 - [ ] Créer `app/api/Reponse.php` (`ok()`, `erreur()`)
 
 ### Partie 2 : Lecture v1
-- [ ] Groupe `/api/v1` (hors du groupe `/api` protégé par jeton)
-- [ ] `GET /commandes` → `CommandeControllerV1::lister`
-- [ ] `GET /commandes/@id` → `CommandeControllerV1::lire`
+- [ ] Dans `app/api/routes.php`, créer le groupe `/api/v1` (hors du groupe `/api` protégé par jeton) : `$router->group('/api/v1', function (Router $router) { ... });`
+- [ ] Route `GET /commandes` → `CommandeControllerV1::lister`
+- [ ] Route `GET /commandes/@id` → `CommandeControllerV1::lire`
 - [ ] Vérifier : `200`, `Content-Type: application/json`, JSON valide
 - [ ] Répondre aux questions de la partie 2 dans le suivi (table vide, comparaison avec la page web)
 - [ ] Commit : `feat(api): GET /api/v1/commandes`
@@ -123,6 +123,14 @@
 - [ ] `lire()` → `404` JSON si l'id est inexistant
 - [ ] Vérifier le `notFound` existant : `/api/v1/inconnu` et `/api/v1/commandes/99999` renvoient du JSON
 - [ ] Commit : `feat(api): réponses d'erreur JSON`
+
+### Partie 4 : routes d'écriture (pour les méthodes de A)
+- [ ] Dans le groupe `/api/v1` de `app/api/routes.php`, ajouter :
+  - [ ] `POST /commandes` → `CommandeControllerV1::creer`
+  - [ ] `PUT /commandes/@id` → `CommandeControllerV1::modifier`
+  - [ ] `DELETE /commandes/@id` → `CommandeControllerV1::supprimer`
+- [ ] Retirer de `app/config/routes.php` la route provisoire `$router->post('/api/v1/commandes', ...)` et son `use`, ajoutés par A pour tester
+- [ ] Remplacer `Flight::json(...)` par `Reponse::ok()` et `Reponse::erreur()` dans `creer()`
 
 ### Test de non-régression (avant la partie 7 de A)
 - [ ] `tests/v1.sh` avec au moins 6 appels : liste, un élément, 404, création, validation 400, suppression
@@ -134,7 +142,10 @@
 - [ ] `app/api/v2/CommandePresenterV2.php` (`date_commande`, `montant: {valeur, devise: "MGA"}`, `id` en entier)
 - [ ] `app/api/v2/CommandeControllerV2.php` : enveloppe `{ data, meta }`, `?page` et `?limite` (100 au maximum), filtre `?statut=`
 - [ ] Erreurs v2 : `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }`, en réutilisant `CommandeModel::valider()`
-- [ ] Groupe `/api/v2` dans `app/api/routes.php`
+- [ ] Dans `app/api/routes.php`, créer le groupe `/api/v2` avec les mêmes routes que la v1 (GET liste, GET un, POST, PUT, DELETE) vers `CommandeControllerV2`
+
+### Partie 8 : routes (pour le middleware de A)
+- [ ] Dans `app/api/routes.php`, passer `[new DeprecationMiddleware()]` en 3ᵉ argument du groupe `/api/v1` uniquement
 - [ ] `tests/v2.sh`
 - [ ] Répondre aux 3 questions de la partie 7 dans le suivi (avec A)
 - [ ] Commit : `feat(api): version 2`
