@@ -16,7 +16,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>{{ t('Image') }}</th><th>{{ t('Nom') }}</th><th>{{ t('Catégorie') }}</th><th class="text-end">{{ t('Prix') }}</th>
+                    <th>{{ t('Image') }}</th><th>{{ t('Nom') }}</th><th>{{ t('Catégorie') }}</th><th class="text-end">{{ t('Prix') }}</th><th class="text-end">{{ t('Stock') }}</th>
                     {% if admin %}<th>{{ t('Vendeur') }}</th>{% endif %}
                     <th class="text-end">{{ t('Actions') }}</th>
                 </tr>
@@ -28,10 +28,11 @@
                         <td><a class="link-dark" href="/produit/{{ product.id }}">{{ product.name }}</a></td>
                         <td class="text-body-secondary">{{ product.categorie|default('—') }}</td>
                         <td class="text-end text-nowrap">{{ product.price|number_format(0, ',', ' ') }} Ar</td>
+                        <td class="text-end">{{ product.stock }}</td>
                         {% if admin %}<td class="text-body-secondary">{{ product.vendeur }}</td>{% endif %}
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-secondary" href="/produit/{{ product.id }}/modifier">{{ t('Modifier') }}</a>
-                            <form class="d-inline" method="post" action="/produit/{{ product.id }}/supprimer">
+                            <form data-sans-fetch class="d-inline" method="post" action="/produit/{{ product.id }}/supprimer">
                                 {{ csrf_field() }}
                                 <button type="submit" class="btn btn-sm btn-outline-danger">{{ t('Supprimer') }}</button>
                             </form>

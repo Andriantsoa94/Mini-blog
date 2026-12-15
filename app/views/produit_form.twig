@@ -36,6 +36,12 @@
                         </div>
                     </div>
                     <div class="mb-3">
+                        <label for="stock" class="form-label">{{ t('Stock') }}</label>
+                        <input type="number" class="form-control{{ erreurs.stock is defined ? ' is-invalid' : '' }}" id="stock" name="stock" value="{{ valeurs.stock|default(0) }}" min="0" step="1" required>
+                        {# @form-guard:error:stock #}
+                        {% if erreurs.stock is defined %}<div class="invalid-feedback">{{ erreurs.stock }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
                         <label for="idCategory" class="form-label">{{ t('Catégorie') }}</label>
                         <select class="form-select{{ erreurs.idCategory is defined ? ' is-invalid' : '' }}" id="idCategory" name="idCategory">
                             <option value="">{{ t('Sans catégorie') }}</option>

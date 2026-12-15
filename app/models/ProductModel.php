@@ -10,9 +10,12 @@ class ProductModel
 {
     private $db;
 
+    /** L3 : un produit est « en stock bas » à partir de ce seuil (inclus). */
+    public const SEUIL_STOCK_BAS = 5;
+
     public const TRIS = ['recent' => 'p.id', 'nom' => 'p.name', 'prix' => 'p.price'];
 
-    private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, p.idCategory, c.nom AS categorie,
+    private const SELECT = "SELECT p.id, p.name, p.price, p.image, p.idUser, p.idCategory, p.stock, c.nom AS categorie,
             COALESCE(u.nom, 'E-Varotra') AS vendeur
         FROM Ev_products p
         LEFT JOIN user u ON u.id = p.idUser AND u.deleted_at IS NULL
@@ -28,6 +31,9 @@ class ProductModel
         $colonnes = $this->db->query("PRAGMA table_info(Ev_products)")->fetchAll(PDO::FETCH_COLUMN, 1);
         if (!in_array('idCategory', $colonnes, true)) {
             $this->db->exec("ALTER TABLE Ev_products ADD COLUMN idCategory INTEGER NULL");
+        }
+        if (!in_array('stock', $colonnes, true)) {
+            $this->db->exec("ALTER TABLE Ev_products ADD COLUMN stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)");
         }
     }
 
@@ -79,6 +85,11 @@ class ProductModel
         if (($criteres['prix_max'] ?? null) !== null) {
             $where[] = 'p.price <= :prix_max';
             $params[':prix_max'] = $criteres['prix_max'];
+        }
+
+        if (!empty($criteres['stock_bas'])) {
+            $where[] = 'p.stock <= :seuil_stock';
+            $params[':seuil_stock'] = self::SEUIL_STOCK_BAS;
         }
 
         return ['WHERE ' . implode(' AND ', $where), $params];
@@ -155,11 +166,12 @@ class ProductModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function create($name, $price, $image, $idUser, $idCategory = null)
+    public function create($name, $price, $image, $idUser, $idCategory = null, $stock = 0)
     {
         $stmt = $this->db->prepare(
-            "INSERT INTO Ev_products (name, price, image, idUser, idCategory) VALUES (:name, :price, :image, :idUser, :idCategory)"
+            "INSERT INTO Ev_products (name, price, image, idUser, idCategory, stock) VALUES (:name, :price, :image, :idUser, :idCategory, :stock)"
         );
+        $stmt->bindValue(':stock', (int)$stock, PDO::PARAM_INT);
         $stmt->bindValue(':idCategory', $idCategory, $idCategory === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':name', $name);
         $stmt->bindValue(':price', $price);
@@ -170,11 +182,12 @@ class ProductModel
         return (int)$this->db->lastInsertId();
     }
 
-    public function update($id, $name, $price, $image, $idCategory = null)
+    public function update($id, $name, $price, $image, $idCategory = null, $stock = 0)
     {
         $stmt = $this->db->prepare(
-            "UPDATE Ev_products SET name = :name, price = :price, image = :image, idCategory = :idCategory WHERE id = :id"
+            "UPDATE Ev_products SET name = :name, price = :price, image = :image, idCategory = :idCategory, stock = :stock WHERE id = :id"
         );
+        $stmt->bindValue(':stock', (int)$stock, PDO::PARAM_INT);
         $stmt->bindValue(':idCategory', $idCategory, $idCategory === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':name', $name);
         $stmt->bindValue(':price', $price);

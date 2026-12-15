@@ -9,11 +9,14 @@
     <h1 class="h3">{{ titre }}</h1>
     <form method="post" action="/commandes/nouvelle">
         {{ csrf_field() }}
+        {# @form-guard:token #}
+        <input type="hidden" name="_token" value="{{ csrf_token('commande_nouvelle') }}">
         <button type="submit" class="btn btn-primary">{{ t('Nouvelle commande') }}</button>
     </form>
 </div>
 
 <form class="card card-body shadow-sm mb-3" id="filtres" method="get" action="{{ base }}">
+    {% if criteres.retard %}<input type="hidden" name="retard" value="1">{% endif %}
     <div class="row g-2 align-items-end">
         <div class="col-12 col-md-3">
             <label for="q" class="form-label small text-body-secondary mb-1">{{ t('Recherche') }}</label>
@@ -51,6 +54,15 @@
         </div>
     </div>
 </form>
+
+{% if criteres.retard %}
+    <p class="mb-3">
+        <span class="filtre-actif">
+            <span>{{ t('Filtre actif : commandes en retard (validées depuis plus de {jours} jours)', {jours: delaiRetard}) }}</span>
+            <a class="filtre-actif-retrait" href="{{ liste_url(criteres, {retard: null, page: 1}, base) }}" title="{{ t('Retirer le filtre') }}"><span aria-hidden="true">×</span><span class="visually-hidden">{{ t('Retirer le filtre') }}</span></a>
+        </span>
+    </p>
+{% endif %}
 
 {% if total > 0 and commandes is not empty %}
     <p class="small text-body-secondary mb-2">{{ t(total > 1 ? '{n} commandes' : '{n} commande', {n: total}) }}</p>

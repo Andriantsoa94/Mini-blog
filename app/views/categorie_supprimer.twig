@@ -12,7 +12,7 @@
                 <p class="text-body-secondary small">
                     {% if nbProduits > 0 %}{{ t('Ses {n} produit(s) seront « Sans catégorie ».', {n: nbProduits}) }} {% endif %}{{ t('Les produits ne sont pas supprimés.') }}
                 </p>
-                <form method="post" action="/admin/categories/{{ categorie.id }}/supprimer" class="d-flex justify-content-center gap-2">
+                <form data-sans-fetch method="post" action="/admin/categories/{{ categorie.id }}/supprimer" class="d-flex justify-content-center gap-2">
                     {{ csrf_field() }}
                     <a class="btn btn-outline-secondary" href="/admin/categories">{{ t('Annuler') }}</a>
                     <button type="submit" class="btn btn-outline-danger">{{ t('Supprimer') }}</button>

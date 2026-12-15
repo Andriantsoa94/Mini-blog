@@ -14,12 +14,12 @@
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 10| 0a9ebe42|
-| 1 | Isoler le modèle | Fait | | |
-| 2 | Première route API v1 | À faire | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
+| 1 | Isoler le modèle | Fait | 15| 8945865 |
+| 2 | Première route API v1 | Fait | 20 | |
+| 3 | Codes HTTP et erreurs JSON | Fait | 15 | |
+| 4 | POST, PUT, DELETE | En cours | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 6 | Pourquoi versionner (exercice) | Fait | 15 | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
@@ -73,12 +73,12 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Les clients existants ignorent les champs supplémentaires qu'ils ne lisent pas. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui lit `date_cmd` reçoit `undefined`/clé absente. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Le type passe de nombre à objet, ce qui casse les calculs côté client. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Les appels existants sans `?statut=` gardent exactement le même comportement. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | Un client qui itère directement sur la racine du tableau échoue. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Un client qui attend `200` + `[]` traite la réponse comme une erreur. |
 
 ---
 
@@ -86,7 +86,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie `[]` avec le code `200` et `Content-Type: application/json` : c'est un tableau JSON vide tout à fait valide (et non une erreur `404`).
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
@@ -119,7 +119,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
+| 1 | Nous avions d'abord créé une table `commandes` copiée du sujet, alors que notre application a déjà sa table `"Order"`, utilisée par les pages web. | Nous avons adapté le TP à notre schéma : la table `commandes` a été retirée et nous réutilisons `OrderModel`, où le SQL était déjà isolé. Nous avons seulement ajouté `supprimer()`, une suppression douce via `deleted_at`. |
 | | | |
 | | | |
 
@@ -131,13 +131,12 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
+| 0 | IA | Répartir le TP entre les deux membres et faire une todo list | Adaptée (la ressource est passée de `commandes` à `"Order"`) | Lecture |
 | | | | | |
 | | | | | |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
 
 ---
 

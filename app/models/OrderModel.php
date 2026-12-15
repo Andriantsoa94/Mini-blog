@@ -6,6 +6,9 @@ use PDO;
 
 class OrderModel
 {
+    /** L3 : une commande « validée » depuis plus de ce nombre de jours est en retard. */
+    public const DELAI_RETARD_JOURS = 7;
+
     public const STATUTS = ['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'];
 
     public const TRANSITIONS = [
@@ -100,6 +103,14 @@ class OrderModel
             $where[] = 'o.status = :statut';
             $params[':statut'] = $statut;
         }
+        // Commande en retard : validée depuis plus de DELAI_RETARD_JOURS (date du dernier passage à « validée »,
+        // à défaut la date de création). Même règle pour la liste filtrée et pour l'alerte du tableau de bord.
+        if (!empty($criteres['retard'])) {
+            $where[] = "o.status = 'validated' AND COALESCE(
+                (SELECT MAX(h.cree_le) FROM order_status_history h WHERE h.idOrder = o.id AND h.nouveau_statut = 'validated'),
+                o.created_at) < :limite_retard";
+            $params[':limite_retard'] = time() - self::DELAI_RETARD_JOURS * 86400;
+        }
         // Recherche : par numéro (« 12 » ou « #12 ») et, pour l'admin seulement, par nom de client.
         $q = ltrim(trim((string) ($criteres['q'] ?? '')), '#');
         if ($q !== '') {
@@ -115,6 +126,16 @@ class OrderModel
             $where[] = $morceaux ? '(' . implode(' OR ', $morceaux) . ')' : '0 = 1';
         }
         return ['WHERE ' . implode(' AND ', $where), $params];
+    }
+
+    /** Nombre de commandes en retard (tous clients) : sert à l'alerte du tableau de bord. */
+    public function compterRetard(): int
+    {
+        [$where, $params] = self::conditions(['retard' => 1], null);
+        $stmt = $this->db->prepare('SELECT COUNT(*)' . self::FROM . " $where");
+        self::lier($stmt, $params);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
     }
 
     private static function lier($stmt, array $params): void

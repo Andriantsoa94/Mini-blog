@@ -152,3 +152,76 @@
 body[data-notifications="0"] .notif-succes {
     display: none !important;
 }
+
+/* Alertes du tableau de bord : mêmes cartes que les indicateurs, avec le liseré et la pastille des notifications */
+.carte-alerte {
+    --notif-couleur: var(--danger);
+    border-left: 4px solid var(--notif-couleur);
+}
+
+.carte-alerte-ok {
+    --notif-couleur: var(--action);
+}
+
+/* Notification en bas d'écran (état de la connexion) : ne recouvre ni le menu ni les messages du haut */
+.notif-zone-bas {
+    top: auto;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.notif-zone[hidden] {
+    display: none;
+}
+
+.bandeau-hors-ligne .notif {
+    --notif-couleur: var(--danger);
+}
+
+.bandeau-en-ligne .notif {
+    --notif-couleur: var(--action);
+}
+
+/* Notification affichée dans la page, au-dessus du formulaire (échec d'envoi) */
+.notif-en-ligne {
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    padding-right: .85rem;
+    box-shadow: var(--bs-box-shadow-sm);
+}
+
+/* Filtre actif d'une liste : pastille discrète avec une croix pour le retirer */
+.filtre-actif {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    max-width: 100%;
+    padding: .2rem .25rem .2rem .85rem;
+    font-size: .875rem;
+    color: var(--texte);
+    background: color-mix(in srgb, var(--action) 8%, white);
+    border: 1px solid color-mix(in srgb, var(--action) 35%, white);
+    border-radius: 2rem;
+}
+
+.filtre-actif-retrait {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    color: var(--action);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.filtre-actif-retrait:hover {
+    background: var(--action-halo);
+}
+
+.filtre-actif-retrait:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 .25rem var(--action-halo);
+}

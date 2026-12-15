@@ -13,7 +13,7 @@
                 <p class="text-body-secondary small">
                     {{ nbProduits > 0 ? t("Il est placé dans la corbeille, d'où il peut être restauré avec ses {n} produit(s).", {n: nbProduits}) : t("Il est placé dans la corbeille, d'où il peut être restauré.") }}
                 </p>
-                <form method="post" action="/admin/clients/{{ client.id }}/supprimer" class="d-flex justify-content-center gap-2">
+                <form data-sans-fetch method="post" action="/admin/clients/{{ client.id }}/supprimer" class="d-flex justify-content-center gap-2">
                     {{ csrf_field() }}
                     <a class="btn btn-outline-secondary" href="{{ retour }}">{{ t('Annuler') }}</a>
                     <button type="submit" class="btn btn-outline-danger">{{ t('Supprimer') }}</button>

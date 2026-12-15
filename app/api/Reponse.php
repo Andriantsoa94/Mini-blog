@@ -1,16 +1,18 @@
 <?php
+declare(strict_types=1);
+
 namespace app\api;
 
 use Flight;
 
-class Reponse
+final class Reponse
 {
-    public static function ok($data, int $code = 200): void
+    public static function ok(mixed $donnees, int $code = 200): void
     {
-        Flight::json($data, $code);
+        Flight::json($donnees, $code);
     }
 
-    public static function erreur(string $message, int $code): void
+    public static function erreur(string $message, int $code = 400): void
     {
         Flight::json(['erreur' => $message], $code);
     }

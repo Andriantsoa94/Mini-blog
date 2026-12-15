@@ -149,6 +149,20 @@ return [
                     'min' => 'Le prix doit être supérieur ou égal à 1.',
                 ],
             ],
+            'stock' => [
+                'label' => 'Stock',
+                'type' => 'number',
+                'required' => true,
+                'min' => 0,
+                'step' => 1,
+                'integer' => true,
+                'preserve' => true,
+                'messages' => [
+                    'required' => 'Le stock est obligatoire.',
+                    'numeric' => 'Le stock doit être un nombre entier.',
+                    'min' => 'Le stock ne peut pas être négatif.',
+                ],
+            ],
             'idCategory' => [
                 'label' => 'Catégorie',
                 'type' => 'select',

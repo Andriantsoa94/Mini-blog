@@ -40,6 +40,18 @@ $config = require('config.php');
  */ 
 require('services.php');
 
+// Envois de formulaires par fetch (public/js/form-guard.js) : le navigateur ne doit pas suivre la redirection,
+// sinon fetch lirait la page suivante et consommerait le message « flash » à la place de l'utilisateur.
+// Avec l'en-tête X-Form-Fetch, la redirection devient une réponse JSON {"redirect": "/..."} que le script applique.
+Flight::onEvent('flight.redirect', function (string $url, int $code) {
+    if (Flight::request()->getHeader('X-Form-Fetch') === '1') {
+        Flight::response()->clearBody()->status(200)
+            ->header('Content-Type', 'application/json')
+            ->write(json_encode(['redirect' => $url]))->send();
+        exit;
+    }
+});
+
 // Whip out the ol' router and we'll pass that to the routes file
 $router = $app->router();
 

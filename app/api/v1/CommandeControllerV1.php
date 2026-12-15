@@ -1,13 +1,30 @@
 <?php
+declare(strict_types=1);
+
 namespace app\api\v1;
 
 use app\api\Reponse;
 use app\models\OrderModel;
 use Flight;
 
-class CommandeControllerV1
+final class CommandeControllerV1
 {
-    public static function creer(): void
+    public function lister(): void
+    {
+        Reponse::ok((new OrderModel(Flight::db()))->getAll());
+    }
+
+    public function lire(int $id): void
+    {
+        $commande = (new OrderModel(Flight::db()))->getById($id);
+        if ($commande === false) {
+            Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
+        Reponse::ok($commande);
+    }
+
+    public function creer(): void
     {
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
@@ -22,7 +39,7 @@ class CommandeControllerV1
         Reponse::ok($modele->getById($id), 201);
     }
 
-    public static function modifier($id): void
+    public function modifier(int $id): void
     {
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
@@ -40,7 +57,7 @@ class CommandeControllerV1
         Reponse::ok($modele->getById($id), 200);
     }
 
-    public static function supprimer($id): void
+    public function supprimer(int $id): void
     {
         $modele = new OrderModel(Flight::db());
         if (!$modele->supprimer($id)) {
