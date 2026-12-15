@@ -22,7 +22,7 @@
 | 6 | Pourquoi versionner (exercice) | Fait | 15 | 29f2ecf |
 | 7 | Version 2 | Fait | 35 | |
 | 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
+| 9 | Documentation | Fait | 20 | |
 | 10 | Facultatif | À faire | | |
 
 ---
@@ -156,8 +156,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| A (ETU 4320) | 1 (isolation modèle, `supprimer()`), 4, 5, 8 | Relecture des routes et v2 |
+| B (ETU 4329) | 2, 3, 6, 7 (v2), 9 (`docs/API.md`), `tests/v1.sh` et `tests/v2.sh` | Relecture `OrderModel::supprimer()` |
 
 ---
 

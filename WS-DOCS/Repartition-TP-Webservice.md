@@ -137,17 +137,17 @@ Correspondance entre les méthodes du sujet et celles de `OrderModel` :
 - [ ] Créer `app/api/Reponse.php` (`ok()`, `erreur()`)
 
 ### Partie 2 : Lecture v1
-- [ ] Groupe `/api/v1` (hors du groupe `/api` protégé par jeton)
-- [ ] `GET /commandes` → `CommandeControllerV1::lister` (`OrderModel::getAll()`)
-- [ ] `GET /commandes/@id` → `CommandeControllerV1::lire` (`OrderModel::getById()`)
-- [ ] Vérifier : `200`, `Content-Type: application/json`, JSON valide
-- [ ] Répondre aux questions de la partie 2 dans le suivi (table vide, comparaison avec la page web)
-- [ ] Commit : `feat(api): GET /api/v1/commandes`
+- [x] Groupe `/api/v1` (hors du groupe `/api` protégé par jeton)
+- [x] `GET /commandes` → `CommandeControllerV1::lister` (`OrderModel::getAll()`)
+- [x] `GET /commandes/@id` → `CommandeControllerV1::lire` (`OrderModel::getById()`)
+- [x] Vérifier : `200`, `Content-Type: application/json`, JSON valide
+- [x] Répondre aux questions de la partie 2 dans le suivi (table vide, comparaison avec la page web)
+- [x] Commit : `feat(api): GET /api/v1/commandes`
 
 ### Partie 3 : Erreurs JSON
-- [ ] `lire()` → `404` JSON si `getById()` renvoie `false`
-- [ ] Vérifier le `notFound` existant : `/api/v1/inconnu` et `/api/v1/commandes/99999` renvoient du JSON
-- [ ] Commit : `feat(api): réponses d'erreur JSON`
+- [x] `lire()` → `404` JSON si `getById()` renvoie `false`
+- [x] Vérifier le `notFound` existant : `/api/v1/inconnu` et `/api/v1/commandes/99999` renvoient du JSON
+- [x] Commit : `feat(api): réponses d'erreur JSON`
 
 ### Test de non-régression (avant la partie 7 de A)
 - [ ] `tests/v1.sh` avec au moins 6 appels : liste, un élément, 404, création, validation 400, suppression
@@ -156,21 +156,21 @@ Correspondance entre les méthodes du sujet et celles de `OrderModel` :
 - [ ] Remplir la section 5 du suivi après chaque `diff`
 
 ### Partie 7 : côté v2
-- [ ] `app/api/v2/CommandePresenterV2.php` : `id` en entier, `client`, `montant: {valeur: total, devise: "MGA"}`, `statut: status`, `date_commande: date('Y-m-d', created_at)`
-- [ ] `app/api/v2/CommandeControllerV2.php` : enveloppe `{ data, meta }`, `?page` et `?limite` (100 au maximum), filtre `?statut=`
-- [ ] Erreurs v2 : `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }`, en réutilisant `OrderModel::valider()`
-- [ ] Groupe `/api/v2` dans `app/api/routes.php`
-- [ ] `tests/v2.sh`
-- [ ] Répondre aux 3 questions de la partie 7 dans le suivi (avec A)
-- [ ] Commit : `feat(api): version 2`
+- [x] `app/api/v2/CommandePresenterV2.php` : `id` en entier, `client`, `montant: {valeur: total, devise: "MGA"}`, `statut: status`, `date_commande: date('Y-m-d', created_at)`
+- [x] `app/api/v2/CommandeControllerV2.php` : enveloppe `{ data, meta }`, `?page` et `?limite` (100 au maximum), filtre `?statut=`
+- [x] Erreurs v2 : `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }`, en réutilisant `OrderModel::valider()`
+- [x] Groupe `/api/v2` dans `app/api/routes.php`
+- [x] `tests/v2.sh`
+- [x] Répondre aux 3 questions de la partie 7 dans le suivi (avec A)
+- [x] Commit : `feat(api): version 2`
 
 ### Partie 9 : Documentation
-- [ ] `docs/API.md` : routes v1 et v2 (verbe, adresse, description, codes)
-- [ ] Un exemple `curl` et sa réponse pour chaque route
-- [ ] Tableau des différences v1/v2 (cahier de la partie 7, adapté à nos champs)
-- [ ] Calendrier : date de dépréciation et `Sunset` (30/06/2027)
-- [ ] Conseil de migration v1 → v2 en 5 lignes maximum
-- [ ] Commit : `docs(api): documentation v1 et v2`
+- [x] `docs/API.md` : routes v1 et v2 (verbe, adresse, description, codes)
+- [x] Un exemple `curl` et sa réponse pour chaque route
+- [x] Tableau des différences v1/v2 (cahier de la partie 7, adapté à nos champs)
+- [x] Calendrier : date de dépréciation et `Sunset` (30/06/2027)
+- [x] Conseil de migration v1 → v2 en 5 lignes maximum
+- [x] Commit : `docs(api): documentation v1 et v2`
 
 ### Relecture pour A
 - [ ] Relire `OrderModel::supprimer()` : requête préparée, aucun HTML
