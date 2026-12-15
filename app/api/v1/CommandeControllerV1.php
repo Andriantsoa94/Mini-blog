@@ -5,6 +5,7 @@ namespace app\api\v1;
 
 use app\api\Reponse;
 use app\models\OrderModel;
+use app\models\ProductModel;
 use Flight;
 
 final class CommandeControllerV1
@@ -34,6 +35,18 @@ final class CommandeControllerV1
 
         $modele = new OrderModel(Flight::db());
         $id = $modele->create($data['idUser'] ?? 0);
+
+        $produits = new ProductModel(Flight::db());
+
+        foreach ($data['lignes'] ?? [] as $lignes) {
+            $produit = $produits->getProduct((int) ($lignes['idProduct'] ?? 0));
+            $quantite = (int) ($lignes['quantite'] ?? 0);
+
+            if (!$produits || $quantite <1) {
+                continue;
+            }
+            $modele->ajouterLigne($id ,$produit['id'], $quantite, $produit['price']);
+        }
 
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Reponse::ok($modele->getById($id), 201);
