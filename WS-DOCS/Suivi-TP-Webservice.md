@@ -143,7 +143,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| 0 | Claude Code | Répartir le TP entre les deux membres et faire une todo list | Adaptée (la ressource est passée de `commandes` à `"Order"`) | Lecture |
+| 0 | IA | Répartir le TP entre les deux membres et faire une todo list | Adaptée (la ressource est passée de `commandes` à `"Order"`) | Lecture |
 | | | | | |
 | | | | | |
 
