@@ -255,11 +255,11 @@ class OrderModel
         $erreurs = [];
         $statutAutorise = OrderModel::STATUTS;
         $statut = is_string($data['statut'] ?? null) ? trim($data['statut']) : '';
-        $date = is_string($data['date'] ?? null) ? trim($data['date']);
+        $date = is_string($data['date'] ?? null) ? trim($data['date']) : '';
 
         if (empty($data['client']))                       $erreurs['client']  = 'obligatoire';
         if (!isset($data['montant']) || $data['montant'] < 0) $erreurs['montant'] = 'entier positif attendu';
-        if ($statut === "" || !in_array($statut , $statutAutorise)) $erreurs['statut'] = '';
+        if ($statut === "" || !array_key_exists($statut , $statutAutorise)) $erreurs['statut'] = 'valeur interdite';
         if ($date === "") {
             $erreurs['date'] = 'Date Obligatoire';
         } else {
