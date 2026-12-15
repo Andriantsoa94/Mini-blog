@@ -53,6 +53,7 @@ create table Ev_products
     image  varchar(255)   NOT NULL,
     idUser INTEGER        NULL,
     idCategory INTEGER    NULL,
+    stock      INTEGER    NOT NULL DEFAULT 0 CHECK (stock >= 0),
     cree_le    INTEGER    NULL,
     deleted_at INTEGER    NULL,
     FOREIGN KEY (idUser) REFERENCES user (id),

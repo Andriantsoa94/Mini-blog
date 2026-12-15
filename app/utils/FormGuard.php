@@ -32,7 +32,34 @@ final class FormGuard
         if (!is_string($expected) || !is_string($token) || $token === '') {
             return false;
         }
-        return hash_equals($expected, $token);
+        if (!hash_equals($expected, $token)) {
+            return false;
+        }
+        // Jeton valide, donc consommé : on s'en souvient pour reconnaître un envoi rejoué (50 derniers jetons)
+        $_SESSION['form_tokens_used'][hash('sha256', $token)] = time();
+        $_SESSION['form_tokens_used'] = array_slice($_SESSION['form_tokens_used'], -50, null, true);
+        return true;
+    }
+
+    /** Ce jeton a-t-il déjà été accepté dans cette session ? (envoi rejoué : l'action a déjà réussi) */
+    public static function estRejeu(?string $token): bool
+    {
+        return is_string($token) && $token !== ''
+            && isset($_SESSION['form_tokens_used'][hash('sha256', $token)]);
+    }
+
+    /**
+     * À appeler quand verifierJeton() a échoué, avant le message d'erreur : si l'envoi est un rejeu,
+     * l'action a déjà été enregistrée. On le dit, on redirige, et on renvoie true (l'appelant fait « return »).
+     */
+    public static function rejeuTraite(?string $token, string $redirection): bool
+    {
+        if (!self::estRejeu($token)) {
+            return false;
+        }
+        Flash::succes('Cette demande a déjà été enregistrée.');
+        \Flight::redirect($redirection);
+        return true;
     }
 
     /**

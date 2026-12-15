@@ -34,6 +34,7 @@ class ProductController
             'criteres' => $criteres,
             'categories' => (new CategoryModel(Flight::db()))->getAll(),
             'peutAjouter' => isset($_SESSION['user']),
+            'seuilStock' => ProductModel::SEUIL_STOCK_BAS,
         ]);
     }
 
@@ -62,6 +63,7 @@ class ProductController
             'categorie' => self::idOuNull($query->categorie ?? null),
             'prix_min' => self::nombreOuNull($query->prix_min ?? null),
             'prix_max' => self::nombreOuNull($query->prix_max ?? null),
+            'stock_bas' => ($query->stock_bas ?? '') === '1' ? 1 : null,
             'tri' => array_key_exists($tri, ProductModel::TRIS) ? $tri : 'recent',
             'ordre' => in_array($ordre, ['asc', 'desc'], true) ? $ordre : ($tri === 'recent' ? 'desc' : 'asc'),
             'page' => max(1, (int)($query->page ?? 1)),
@@ -108,10 +110,14 @@ class ProductController
         $valeurs = [
             'name' => trim($request->data->name ?? ''),
             'price' => $request->data->price ?? '',
+            'stock' => $request->data->stock ?? '',
             'idCategory' => self::idOuNull($request->data->idCategory ?? null),
         ];
 
         if (!FormGuard::verifierJeton('produit_form', $request->data->_token ?? null)) {
+            if (FormGuard::rejeuTraite($request->data->_token ?? null, '/mes-produits')) {
+                return;
+            }
             Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', $valeurs);
             Flight::redirect('/produits/nouveau');
             return;
@@ -136,7 +142,7 @@ class ProductController
 
         try {
             $id = (new ProductModel(Flight::db()))->create(
-                $valeurs['name'], (float)$valeurs['price'], $valeurs['image'], (int)$_SESSION['user']['id'], $valeurs['idCategory']
+                $valeurs['name'], (float)$valeurs['price'], $valeurs['image'], (int)$_SESSION['user']['id'], $valeurs['idCategory'], (int)$valeurs['stock']
             );
         } catch (\PDOException $e) {
             error_log('Ajout produit : ' . $e->getMessage());
@@ -165,20 +171,21 @@ class ProductController
         $valeurs = [
             'name' => trim($request->data->name ?? ''),
             'price' => $request->data->price ?? '',
+            'stock' => $request->data->stock ?? '',
             'image' => $product['image'],
             'idCategory' => self::idOuNull($request->data->idCategory ?? null),
         ];
         $redirectUrl = '/produit/' . (int)$product['id'] . '/modifier';
 
         if (!FormGuard::verifierJeton('produit_form', $request->data->_token ?? null)) {
-            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
+            Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'stock' => $valeurs['stock'], 'idCategory' => $valeurs['idCategory']]);
             Flight::redirect($redirectUrl);
             return;
         }
 
         $check = FormGuard::valider('produit_form', $valeurs, true);
         if ($check['erreurs'] !== []) {
-            Flash::erreurs($check['erreurs'], ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
+            Flash::erreurs($check['erreurs'], ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'stock' => $valeurs['stock'], 'idCategory' => $valeurs['idCategory']]);
             Flight::redirect($redirectUrl);
             return;
         }
@@ -189,19 +196,19 @@ class ProductController
             [$valeurs['image'], $error] = ImageUpload::enregistrer($fichier);
         }
         if ($error !== null) {
-            Flash::erreurs(['image' => $error], ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
+            Flash::erreurs(['image' => $error], ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'stock' => $valeurs['stock'], 'idCategory' => $valeurs['idCategory']]);
             Flight::redirect($redirectUrl);
             return;
         }
 
         try {
-            $model->update((int)$product['id'], $valeurs['name'], (float)$valeurs['price'], $valeurs['image'], $valeurs['idCategory']);
+            $model->update((int)$product['id'], $valeurs['name'], (float)$valeurs['price'], $valeurs['image'], $valeurs['idCategory'], (int)$valeurs['stock']);
         } catch (\PDOException $e) {
             error_log('Modification produit : ' . $e->getMessage());
             if ($valeurs['image'] !== $product['image']) {
                 ImageUpload::supprimer($valeurs['image']);
             }
-            Flash::erreur('Enregistrement impossible. Vérifiez les champs.', ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'idCategory' => $valeurs['idCategory']]);
+            Flash::erreur('Enregistrement impossible. Vérifiez les champs.', ['name' => $valeurs['name'], 'price' => $valeurs['price'], 'stock' => $valeurs['stock'], 'idCategory' => $valeurs['idCategory']]);
             Flight::redirect('/produit/' . (int)$product['id'] . '/modifier');
             return;
         }
@@ -259,6 +266,9 @@ class ProductController
         }
         if (!is_numeric($v['price']) || (float)$v['price'] <= 0) {
             return 'Le prix doit être un nombre positif.';
+        }
+        if (!ctype_digit((string)$v['stock'])) {
+            return 'Le stock doit être un nombre entier positif ou nul.';
         }
         if ($v['idCategory'] !== null && !(new CategoryModel(Flight::db()))->getById($v['idCategory'])) {
             return 'Catégorie inconnue.';

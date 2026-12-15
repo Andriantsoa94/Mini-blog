@@ -41,7 +41,7 @@ git switch -c feat/tracabilite       # membre B
 | [x] | A9 | Renvoi du lien de vérification (avec limite) | 20 min | A8 |
 | [x] | A10 | Changement d'adresse : `pending_email` + jeton, ancienne adresse conservée (`ProfilController`) | 40 min | A8 |
 | [x] | A11 | Compte de démonstration non vérifié (`carol`) dans `seed.sql` et le README | 5 min | A6 |
-| [ ] | A12 | Tests étapes 1 et 2 : jeton expiré, jeton déjà utilisé, adresse inconnue, demandes rapprochées. **Fait pour A1 à A4 et A7** (`tests/verifier-reinitialisation.php`) ; reste A5, A8, A9, A10 | 45 min | A1 à A10 |
+| [x] | A12 | Tests étapes 1 et 2 : jeton expiré, jeton déjà utilisé, adresse inconnue, demandes rapprochées, Mailer (A5), vérification (A8), renvoi (A9), changement d'adresse (A10) (`tests/verifier-reinitialisation.php`) | 45 min | A1 à A10 |
 
 Ordre conseillé : A6, A1, A2, A3, A4, A7, puis A5 et A8 dès que B1 est poussé, A9, A10, A11, A12.
 
@@ -82,8 +82,8 @@ Ordre conseillé : B1, B2, B3, B4, B5, B6, B7, B8, B9, B10 dès que A6 est pouss
 
 | Fait | ID | Tâche | Durée |
 |---|---|---|---|
-| [ ] | F1 | Fusion des deux branches dans `dev`, résolution des conflits (`routes.php`, `schema.sql`, `LoginController`) | 15 min |
-| [ ] | F2 | `schema.sql` et `seed.sql` à jour, base recréée avec `init.php --force` | 10 min |
+| [x] | F1 | Fusion des deux branches dans `dev`, résolution des conflits (`routes.php`, `schema.sql`, `LoginController`) | 15 min |
+| [x] | F2 | `schema.sql` et `seed.sql` à jour, base recréée avec `init.php --force` | 10 min |
 | [x] | F3 | README (méthode d'envoi des e-mails, comptes de démonstration) et `docs/cahier-des-charges.md` (retirer « hors périmètre ») | 10 min |
-| [ ] | F4 | Fichier d'avancement rempli (identité, dates, usage de l'IA, journal de séance, bilan) | 15 min |
-| [ ] | F5 | Répétition de la démonstration : mot de passe oublié, vérification e-mail, journal | 10 min |
+| [x] | F4 | Fichier d'avancement rempli (identité, dates, usage de l'IA, journal de séance, bilan) | 15 min |
+| [x] | F5 | Répétition de la démonstration : mot de passe oublié, vérification e-mail, journal | 10 min |

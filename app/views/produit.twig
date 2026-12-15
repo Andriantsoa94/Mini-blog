@@ -25,7 +25,8 @@
                 {% if product.categorie %}
                     <p class="mb-2"><a class="badge text-bg-light border text-decoration-none" href="/?categorie={{ product.idCategory }}">{{ product.categorie }}</a></p>
                 {% endif %}
-                <p class="fs-4 fw-semibold">{{ product.price|number_format(0, ',', ' ') }} Ar</p>
+                <p class="fs-4 fw-semibold mb-1">{{ product.price|number_format(0, ',', ' ') }} Ar</p>
+                <p class="text-body-secondary mb-3">{{ t('Stock : {n}', {n: product.stock}) }}</p>
 
                 <div class="input-group mb-3">
                     <input type="text" class="form-control" id="lien-produit" value="{{ lien }}" readonly aria-label="{{ t('Lien du produit') }}">
@@ -35,7 +36,7 @@
                 {% if peutModifier %}
                     <div class="d-flex gap-2">
                         <a class="btn btn-primary" href="/produit/{{ product.id }}/modifier">{{ t('Modifier') }}</a>
-                        <form method="post" action="/produit/{{ product.id }}/supprimer">
+                        <form data-sans-fetch method="post" action="/produit/{{ product.id }}/supprimer">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-outline-danger">{{ t('Supprimer') }}</button>
                         </form>

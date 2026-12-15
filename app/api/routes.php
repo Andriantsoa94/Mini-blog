@@ -1,0 +1,18 @@
+<?php
+
+use app\api\v1\CommandeControllerV1;
+use app\api\v2\CommandeControllerV2;
+use flight\net\Router;
+
+/** @var Router $router */
+$router->group('/api/v1', function (Router $router) {
+    $v1 = new CommandeControllerV1();
+    $router->get('/commandes', [$v1, 'lister']);
+    $router->get('/commandes/@id:[0-9]+', fn($id) => $v1->lire((int) $id));
+});
+
+$router->group('/api/v2', function (Router $router) {
+    $v2 = new CommandeControllerV2();
+    $router->get('/commandes', [$v2, 'lister']);
+    $router->get('/commandes/@id:[0-9]+', fn($id) => $v2->lire((int) $id));
+});

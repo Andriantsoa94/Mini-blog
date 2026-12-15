@@ -38,6 +38,9 @@ class CategoryController
         $redirectUrl = $id === null ? '/admin/categories/nouveau' : "/admin/categories/$id/modifier";
 
         if (!FormGuard::verifierJeton('categorie_form', Flight::request()->data->_token ?? null)) {
+            if ($id === null && FormGuard::rejeuTraite(Flight::request()->data->_token ?? null, '/admin/categories')) {
+                return;
+            }
             Flash::erreur('Session expirée ou double envoi détecté. Réessayez.', ['nom' => $nom]);
             Flight::redirect($redirectUrl);
             return;
