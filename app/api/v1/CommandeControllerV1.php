@@ -48,6 +48,10 @@ final class CommandeControllerV1
             $modele->ajouterLigne($id ,$produit['id'], $quantite, $produit['price']);
         }
 
+        if (isset($data['statut'])) {
+            $modele->changerStatut($id, $data['statut']);
+        }
+
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Reponse::ok($modele->getById($id), 201);
     }
