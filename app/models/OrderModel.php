@@ -2,6 +2,7 @@
 namespace app\models;
 
 use app\utils\SoftDelete;
+use Nette\Utils\DateTimeImmutable;
 use PDO;
 
 class OrderModel
@@ -247,5 +248,30 @@ class OrderModel
         $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->rowCount() > 0;
+    }
+
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        $statutAutorise = OrderModel::STATUTS;
+        $statut = is_string($data['statut'] ?? null) ? trim($data['statut']) : '';
+        $date = is_string($data['date'] ?? null) ? trim($data['date']);
+
+        if (empty($data['client']))                       $erreurs['client']  = 'obligatoire';
+        if (!isset($data['montant']) || $data['montant'] < 0) $erreurs['montant'] = 'entier positif attendu';
+        if ($statut === "" || !in_array($statut , $statutAutorise)) $erreurs['statut'] = '';
+        if ($date === "") {
+            $erreurs['date'] = 'Date Obligatoire';
+        } else {
+            $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+            $erreursDate = DateTimeImmutable::getLastErrors();
+            $aDesErreurs = is_array($erreursDate) && ($erreursDate['warning_count'] > 0 || $erreursDate['error_count'] > 0);
+
+            if ($dt === false || $aDesErreurs || $dt->format('Y-m-d') !== $date) {
+                $erreurs['date'] = 'format attendu : AAAA-MM-JJ';
+            }
+        }
+
+        return $erreurs;
     }
 }

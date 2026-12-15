@@ -150,7 +150,7 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 ## Partie 5 — Validation et format d'erreur v1 (A)
 
 **Travail**
-- [ ] `OrderModel::valider(array $data): array` : `idUser` obligatoire et existant, `statut` parmi `OrderModel::STATUTS`
+- [x] `OrderModel::valider(array $data): array` : `idUser` obligatoire et existant, `statut` parmi `OrderModel::STATUTS`
 - [ ] L'appeler dans `creer()` et `modifier()` → `400` au format v1 `{ "erreur": "champ : message" }`
 - [ ] Appeler **la même méthode** dans `OrderController` (formulaire web)
 
