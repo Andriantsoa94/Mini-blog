@@ -19,7 +19,7 @@
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | En cours | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 6 | Pourquoi versionner (exercice) | Fait | 15 | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
@@ -73,12 +73,12 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Les clients existants ignorent les champs supplémentaires qu'ils ne lisent pas. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui lit `date_cmd` reçoit `undefined`/clé absente. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Le type passe de nombre à objet, ce qui casse les calculs côté client. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Les appels existants sans `?statut=` gardent exactement le même comportement. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | Un client qui itère directement sur la racine du tableau échoue. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Un client qui attend `200` + `[]` traite la réponse comme une erreur. |
 
 ---
 

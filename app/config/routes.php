@@ -125,3 +125,5 @@ $app->map('notFound', function () use ($app) {
     $app->response()->status(404);
     $app->render('404');
 });
+
+require __DIR__ . '/../api/routes.php';
