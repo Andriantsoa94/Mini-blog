@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace app\api\v2;
 
 use app\models\OrderModel;
+use app\models\ProductModel;
 use Flight;
 
 final class CommandeControllerV2
@@ -59,5 +60,52 @@ final class CommandeControllerV2
             return;
         }
         Flight::json(['data' => CommandePresenterV2::formater($c)], 200);
+    }
+
+    public function creer(): void
+    {
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Flight::json(['erreur' => [
+                'code'    => 'VALIDATION',
+                'message' => 'Corps JSON invalide.',
+                'champs'  => [],
+            ]], 400);
+            return;
+        }
+
+        $erreurs = OrderModel::valider($data);
+        if ($erreurs !== []) {
+            Flight::json(['erreur' => [
+                'code'    => 'VALIDATION',
+                'message' => 'Données invalides.',
+                'champs'  => $erreurs,
+            ]], 400);
+            return;
+        }
+
+        $modele = new OrderModel(Flight::db());
+        $id = $modele->create($data['idUser'] ?? 0);
+
+        $this->ajouterLignes($modele, $id, $data['lignes'] ?? []);
+        $modele->changerStatut($id, $data['statut']);
+
+        Flight::response()->header('Location', "/api/v2/commandes/$id");
+        Flight::json(['data' => CommandePresenterV2::formater($modele->getById($id))], 201);
+    }
+
+    private function ajouterLignes(OrderModel $modele, int $id, array $lignes): void
+    {
+        $produits = new ProductModel(Flight::db());
+
+        foreach ($lignes as $ligne) {
+            $produit = $produits->getProduct((int) ($ligne['idProduct'] ?? 0));
+            $quantite = (int) ($ligne['quantite'] ?? 0);
+
+            if (!$produit || $quantite < 1) {
+                continue;
+            }
+            $modele->ajouterLigne($id, $produit['id'], $quantite, $produit['price']);
+        }
     }
 }

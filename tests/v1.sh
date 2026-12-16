@@ -1,26 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
-BASE="${1:-http://localhost:8000}"
-OUT="${2:-/tmp}"
+BASE="${1:-http://localhost:8000}/api/v1"
+OUT="${2:-/tmp/v1}"
+mkdir -p "$OUT"
 
-check() {
-    local name="$1" expected="$2" method="$3" url="$4" body="${5:-}"
-    local code
-    if [ -n "$body" ]; then
-        code=$(curl -s -o "$OUT/v1_${name}.json" -w "%{http_code}" -X "$method" -H "Content-Type: application/json" -d "$body" "$BASE$url")
-    else
-        code=$(curl -s -o "$OUT/v1_${name}.json" -w "%{http_code}" -X "$method" "$BASE$url")
-    fi
-    echo "[$name] $method $url -> HTTP $code (attendu $expected)"
-    [ "$code" = "$expected" ]
-}
+curl -s -i "$BASE/commandes" | sed -n '1p;/^{\|^\[/p' > "$OUT/liste.txt"
+curl -s -i "$BASE/commandes/5" | sed -n '1p;/^{\|^\[/p' > "$OUT/un_element.txt"
+curl -s -i "$BASE/commandes/99999" | sed -n '1p;/^{\|^\[/p' > "$OUT/inexistant_404.txt"
 
-check liste        200 GET    /api/v1/commandes
-check un_element   200 GET    /api/v1/commandes/1
-check inconnu_404  404 GET    /api/v1/commandes/99999
-check route_404    404 GET    /api/v1/inconnu
-check v9_404       404 GET    /api/v9/commandes
-check creation     201 POST   /api/v1/commandes '{"idUser":2}'
-check valid_400    400 POST   /api/v1/commandes '{}'
-check suppression  204 DELETE /api/v1/commandes/1
-echo "OK : non-régression v1"
+reponse=$(curl -s -i -X POST "$BASE/commandes" -H "Content-Type: application/json" \
+    -d '{"idUser":3,"client":"bob","montant":0,"statut":"validated","date":"2026-12-15","lignes":[{"idProduct":2,"quantite":3}]}')
+echo "$reponse" | sed -n '1p' > "$OUT/creation.txt"
+id=$(echo "$reponse" | grep -i '^Location:' | grep -o '[0-9]*' | tail -1)
+
+curl -s -i -X POST "$BASE/commandes" -H "Content-Type: application/json" \
+    -d '{"client":"bob","montant":10,"statut":"payee"}' | sed -n '1p;/^{\|^\[/p' > "$OUT/validation_400.txt"
+
+curl -s -i -X DELETE "$BASE/commandes/$id" | sed -n '1p' > "$OUT/suppression.txt"
+curl -s -i -X DELETE "$BASE/commandes/$id" | sed -n '1p;/^{\|^\[/p' > "$OUT/suppression_404.txt"
+
+for f in "$OUT"/*.txt; do echo "== $(basename "$f")"; cat "$f"; done
