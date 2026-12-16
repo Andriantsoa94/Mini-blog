@@ -18,4 +18,5 @@ $router->group('/api/v2', function (Router $router) {
     $v2 = new CommandeControllerV2();
     $router->get('/commandes', [$v2, 'lister']);
     $router->get('/commandes/@id:[0-9]+', fn($id) => $v2->lire((int) $id));
+    $router->post('/commandes', [$v2, 'creer']);
 });
