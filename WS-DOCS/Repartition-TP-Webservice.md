@@ -181,21 +181,21 @@ Utilisateurs existants pour les tests : 1 (admin), 3 (bob), 4 (carol), 5 (Andria
 
 **Travail**
 - [x] B : `tests/v1.sh` (au moins 6 appels) écrit **avant** de toucher au modèle
-- [ ] B : lancer `tests/v1.sh` et garder les réponses de référence
+- [x] B : lancer `tests/v1.sh` et garder les réponses de référence
 - [x] A : pagination et filtre dans le modèle, compatibles avec les appels existants (réutiliser `rechercher()` ou ajouter des paramètres facultatifs à `getAll()`) + comptage
-- [ ] A : `app/api/v1/CommandePresenterV1.php`, appliqué dans `CommandeControllerV1` avec `array_map`
+- [x] A : `app/api/v1/CommandePresenterV1.php`, appliqué dans `CommandeControllerV1` avec `array_map`
 - [x] B : `app/api/v2/CommandePresenterV2.php` (`id` entier, `client`, `montant: {valeur: total, devise: "MGA"}`, `statut`, `date_commande: date('Y-m-d', created_at)`)
 - [x] B : `app/api/v2/CommandeControllerV2.php` : enveloppe `{data, meta}`, `?page`, `?limite` (100 max), `?statut=`
-- [ ] B : erreurs v2 `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }` avec `OrderModel::valider()`
+- [x] B : erreurs v2 `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }` avec `OrderModel::valider()`
 - [x] B : groupe `/api/v2` dans `app/api/routes.php`
 - [x] B : `tests/v2.sh`
 
 **Vérification**
 - [x] `curl -s "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=validated"` → `{data, meta}` avec `meta.page`, `meta.limite`, `meta.total`
 - [x] Dans `data` : `montant` est un objet `{valeur, devise}` et le champ date s'appelle `date_commande`
-- [ ] Erreur v2 : un POST invalide sur `/api/v2/commandes` renvoie `{ "erreur": { "code", "message", "champs" } }`
-- [ ] `curl -s http://localhost:8000/api/v1/commandes` inchangé
-- [ ] `tests/v1.sh` relancé + `diff` avec la référence : **aucune différence** (section 5 du suivi remplie)
+- [x] Erreur v2 : un POST invalide sur `/api/v2/commandes` renvoie `{ "erreur": { "code", "message", "champs" } }`
+- [x] `curl -s http://localhost:8000/api/v1/commandes` inchangé
+- [x] `tests/v1.sh` relancé + `diff` avec la référence : **aucune différence** (section 5 du suivi remplie)
 
 **Questions (dans le suivi)**
 - [x] Pourquoi ne pas dupliquer le SQL entre v1 et v2 ?
