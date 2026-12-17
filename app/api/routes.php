@@ -12,7 +12,7 @@ $router->group('/api/v1', function (Router $router) {
     $router->post('/commandes', [$v1, 'creer']);
     $router->put('/commandes/@id:[0-9]+', fn($id) => $v1->modifier((int) $id));
     $router->delete('/commandes/@id:[0-9]+', fn($id) => $v1->supprimer((int) $id));
-});
+} , [new DeprecationMiddleware()]);
 
 $router->group('/api/v2', function (Router $router) {
     $v2 = new CommandeControllerV2();
