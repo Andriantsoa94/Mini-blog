@@ -3,6 +3,7 @@
 use app\api\v1\CommandeControllerV1;
 use app\api\v2\CommandeControllerV2;
 use flight\net\Router;
+use app\api\DeprecationMiddleware;
 
 /** @var Router $router */
 $router->group('/api/v1', function (Router $router) {
